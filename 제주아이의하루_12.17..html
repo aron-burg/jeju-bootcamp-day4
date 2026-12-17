@@ -1869,9 +1869,9 @@ function horseHTML(h) {
 // 서귀포 중산간: 말 3마리와 감귤나무 10그루 (모두 배경 그림이라 부딪히지 않음). x: 가운데, y: 밑동 (장면 기준 %)
 const SEO_HORSES = [0, 3, 4].map((k, i) => ({ ...HORSES[k], x: 34 + i * 14 }));
 const TANGERINES = [[34, 57.5], [48, 57.5], [62, 57.5], [9, 82], [38, 82], [57, 82], [87, 82], [22, 97], [72, 97], [93, 97]];
-function tangerineHTML([x, y], k) { return `<div class="tangerine" style="left:${x}%;top:${y}%">${leafyTree(k + 20, true)}</div>`; }
-// 잎 뭉치를 어두운 것부터 밝은 것까지 겹쳐 그린 사실적인 나무. fruit: 감귤을 달지 여부
-function leafyTree(k, fruit) {
+function tangerineHTML([x, y], k) { return `<div class="tangerine" style="left:${x}%;top:${y}%">${leafyTree(k + 20, FRUIT_COLOR.orange)}</div>`; }
+// 잎 뭉치를 어두운 것부터 밝은 것까지 겹쳐 그린 사실적인 나무. fruit: 열매 색 [열매, 테두리, 반짝임] (없으면 열매 없는 나무)
+function leafyTree(k, fruit, fr = 4.2) {   // fr: 열매 반지름
   const n = v => v.toFixed(1), at = i => { const a = prand(k * 97 + i + 14000) * Math.PI * 2, r = Math.sqrt(prand(k * 97 + i + 14200)); return [50 + Math.cos(a) * r * 35, 44 + Math.sin(a) * r * 29]; };
   const C = fruit ? ['#1f4d22', '#2a622a', '#357a33', '#4c9440', '#74b254'] : ['#27451f', '#345a27', '#447032', '#5b8a3c', '#84ab4e'];
   let leaves = '', balls = '';
@@ -1879,22 +1879,10 @@ function leafyTree(k, fruit) {
     const t = Math.floor(i / 62 * 5), [a, b] = at(i), x = a - t * 1.3, y = b - t * 2.4, r = 11 - t * 1.75;
     leaves += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r)}" ry="${n(r * .72)}" fill="${C[t]}" transform="rotate(${Math.round(prand(i + k + 14400) * 60 - 30)} ${n(x)} ${n(y)})"/>`;
   }
-  if (fruit) for (let i = 0; i < 13; i++) { const [x, y] = at(i + 100); balls += `<circle cx="${n(x + .8)}" cy="${n(y + 1)}" r="4.3" fill="#14361a" opacity=".45"/><circle cx="${n(x)}" cy="${n(y)}" r="4.2" fill="#f58a1c"/><circle cx="${n(x - 1.2)}" cy="${n(y - 1.3)}" r="1.7" fill="#ffc67e"/>`; }
+  if (fruit) for (let i = 0; i < 13; i++) { const [x, y] = at(i + 100); balls += `<circle cx="${n(x + .8)}" cy="${n(y + 1)}" r="${fr + .1}" fill="#14361a" opacity=".45"/><circle cx="${n(x)}" cy="${n(y)}" r="${fr}" fill="${fruit[0]}" stroke="${fruit[1]}" stroke-width=".6"/><circle cx="${n(x - 1.2)}" cy="${n(y - 1.3)}" r="1.5" fill="${fruit[2]}"/>`; }
   return `<svg viewBox="0 0 100 112" aria-hidden="true"><ellipse cx="53" cy="106" rx="34" ry="5" fill="#15260f" opacity=".35"/>
-    <path d="M43 108 Q47 92 45 70 L55 70 Q54 92 59 108 Q51 105 43 108 Z" fill="#5e4630"/><path d="M47 106 Q49 90 48 72" stroke="#a08462" stroke-width="2" fill="none"/><path d="M50 80 L34 60 M51 78 L68 58" stroke="#5e4630" stroke-width="4"/>${leaves}${balls}</svg>`;
+    <path d="M43 108 Q47 92 45 70 L55 70 Q54 92 59 108 Q51 105 43 108 Z" fill="#5e4630"/><path d="M47 106 Q49 90 48 72" stroke="#a08462" stroke-width="2" fill="none"/><path d="M50 80 L34 60 M51 78 L68 58" stroke="#5e4630" stroke-width="4"/>${leaves}<g class="fruits">${balls}</g></svg>`;
 }
-function treeSVG(k, color, edge, shine) {
-  const fruit = [[26, 40], [44, 24], [62, 34], [78, 46], [36, 58], [56, 54], [72, 64], [20, 56], [50, 70]]
-    .map(([a, b], i) => [a + prand(k * 20 + i) * 8 - 4, b + prand(k * 20 + i + 10) * 8 - 4]);
-  return `<svg viewBox="0 0 100 112" aria-hidden="true">
-    <ellipse cx="50" cy="107" rx="30" ry="4" fill="#000" opacity=".18"/>
-    <path d="M44 76 L42 107 H58 L56 76 Z" fill="#7a5230"/>
-    <path d="M12 60 Q2 42 20 32 Q24 12 46 14 Q62 4 76 18 Q96 24 92 46 Q100 66 80 74 Q66 88 48 80 Q22 86 12 60 Z" fill="#2f7d3a"/>
-    <path d="M22 44 Q26 22 48 22 Q64 14 74 26 Q60 24 50 32 Q34 32 22 44 Z" fill="#4fa04f"/>
-    <g class="fruits">${fruit.map(([a, b]) => `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="6.6" fill="${color}" stroke="${edge}" stroke-width="1"/><circle cx="${(a - 2).toFixed(1)}" cy="${(b - 2.2).toFixed(1)}" r="1.7" fill="${shine}"/>`).join('')}</g>
-  </svg>`;
-}
-
 /* ---------------- 남원읍 과수원: 나무 10그루 (빨강 3 · 주황 4 · 노랑 3). 지나갈 수 없고, 주황색에서만 감귤을 땀 ---------------- */
 const ARRIVE = { [JUNGMUN]: { x: 50, y: 46 }, [NAMWON]: { x: 9, y: 70 }, [SEOGWIPO]: { x: 9, y: 85 } };   // 들어온 쪽에서 시작: 중문 입구는 위, 남원읍·서귀포 시내는 왼쪽
 const FRUIT_TREES = [
@@ -2004,6 +1992,18 @@ function benchTick(dt) {
   if (S.benchT >= BENCH_EVERY) { S.benchT -= BENCH_EVERY; if (S.hp < 100) heal(BENCH_HEAL, `🪑 +${BENCH_HEAL}%`); }
 }
 
+// 밭담: 구멍 숭숭한 현무암을 두 줄로 쌓음 (px 좌표)
+function basaltRow(x0, y0, x1, y1, h, seed) {
+  const n1 = v => +v.toFixed(1), R = i => prand(i + 15000);
+  let s = `<path d="M${n1(x0)} ${n1(y0)} L${n1(x1)} ${n1(y1)}" stroke="#1d2a14" stroke-width="${n1(h * .5)}" opacity=".4"/>`;
+  for (let r = 0; r < 2; r++) for (let x = x0 - r * 3, i = 0; x < x1; i++) {
+    const w = h * (.65 + R(seed + i + r * 80) * .6), y = y0 + (y1 - y0) * (x - x0) / (x1 - x0) - r * h * .46, q = h * (.46 + R(seed + i + r * 80 + 40) * .16);
+    s += `<path d="M${n1(x)} ${n1(y)} l${n1(w * .08)} ${n1(-q * .8)} l${n1(w * .3)} ${n1(-q * .25)} l${n1(w * .45)} ${n1(q * .1)} l${n1(w * .15)} ${n1(q * .95)} z" fill="${['#4b4c4b', '#62635f', '#3f4143', '#75746d'][Math.floor(R(seed + i + r * 80 + 20) * 4)]}" stroke="#26272a" stroke-width=".6"/><path d="M${n1(x + w * .2)} ${n1(y - q * .85)} h${n1(w * .5)}" stroke="#bcb9ab" stroke-width=".9" opacity=".5"/>`;
+    x += w;
+  }
+  return s;
+}
+
 // 6스테이지 중문 입구: 돌담을 두른 밭과 비닐하우스, 마을이 있는 도시 근교. 큰길은 위(서귀포 중산간)에서 오른쪽(서귀포 시내)으로 이어짐. 모두 그림이라 부딪히지 않음
 function artCountry() {
   const [W, H] = sceneSize(), n1 = v => +v.toFixed(1), u = H / 480, sx = clamp(W / 956, .55, 1), hz = H * .325, R = i => prand(i + 15000);
@@ -2057,16 +2057,7 @@ function artCountry() {
     else if (kind !== 'soil') s += `<path d="${dark}" fill="${C[0]}"/><path d="${mid}" fill="${C[1]}"/><path d="${light}" stroke="${C[2]}" stroke-width=".9" fill="none"/>`;
     return s;
   };
-  // 밭담: 구멍 숭숭한 현무암을 두 줄로 쌓음
-  const wall = (x0, y0, x1, y1, h, seed) => {
-    let s = `<path d="M${P(x0, y0)} L${P(x1, y1)}" stroke="#1d2a14" stroke-width="${n1(h * .5)}" opacity=".4"/>`;
-    for (let r = 0; r < 2; r++) for (let x = X(x0) - r * 3, i = 0; x < X(x1); i++) {
-      const w = h * (.65 + R(seed + i + r * 80) * .6), t = (x - X(x0)) / (X(x1) - X(x0)), y = Y(y0 + (y1 - y0) * t) - r * h * .46, q = h * (.46 + R(seed + i + r * 80 + 40) * .16);
-      s += `<path d="M${n1(x)} ${n1(y)} l${n1(w * .08)} ${n1(-q * .8)} l${n1(w * .3)} ${n1(-q * .25)} l${n1(w * .45)} ${n1(q * .1)} l${n1(w * .15)} ${n1(q * .95)} z" fill="${['#4b4c4b', '#62635f', '#3f4143', '#75746d'][Math.floor(R(seed + i + r * 80 + 20) * 4)]}" stroke="#26272a" stroke-width=".6"/><path d="M${n1(x + w * .2)} ${n1(y - q * .85)} h${n1(w * .5)}" stroke="#bcb9ab" stroke-width=".9" opacity=".5"/>`;
-      x += w;
-    }
-    return s;
-  };
+  const wall = (x0, y0, x1, y1, h, seed) => basaltRow(X(x0), Y(y0), X(x1), Y(y1), h, seed);
   // 비닐하우스: 활대를 뒤에서 앞으로 겹쳐 세움
   const green = (x, y, w, h, dx, dy) => {
     let s = `<path d="M${n1(x)} ${n1(y + 1)} L${n1(x + w)} ${n1(y + 1)} L${n1(x + dx + w * .75 + 5)} ${n1(y - dy + 3)}" fill="none" stroke="#233617" stroke-width="4" opacity=".35"/>`;
@@ -2207,34 +2198,90 @@ function artSeongsan() {
   </svg>`;
 }
 
-// 7스테이지 남원읍: 과수원. 뒤쪽에 나무가 줄지어 있고 창고와 귤 상자가 보임
+// 7스테이지 남원읍: 감귤 과수원. 뒤로 오름과 삼나무 방풍림, 줄지어 선 귤밭. 과일나무(FRUIT_TREES) 밑동에 맞춰 흙과 그늘을 그림
 function artOrchard() {
+  const [W, H] = sceneSize(), n1 = v => +v.toFixed(1), u = H / 480, sx = clamp(W / 956, .55, 1), hz = H * .325, R = i => prand(i + 17000);
+  const X = v => W * v / 100, Y = v => H * v / 100, k = Math.max(.68, sx), tw = 1.2 * clamp(window.innerWidth * 0.066, 42, 60);   // tw: 과일나무 그림의 폭(px)
+  let clouds = '';
+  if (!raining(S.stage)) [[.14, .34, 1.1], [.42, .22, .8], [.66, .45, 1.2], [.9, .28, 1]].forEach(([x, y, q], i) => {
+    for (let j = 0; j < 11; j++) { const a = j / 10 - .5; clouds += `<ellipse cx="${n1(W * x + a * 88 * u * q * sx)}" cy="${n1(hz * y - (1 - 4 * a * a) * (3 + R(i * 11 + j) * 10) * u * q)}" rx="${n1((10 + R(i * 11 + j + 50) * 9) * u * q * sx)}" ry="${n1((5 + R(i * 11 + j + 90) * 5) * u * q)}" fill="url(#ocloud)"/>`; }
+  });
+  const ridge = (f, seed, fill) => { let d = `M0 ${n1(hz + 8 * u)}`; for (let i = 0; i <= 90; i++) d += ` L${n1(W * i / 90)} ${n1(hz - f(i / 90) * u + (R(seed + i) - .5) * 1.6 * u)}`; return `<path d="${d} V${n1(hz + 8 * u)} Z" fill="${fill}"/>`; };
+  const hump = (t, c, w, h) => h * Math.exp(-(((t - c) / w) ** 2));
+  const near = t => 4 + hump(t, .2, .13, 44) + hump(t, .55, .1, 24) + hump(t, .86, .15, 52);
+  let slopes = '';
+  for (let i = 0; i < 70; i++) {   // 오름 비탈의 풀밭과 덤불
+    const t = R(i + 200), r = (6 + R(i + 300) * 16) * u * sx;
+    slopes += `<ellipse cx="${n1(t * W)}" cy="${n1(hz - near(t) * u * (.1 + R(i + 400) * .7) + 2)}" rx="${n1(r)}" ry="${n1(r * .24)}" fill="${i % 3 ? '#3f6a35' : '#b9c873'}" opacity=".45"/>`;
+  }
+  // 삼나무 방풍림: 뾰족한 나무가 빽빽하게 늘어선 줄
+  const cedar = (x, y, h, i) => {
+    let d = `M${n1(x)} ${n1(y - h)}`, l = '';
+    for (let j = 1; j <= 7; j++) { const w = h * .17 * (j / 7) ** .7, b = y - h + h * j / 7; d += ` L${n1(x + w)} ${n1(b + R(i * 7 + j + 500) * 2)} L${n1(x + w * .72)} ${n1(b - h * .02)}`; l = ` L${n1(x - w * .72)} ${n1(b - h * .02)} L${n1(x - w)} ${n1(b + R(i * 7 + j + 600) * 2)}` + l; }
+    return `<path d="${d}${l} Z" fill="${['#1f3f26', '#28502e', '#325d35'][i % 3]}"/><path d="M${n1(x - h * .03)} ${n1(y - h * .85)} L${n1(x - h * .1)} ${n1(y - h * .1)}" stroke="#7a9d52" stroke-width="${n1(h * .035)}" opacity=".45"/>`;
+  };
+  let cedars = '';
+  const cn = Math.round(W / (9 * Math.max(.7, sx)));
+  for (let i = 0; i < cn; i++) { const t = (i + R(i + 700) * .7) / cn; if (Math.abs(t - .47) < .045) continue; cedars += cedar(t * W, hz + 7 * u, (19 + R(i + 800) * 11 + (t < .12 || t > .93 ? 14 : 0)) * u, i); }
+  // 담 너머로 줄지어 선 귤나무: 가까울수록 크게
   let rows = '';
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 25; i++) {   // 멀리 줄지어 선 나무들 (그림)
-    const x = i * 42 + r * 21 - 6, y = 252 + r * 26, k = 6400 + r * 40 + i;
-    rows += `<ellipse cx="${x}" cy="${y}" rx="${19 + r * 3}" ry="${15 + r * 3}" fill="${r ? '#3f8a3f' : '#57994d'}"/>`;
-    for (let j = 0; j < 4; j++) rows += `<circle cx="${x - 12 + prand(k + j * 91) * 24}" cy="${y - 9 + prand(k + j * 57) * 17}" r="2.6" fill="${['#ff9420', '#ffdc3a', '#e23b3b'][(i + j + r) % 3]}"/>`;
+  [[34.3, 5], [35.8, 7], [37.9, 10], [40.8, 14.5]].forEach(([y, r], j) => {
+    const step = r * 2.25 * Math.max(.72, sx), n = Math.ceil(W / step) + 1, q = r * u;
+    rows += `<rect y="${n1(Y(y) - 1)}" width="${W}" height="${n1(q * .4)}" fill="#3a5a26" opacity=".5"/>`;
+    for (let i = 0; i < n; i++) {
+      const x = (i + j % 2 * .5) * step + (R(j * 200 + i + 900) - .5) * 3, b = Y(y), rx = r * Math.max(.75, sx);
+      rows += `<ellipse cx="${n1(x)}" cy="${n1(b - q * .62)}" rx="${n1(rx)}" ry="${n1(q * .78)}" fill="#234d26"/>`;
+      for (let m = 0; m < (j > 1 ? 7 : 4); m++) rows += `<ellipse cx="${n1(x + (R(j * 900 + i * 7 + m + 1000) - .55) * rx * 1.4)}" cy="${n1(b - q * (.45 + R(j * 900 + i * 7 + m + 2000) * .8))}" rx="${n1(rx * .36)}" ry="${n1(q * .22)}" fill="${['#2f6a30', '#3f8038', '#5c9a45'][m % 3]}"/>`;
+      for (let m = 0; m < 5 + j * 2; m++) rows += `<circle cx="${n1(x + (R(j * 900 + i * 11 + m + 3000) - .5) * rx * 1.6)}" cy="${n1(b - q * (.25 + R(j * 900 + i * 11 + m + 4000) * .95))}" r="${n1(Math.max(.8, r * .1))}" fill="${m % 3 ? '#f58f22' : '#ffb04d'}"/>`;
+    }
+  });
+  // 풀밭: 풀빛 얼룩과 잔풀, 나무 줄 사이의 바퀴 자국
+  let patches = '', lanes = '', ring = '', fallen = '', tufts = '', light = '', flowers = '';
+  for (let i = 0; i < 60; i++) { const y = .45 + R(i + 5000) * .55, q = .4 + y; patches += `<ellipse cx="${n1(R(i + 5100) * W)}" cy="${n1(y * H)}" rx="${n1((24 + R(i + 5200) * 70) * q * sx)}" ry="${n1((4 + R(i + 5300) * 7) * q * u)}" fill="${['#bccd72', '#56822f', '#8bab45', '#4a7529'][i % 4]}" opacity=".24"/>`; }
+  const rut = (y, x0, w, o) => { let a = '', b = ''; for (let i = 0; i <= 50; i++) { const x = x0 + (W + 10 - x0) * i / 50, m = Y(y) + o + Math.sin(i / 5 + y) * 2; a += `${i ? 'L' : 'M'}${n1(x)} ${n1(m - w * (.35 + R(i + y * 9 + 5400) * .25))} `; b = `L${n1(x)} ${n1(m + w * (.35 + R(i + y * 7 + 5500) * .25))} ` + b; } return `<path d="${a}${b}Z" fill="url(#osoil)"/>`; };
+  [57, 76, 95.5].forEach(y => { lanes += `<rect x="${n1(X(11))}" y="${n1(Y(y) - 9 * u)}" width="${W}" height="${n1(18 * u)}" fill="#a3ad5c" opacity=".28"/>` + rut(y, X(10), 7 * u, -5.5 * u) + rut(y, X(10), 7 * u, 5.5 * u); });
+  const yard = `<path d="M${n1(X(5))} ${n1(Y(49))} L${n1(X(14.5))} ${n1(Y(49))} Q${n1(X(17))} ${n1(Y(58))} ${n1(X(14))} ${n1(Y(74))} Q${n1(X(13))} ${n1(Y(88))} ${n1(X(17))} ${n1(Y(100))} H${n1(X(2))} Q${n1(X(5.5))} ${n1(Y(84))} ${n1(X(3.5))} ${n1(Y(72))} Q${n1(X(1.5))} ${n1(Y(58))} ${n1(X(5))} ${n1(Y(49))} Z" fill="url(#osoil)"/>`;
+  let pebbles = '';
+  for (let i = 0; i < 70; i++) pebbles += `<ellipse cx="${n1(X(4 + R(i + 5600) * 10))}" cy="${n1(Y(51 + R(i + 5700) * 48))}" rx="${n1(.9 + R(i + 5800) * 2)}" ry="${n1(.7 + R(i + 5900) * .9)}" fill="${i % 2 ? '#7d6646' : '#dccba4'}" opacity=".7"/>`;
+  FRUIT_TREES.forEach((t, i) => {
+    const x = X(t.x), b = Y(t.y) + tw * .5;
+    ring += `<ellipse cx="${n1(x)}" cy="${n1(b)}" rx="${n1(tw * .62)}" ry="${n1(tw * .17)}" fill="#7c5f3d" opacity=".75"/><ellipse cx="${n1(x)}" cy="${n1(b - 1)}" rx="${n1(tw * .5)}" ry="${n1(tw * .12)}" fill="#94754d" opacity=".7"/><ellipse cx="${n1(x + tw * .16)}" cy="${n1(b + 1)}" rx="${n1(tw * .56)}" ry="${n1(tw * .13)}" fill="#1c2e12" opacity=".38"/>`;
+    for (let m = 0; m < 9; m++) { const a = R(i * 9 + m + 6000) * 6.28, r = .55 + R(i * 9 + m + 6100) * .35; ring += `<path d="M${n1(x + Math.cos(a) * tw * .6 * r)} ${n1(b + Math.sin(a) * tw * .17 * r)} q2 -2 4 0 q-2 1.6 -4 0" fill="${['#c49a3e', '#8c6a2c', '#6f8a3a'][m % 3]}"/>`; }
+    for (let m = 0; m < 2; m++) fallen += `<circle cx="${n1(x + (m ? .42 : -.46) * tw + R(i + m * 20 + 6200) * 5)}" cy="${n1(b + (R(i + m * 20 + 6300) - .2) * 5)}" r="${n1(tw * .032)}" fill="${FRUIT_COLOR[t.c][0]}" stroke="${FRUIT_COLOR[t.c][1]}" stroke-width=".5"/>`;
+  });
+  for (let i = 0; i < Math.round(60 + W / 7); i++) {
+    const x = R(i + 6400) * W, y = Y(47 + R(i + 6500) * 53), p = y / H * 100, h = (3 + (y / H - .4) * 13) * u;
+    if ((x < X(17) && x > X(1)) || [57, 76, 95.5].some(v => Math.abs(p - v) < 2.4)) continue;   // 흙길에는 풀이 없음
+    for (let m = 0; m < 6; m++) { const a = `M${n1(x + m * h * .16)} ${n1(y)} q${n1((m - 2.5) * h * .05)} ${n1(-h * .5)} ${n1((m - 2.5) * h * .2)} ${n1(-h * (.7 + R(i * 6 + m + 6600) * .5))} `; if (m % 2) light += a; else tufts += a; }
+    if (i % 3 === 0) flowers += `<circle cx="${n1(x + 5)}" cy="${n1(y - h * .5)}" r="1.1" fill="${i % 2 ? '#f7e57c' : '#fff'}"/>`;
   }
-  let soil = '', tufts = '', wall = '';
-  for (const y of [395, 530, 668]) soil += `<rect x="130" y="${y}" width="860" height="30" rx="15" fill="#a67c4e" opacity=".6"/>`;
-  for (let i = 0; i < 70; i++) {
-    const x = prand(i + 6500) * 1000, y = 360 + prand(i + 6600) * 350;
-    tufts += `<path d="M${x} ${y} l3 -11 l3 11 l4 -8 l2 8" stroke="#5c8c36" stroke-width="2" fill="none"/>`;
-  }
-  for (let i = 0, x = -8; x < 1005; i++) {
-    const w = 18 + prand(i + 6700) * 14;
-    wall += `<rect x="${x}" y="${300 + prand(i + 6750) * 3}" width="${w - 2}" height="17" rx="6" fill="${['#5b5e63', '#4a4d52', '#6b6e73', '#54575c'][i % 4]}"/>`; x += w;
-  }
-  const box = (x, y) => `<g transform="translate(${x} ${y})">${[6, 18, 30, 42].map(a => `<circle cx="${a}" cy="2" r="7" fill="#ff9420" stroke="#d96d08"/>`).join('')}<rect x="-3" y="4" width="54" height="26" rx="3" fill="#d9a45c" stroke="#8a5a31" stroke-width="2"/><path d="M-3 17 H51" stroke="#8a5a31" stroke-width="2"/></g>`;
-  return `<svg class="art" viewBox="0 0 1000 720" preserveAspectRatio="none">
-    <path d="M-10 250 Q150 70 340 250 Z" fill="#86ab57"/><path d="M260 250 Q480 120 700 250 Z" fill="#7ea34f"/><path d="M620 250 Q820 60 1020 250 Z" fill="#8fb35f"/>
-    <path d="M-10 236 H1010 V730 H-10 Z" fill="#a5cc6b"/>
-    ${rows}
-    <rect x="-10" y="303" width="1020" height="16" fill="#2c2e31"/>${wall}
-    ${soil}${tufts}
-    <g transform="translate(30 262)"><rect x="0" y="30" width="112" height="72" fill="#d8d2c4"/><polygon points="-10,32 56,-6 122,32" fill="#3d8f6a"/><rect x="34" y="50" width="44" height="52" fill="#8a5a31"/><path d="M56 50 V102 M34 76 H78" stroke="#5d3a1c" stroke-width="2"/></g>
-    ${box(26, 372)}${box(92, 380)}${box(58, 352)}
-  </svg>`;
+  // 현무암 돌창고: 귤을 모아 두는 곳
+  const ax = X(3), aw = X(11.2), ay = Y(50.5), ah = Y(10.5); let stones = '', tin = '';
+  for (let r = 0; r < 6; r++) for (let x = r % 2 * 3, i = 0; x < aw - 2; i++) { const w = Math.min(aw - x, (8 + R(r * 40 + i + 7000) * 8) * k); stones += `<rect x="${n1(ax + x)}" y="${n1(ay - ah + r * ah / 6)}" width="${n1(w - .9)}" height="${n1(ah / 6 - .8)}" rx="2" fill="${['#66635e', '#504f4d', '#7a766f', '#454648'][Math.floor(R(r * 40 + i + 7300) * 4)]}"/>`; x += w; }
+  for (let i = 0; i <= 14; i++) tin += `M${n1(ax + aw * (.06 + i * .063))} ${n1(ay - ah * 1.5)} L${n1(ax + aw * (-.07 + i * .0815))} ${n1(ay - ah * .95)} `;
+  const shed = `<ellipse cx="${n1(ax + aw / 2)}" cy="${n1(ay)}" rx="${n1(aw * .6)}" ry="${n1(4 * u)}" fill="#1c2e12" opacity=".45"/><rect x="${n1(ax)}" y="${n1(ay - ah)}" width="${n1(aw)}" height="${n1(ah)}" fill="#2b2b2c"/>${stones}<path d="M${n1(ax + aw * .06)} ${n1(ay - ah * 1.52)} H${n1(ax + aw * .94)} L${n1(ax + aw * 1.08)} ${n1(ay - ah * .94)} H${n1(ax - aw * .08)} Z" fill="url(#oroof)"/><path d="${tin}" stroke="#28553f" stroke-width=".9" opacity=".65"/><path d="M${n1(ax - aw * .08)} ${n1(ay - ah * .94)} H${n1(ax + aw * 1.08)}" stroke="#1d3a2c" stroke-width="2"/><rect x="${n1(ax)}" y="${n1(ay - ah * .92)}" width="${n1(aw)}" height="${n1(ah * .1)}" fill="#000" opacity=".3"/>
+    <rect x="${n1(ax + aw * .36)}" y="${n1(ay - ah * .74)}" width="${n1(aw * .34)}" height="${n1(ah * .74)}" fill="#6b482c" stroke="#3b2614" stroke-width="1.6"/><path d="M${n1(ax + aw * .53)} ${n1(ay - ah * .74)} V${n1(ay)} M${n1(ax + aw * .44)} ${n1(ay - ah * .74)} V${n1(ay)} M${n1(ax + aw * .62)} ${n1(ay - ah * .74)} V${n1(ay)} M${n1(ax + aw * .36)} ${n1(ay - ah * .55)} H${n1(ax + aw * .7)} M${n1(ax + aw * .36)} ${n1(ay - ah * .2)} H${n1(ax + aw * .7)}" stroke="#3b2614" stroke-width="1"/>
+    ${[.1, .78].map(q => `<rect x="${n1(ax + aw * q)}" y="${n1(ay - ah * .7)}" width="${n1(aw * .14)}" height="${n1(ah * .3)}" fill="#3a4a52" stroke="#d9d2c0" stroke-width="1.4"/><path d="M${n1(ax + aw * (q + .07))} ${n1(ay - ah * .7)} v${n1(ah * .3)}" stroke="#d9d2c0" stroke-width="1"/>`).join('')}`;
+  // 귤을 가득 담은 노란 수확 상자와 나무 사다리, 대바구니
+  const crate = (x, y, q) => { let o = ''; for (let i = 0; i < 13; i++) { const a = 3 + (i % 7) * 5.6 + (i > 6 ? 2.8 : 0), b = i > 6 ? -3.4 : 0; o += `<circle cx="${n1(a)}" cy="${b}" r="3.5" fill="#f28a1c"/><circle cx="${n1(a - 1)}" cy="${n1(b - 1.1)}" r="1.2" fill="#ffc983"/>`; } return `<g transform="translate(${n1(X(x))} ${n1(Y(y))}) scale(${n1(q * k * 10) / 10})"><ellipse cx="20" cy="19" rx="26" ry="3" fill="#1c2e12" opacity=".4"/>${o}<path d="M-1 1 H41 L39 18 H1 Z" fill="#e6b52c"/><path d="M-2 0 H42 V4 H-2 Z" fill="#f3cf58"/><path d="M4 7 H36 M4.500 11 H35.500 M5 15 H35" stroke="#a37a12" stroke-width="1.6"/><path d="M13 4 V18 M27 4 V18" stroke="#c99a1e" stroke-width="1.6"/></g>`; };
+  const ladder = (x, y) => `<g transform="translate(${n1(X(x))} ${n1(Y(y))}) scale(${k.toFixed(2)})" stroke-linecap="round"><path d="M-9 1 L-3 -44 M9 1 L3 -44" stroke="#8a6540" stroke-width="2.6"/><path d="M4 -40 L15 -1" stroke="#6a4a2c" stroke-width="1.8"/><path d="M-8 -7 H8 M-7 -15 H7 M-6 -23 H6 M-5 -31 H5 M-4 -39 H4" stroke="#b28a5c" stroke-width="2.2"/></g>`;
+  const basket = (x, y) => `<g transform="translate(${n1(X(x))} ${n1(Y(y))}) scale(${k.toFixed(2)})"><ellipse cx="0" cy="1" rx="13" ry="2.5" fill="#1c2e12" opacity=".4"/>${[-6, -1, 4, 7, -3, 2].map((a, i) => `<circle cx="${a}" cy="${i > 3 ? -13.500 : -11}" r="3.3" fill="#f28a1c"/>`).join('')}<path d="M-11 -10 H11 L8 0 H-8 Z" fill="#b58a50"/><path d="M-10 -7 H10 M-9.500 -4 H9.500 M-6 -10 L-4 0 M0 -10 V0 M6 -10 L4 0" stroke="#7a5626" stroke-width="1"/><path d="M-9 -11 Q0 -27 9 -11" stroke="#8a6434" stroke-width="1.6" fill="none"/></g>`;
+  // 서리를 막는 바람개비(방상팬)
+  const fan = x => `<g transform="translate(${n1(X(x))} ${n1(Y(42.5))}) scale(${u.toFixed(2)})"><path d="M-1.500 0 L-1 -74 H1 L1.500 0 Z" fill="#c9ced0" stroke="#7f878b" stroke-width=".6"/><rect x="-3" y="-78" width="12" height="6" rx="2" fill="#e8ecee" stroke="#7f878b" stroke-width=".6"/><g transform="translate(-4 -75)"><g class="mill">${[0, 120, 240].map(a => `<path d="M0 0 Q4 -8 1 -17 Q-3 -9 0 0 Z" transform="rotate(${a})" fill="#f6f8f8" stroke="#7f878b" stroke-width=".5"/>`).join('')}</g></g></g>`;
+  cityLights = [.1, .78].map(q => `<rect x="${n1(ax + aw * q)}" y="${n1(ay - ah * .7)}" width="${n1(aw * .14)}" height="${n1(ah * .3)}" fill="#ffd27a" opacity=".9"/>`).join('') + `<circle cx="${n1(ax + aw * .53)}" cy="${n1(ay - ah * .84)}" r="2.2" fill="#fff3cf"/><ellipse cx="${n1(ax + aw * .53)}" cy="${n1(ay - ah * .4)}" rx="${n1(aw * .85)}" ry="${n1(ah * 1.5)}" fill="url(#lamp)"/>`;
+  return `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs>
+    <radialGradient id="ocloud" cy=".35"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".65" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ofar" x2="0" y2="1"><stop offset="0" stop-color="#7c9cb0"/><stop offset="1" stop-color="#a9c2bd"/></linearGradient>
+    <linearGradient id="ohill" x2="0" y2="1"><stop offset="0" stop-color="#6f9448"/><stop offset="1" stop-color="#93b25f"/></linearGradient>
+    <linearGradient id="ograss" x2="0" y2="1"><stop offset="0" stop-color="#8fae4d"/><stop offset=".4" stop-color="#7da043"/><stop offset="1" stop-color="#5b8734"/></linearGradient>
+    <linearGradient id="osoil" x2="0" y2="1"><stop offset="0" stop-color="#b59a6c" stop-opacity=".85"/><stop offset="1" stop-color="#9c7f52" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="oroof" x2="1" y2="1"><stop offset="0" stop-color="#5f9c7c"/><stop offset=".6" stop-color="#437a5e"/><stop offset="1" stop-color="#6d5a40"/></linearGradient>
+    <pattern id="oblade" width="52" height="40" patternUnits="userSpaceOnUse">${Array.from({ length: 120 }, (_, i) => `<path d="M${n1(R(i + 7600) * 51)} ${n1(4 + R(i + 7800) * 35)} l${n1(R(i + 8000) * 2 - 1)} -3.2" stroke="${['#4a752a', '#b2c968', '#5f8a36'][i % 3]}" stroke-width=".8" opacity=".55"/>`).join('')}</pattern></defs>
+    ${clouds}${ridge(t => 12 + hump(t, .46, .26, 62) + hump(t, .47, .045, 7), 8200, 'url(#ofar)')}${ridge(near, 8400, 'url(#ohill)')}${slopes}${cedars}
+    <path d="M0 ${n1(hz + 5 * u)} H${W} V${H} H0 Z" fill="url(#ograss)"/>${fan(37.5)}${rows}${fan(93.5)}
+    <rect y="${n1(Y(44))}" width="${W}" height="${n1(Y(56))}" fill="url(#oblade)"/>${patches}${yard}${lanes}${pebbles}
+    ${basaltRow(-4, Y(44.2), W + 4, Y(44.2), 11 * u, 8600)}${ring}${fallen}<path d="${tufts}" stroke="#42682b" stroke-width="1.1" fill="none"/><path d="${light}" stroke="#97b653" stroke-width="1" fill="none"/>${flowers}
+    ${shed}${crate(3, 53.5, .8)}${crate(3.6, 50.4, .8)}${crate(10.6, 53.2, .8)}${ladder(59.5, 55)}${ladder(27, 74)}${basket(49.5, 55)}${basket(92.500, 74.5)}${basket(75.500, 93)}</svg>`;
 }
 
 function artHalla() {
@@ -2497,7 +2544,7 @@ function renderStage() {
   if (rpg() && !cloudy) { stars = document.createElement('div'); stars.className = 'stars'; sky.prepend(stars); }
   scene.appendChild(sky);
   if (s === 0) scene.insertAdjacentHTML('beforeend', artSkyline());   // 도시 풍경 (하늘 앞, 땅 뒤)
-  if (st.art) scene.insertAdjacentHTML('beforeend', { pasture: artPasture, country: artCountry, orchard: artOrchard, seogwipo: artSeogwipo, halla: artHalla, cabin: artCabin, undersea: artUndersea, deep: artDeep, shop: artShop }[st.art]() + (s === JUNGMUN ? artCityLights() : ''));
+  if (st.art) scene.insertAdjacentHTML('beforeend', { pasture: artPasture, country: artCountry, orchard: artOrchard, seogwipo: artSeogwipo, halla: artHalla, cabin: artCabin, undersea: artUndersea, deep: artDeep, shop: artShop }[st.art]() + (s === JUNGMUN || s === NAMWON ? artCityLights() : ''));
 
   if (WALLS[s]) scene.insertAdjacentHTML('beforeend', artWalls(s) + (isMid(s) ? artCityLights() : ''));   // 돌담·절벽과 계단 등산로 (중산간은 밤의 창문 불빛도)
 
@@ -2642,7 +2689,7 @@ function renderStage() {
   if (s === NAMWON) FRUIT_TREES.forEach((t, i) => {   // 과수원 나무 (지나갈 수 없음)
     const el = document.createElement('div');
     el.className = 'item tree fruit' + (fruitRipe(i) ? '' : ' bare');
-    el.innerHTML = treeSVG(i + 20, ...FRUIT_COLOR[t.c]);
+    el.innerHTML = leafyTree(i + 40, FRUIT_COLOR[t.c], 5.4);
     el.style.left = t.x + '%'; el.style.top = t.y + '%';
     el.onclick = e => { e.stopPropagation(); if (S.running && !S.paused && !S.inQuiz) clickFruitTree(i); };
     scene.appendChild(el);
