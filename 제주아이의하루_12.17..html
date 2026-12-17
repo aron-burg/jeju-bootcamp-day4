@@ -144,6 +144,8 @@
   .shop-row .info { flex:1; font-size:13px; color:var(--muted); line-height:1.5; word-break:keep-all; }
   .shop-row .info b { display:block; font-size:16px; color:var(--ink); }
   .shop-row button { white-space:nowrap; font-weight:800; }
+  #shopModal .modal { padding-bottom:0; }
+  #shopModal .modal-actions { position:sticky; bottom:0; background:#fff; margin-top:8px; padding:8px 0 14px; }   /* 스크롤해도 닫기 버튼은 보이게 */
   .char-shadow { position:absolute; width:30px; height:9px; border-radius:50%; background:rgba(0,0,0,.35); transform:translate(-50%,0);
                  pointer-events:none; z-index:4; display:none; }   /* 점프하는 동안 땅에 남는 그림자 */
   .target-dot { position:absolute; width:12px; height:12px; border-radius:50%; border:2px solid #fff; background:rgba(255,138,31,.8);
@@ -256,11 +258,13 @@
   .map-note { font-weight:700; }
   @media (max-width:640px) {
     .modal { padding:16px 12px; }
-    .shop-row { gap:8px; padding:7px 8px; margin-top:7px; }
+    .shop-row { gap:8px; padding:5px 8px; margin-top:6px; }
     .shop-row .pic { font-size:26px; }
     .shop-row .info { font-size:12px; line-height:1.35; }
     .shop-row .info b { font-size:14px; }
     .shop-row button { padding:8px 10px; font-size:13px; }
+    #shopModal .modal { padding:10px 10px 0; }
+    #shopModal .modal-actions { padding:6px 0 10px; }
     .map { height:360px; }
     .region { font-size:12px; padding:3px; text-align:center; }
     .dongs button { font-size:11px; padding:3px 5px; }
@@ -329,7 +333,7 @@
         • 중산간의 나무 🌳는 지나갈 수 없어요. 어느 나무엔 벌집 🐝이 숨어 있대요!<br>
         • 🧻 중산간에 누가 버린 <b>휴지조각 몬스터</b>가 돌아다녀요! 가까이 다가가 <b>X(ㅌ)</b> 키나 화면 아래 <b>공격 버튼</b>을 여러 번 눌러 주워요. 곁에 오래 있으면 휴지를 던져 ❤️ -5%<br>
         • 💰 지역마다 떨어져 있는 작은 <b>코인</b>을 <b>Z(ㅋ)</b>로 줍거나 눌러서 모아요. 어딘가에 숨은 <b>비밀 상점</b>에서 아이템으로 바꿀 수 있대요!<br>
-        • 🏅 재미·매운맛은 게임이 끝나면 점수가 나와요! 수집품 100점, 🧥 등산복·☔ 비옷 200점, 🧻 몬스터 250점, 🛍️ 상점에서 산 물건 100점, 퀴즈를 한 번에 맞히면 100점. 승리했을 때 체력이 34% 이상이면 +400점, 67% 이상이면 +800점! 🚸 무단횡단하면 -1,000점 (⏩ V키로 건너뛰면 0점)
+        • 🏅 재미·매운맛은 게임이 끝나면 점수가 나와요! 수집품 100점, 🧥 등산복·☔ 비옷 200점, 🧻 몬스터 250점, 🛍️ 상점에서 산 물건 100점(자전거 제외), 퀴즈를 한 번에 맞히면 100점. 승리했을 때 체력이 34% 이상이면 +400점, 67% 이상이면 +800점! 🚸 무단횡단하면 -1,000점 (⏩ V키로 건너뛰면 0점)
       </div>
     </div>
   </section>
@@ -653,6 +657,7 @@ const SEA_Y = 28 + 72 * 0.455;
 function inSea(x, y) { return S.stage === 1 && S.diff !== 'practice' && y < SEA_Y; }   // 수영 감속 대상
 function seaFree() { return S.job === 'swimmer' || !!S.bought.suit; }              // 바다에서 느려지지도 숨이 차지도 않음 (수영선수·잠수복)
 function inSeaArea(y) { return S.stage === 1 && y < SEA_Y; }                     // 난이도와 상관없이 바다 부분
+const BIKE_SEA_MSG = ['🚲 자전거로는 바다에 들어갈 수 없어요', '상점에서 자전거를 팔면 다시 들어갈 수 있어요.'];
 function seaRough() { return S.stage === 1 && S.rain === 1; }                    // 비가 오면 파도가 거셈 → 바다 금지
 
 /* ---------------- 2스테이지 해안도로 · 횡단보도 · 보행자 신호 ---------------- */
@@ -678,6 +683,15 @@ function checkCrossing(px, py) {
     const xAt = y => py === cy ? cx : px + (cx - px) * (y - py) / (cy - py);
     const xs = [xAt(clamp(r.y0, lo, hi)), xAt(clamp(r.y1, lo, hi))];
     const wasOn = py >= r.y0 && py <= r.y1;
+    if (S.bought.bike) {   // 자전거: 도로는 언제든 달릴 수 있고, 횡단보도는 빨간불일 때만 들어갈 수 있음 (들어간 뒤 바뀌는 건 괜찮음)
+      const a = Math.min(...xs), b = Math.max(...xs);
+      const enter = r.cws.some(c => b >= c - CW_HW && a <= c + CW_HW && !(wasOn && Math.abs(px - c) <= CW_HW));
+      if (!enter || !isGreen()) continue;
+      S.target = null; S.pending = null;
+      showBubble('🚲 신호 위반이에요!', '초록불은 걷는 사람의 신호예요.');
+      end('lose', 'signal');
+      return;
+    }
     // 도로 위를 지난 구간 전체가 어느 한 횡단보도 안에 있어야 함
     const onCw = r.cws.some(c => xs.every(x => Math.abs(x - c) <= CW_HW));
     if (!onCw || (!wasOn && !isGreen())) {
@@ -1093,7 +1107,7 @@ function startGame(dongIdx) {
     alwaysGreen: false,            // J키: 해안도로 신호를 초록불로 고정 (게임마다 꺼진 채 시작)
     jump: null,                    // 진행 중인 점프
     erupt: false,                  // E키: 한라산 분출 모습 (그림만 바뀌고 점수·규칙에는 영향 없음)
-    coins: 0, bought: {},          // 모은 코인과 상점에서 산 물건 (한 게임 동안만)
+    coins: 0, bought: {}, sold: {}, buys: 0,   // 코인, 지금 가진 물건, 판 물건, 점수가 되는 구매 횟수 (한 게임 동안만)
     talkDone: false,               // 해녀와의 대화 5번을 마쳤는지 (S.talk은 바다에 들어갈 때마다 0이 되므로 따로 기억)
     cheated: false,                // V키 두 번으로 건너뛰었는지 (점수 0점)
     bees: null,                    // 나무 둘레를 날고 있는 벌떼
@@ -1397,6 +1411,8 @@ function artShop() {
     <!-- 상품 선반 -->
     ${[175, 333].map(y => `<rect x="190" y="${y}" width="345" height="14" rx="3" fill="#8a5a31"/><rect x="210" y="${y + 14}" width="10" height="30" fill="#6b4423"/><rect x="505" y="${y + 14}" width="10" height="30" fill="#6b4423"/>`).join('')}
     <rect x="565" y="180" width="385" height="12" rx="3" fill="#8a5a31"/>${goods}
+    <!-- 벽에 건 자전거 걸이 -->
+    <rect x="852" y="284" width="76" height="8" rx="4" fill="#8a5a31"/>
     <!-- 계산대 -->
     <rect x="590" y="395" width="360" height="66" rx="6" fill="#a8703f"/><rect x="575" y="384" width="390" height="18" rx="6" fill="#c98f58"/>
     <rect x="880" y="345" width="56" height="40" rx="5" fill="#55606b"/><rect x="887" y="351" width="42" height="14" fill="#bfe6b0"/>
@@ -1598,7 +1614,7 @@ function renderStage() {
       scene.appendChild(el);
     };
     add('npc', '🧑‍🌾<span class="npc-name">상점 주인</span>', 74, 46);
-    SHOP_ITEMS.forEach((g, i) => add('goods', `${g.icon}<span class="npc-name">${g.name}</span>`, 26 + i % 2 * 20, i < 2 ? 20 : 42));
+    SHOP_ITEMS.forEach(g => add('goods', `${g.icon}<span class="npc-name">${g.name}</span>`, ...g.at));
     const hs = document.createElement('div'); hs.className = 'hotspot door'; hs.title = '밖으로 나가기';
     Object.assign(hs.style, { left: '3%', top: '31%', width: '13%', height: '33%' });
     hs.onclick = e => { e.stopPropagation(); if (!S.running || S.paused || S.inQuiz) return; setTarget(SHOP_IN.x, SHOP_IN.y, { action: exitShop }); };
@@ -1721,7 +1737,7 @@ function positionChar() {
   els.ch.style.transform = up ? `translate(-50%, calc(-80% - ${up.toFixed(1)}px))` : '';
   els.shadow.style.display = up ? 'block' : 'none';
   els.shadow.style.left = S.char.x + '%'; els.shadow.style.top = S.char.y + '%';
-  setHTML(els.ch, inSea(S.char.x, S.char.y) || S.stage === SEA2 || S.stage === DEEP ? '🏊' : '🧒');
+  setHTML(els.ch, inSea(S.char.x, S.char.y) || S.stage === SEA2 || S.stage === DEEP ? '🏊' : S.bought.bike && S.stage <= 1 ? '🚴' : '🧒');
 }
 
 const SKY = [[0, [191, 232, 255]], [0.55, [124, 198, 255]], [0.8, [255, 170, 110]], [1, [40, 44, 96]]];
@@ -1780,6 +1796,7 @@ function setTarget(x, y, item) {
     showBubble('🌊 강물이 흘러요!', '비바람 때문에 건천에 물이 찼어요.<br>다리로만 건널 수 있어요.');
     return;
   }
+  if (S.bought.bike && inSeaArea(y)) { showBubble(...BIKE_SEA_MSG); return; }
   if (seaRough() && inSeaArea(y)) {
     showBubble('🌊 파도가 너무 높아요!', '비가 오는 동안에는 바다에 들어갈 수 없어요.');
     return;
@@ -1803,6 +1820,7 @@ function speedMul() {
   if (inSea(x, y) && !seaFree()) m = 0.25;       // 바다 수영 감속: 수영선수·잠수복은 없음
   if (S.job === 'climber' && (S.stage === 2 || S.stage === 3 || S.stage === CABIN)) m *= 1.5;   // 등산가
   if (S.bought.boots && (S.stage === 2 || S.stage === 3 || S.stage === CABIN)) m *= BOOTS_MUL;   // 등산화: 등산가와 겹침
+  if (S.bought.bike && S.stage === 0) m *= BIKE_MUL;   // 자전거: 우리 동네에서만
   if (S.bought.shoes) m *= SHOES_MUL;   // 신발: 모든 지역에서, 다른 효과와 겹침
   return m;
 }
@@ -1914,6 +1932,7 @@ function stepKeys(dt) {
     if (wallAt(x, y)) { why = why || (wallAt(cx, y) ? 'wall' : 'rail'); continue; }   // rail: 등산로 난간 (알림 없이 막기만)
     // 이미 물 안에 있으면(직업 능력으로 탈출 중) 움직일 수 있지만, 밖에서 새로 들어갈 수는 없음
     if (flooded() && S.job !== 'hydro' && inRiver(x, y) && !inRiver(cx, cy)) { why = why || 'river'; continue; }
+    if (S.bought.bike && inSeaArea(y)) { why = why || 'bike'; continue; }
     if (seaRough() && inSeaArea(y) && !inSeaArea(cy)) { why = why || 'wave'; continue; }
     if (bumped && Math.hypot((x - cx) * W / 100, (y - cy) * H / 100) < len * 0.3) why = 'solid'; else why = null;
     S.char.x = x; S.char.y = y;
@@ -1923,6 +1942,7 @@ function stepKeys(dt) {
   if (why === 'solid') blockedBubble(S.stage === 0 ? '🏢 건물은 지나갈 수 없습니다' : '🌳 지나갈 수 없습니다', '');
   if (why === 'wall') blockedBubble(...wallMsg());
   if (why === 'river') blockedBubble('🌊 강물이 흘러요!', '비바람 때문에 건천에 물이 찼어요.<br>다리로만 건널 수 있어요.');
+  if (why === 'bike') blockedBubble(...BIKE_SEA_MSG);
   if (why === 'wave') blockedBubble('🌊 파도가 너무 높아요!', '비가 오는 동안에는 바다에 들어갈 수 없어요.');
 }
 
@@ -1932,7 +1952,7 @@ function moveChar(dt) {
   if (!held.size) { walk(() => stepChar(dt)); return; }
   // 방향키를 누르면 마우스로 찍은 목적지는 취소
   S.target = null; S.pending = null; els.target.style.display = 'none';
-  const n = Math.max(1, Math.ceil(SPEED * 1.5 * BOOTS_MUL * dt / 4));   // 좁은 강을 건너뛰지 않도록 4px 이하로 나눠 걸음
+  const n = Math.max(1, Math.ceil(SPEED * 1.5 * Math.max(BOOTS_MUL, BIKE_MUL) * dt / 4));   // 좁은 강을 건너뛰지 않도록 4px 이하로 나눠 걸음
   for (let i = 0; i < n && held.size && S.running; i++) walk(() => stepKeys(dt / n));
 }
 
@@ -1949,7 +1969,7 @@ function walk(step) {
     const st = S.stage;
     checkCrossing(px, py);
     // 테왁·불턱을 모두 모은 채 배(⛵) 가까이 가면 바다 속 비밀 스테이지로
-    if (S.running && S.stage === 1 && hasTewakBulteok() &&
+    if (S.running && S.stage === 1 && !S.bought.bike && hasTewakBulteok() &&
         pxDist(S.char, BOAT, scene.clientWidth, scene.clientHeight) < 40) enterSea();
     if (S.running && S.stage === st) edgeNav();
   }
@@ -2075,14 +2095,17 @@ function placeCoins(s) {
 }
 
 /* ---------------- 비밀 스테이지 1-1 상점 ---------------- */
-// 상품은 한 게임에 한 번씩만 살 수 있음. 새 상품은 여기에 추가 (효과는 S.bought[id]로 확인, not: 함께 살 수 없는 상품)
+// 새 상품은 여기에 추가. 효과는 S.bought[id](지금 가지고 있는지)로 확인하므로 팔면 바로 사라짐
+// not: 동시에 가질 수 없는 상품, back: 되팔 때 돌려받는 코인, again: 팔고 나서 다시 살 수 있음, noScore: 사도 점수 없음, at: 상점 안의 자리
 const SHOP_ITEMS = [
-  { id: 'shoes', icon: '👟', name: '신발', price: 6, desc: '모든 지역에서 1.5배 빨라져요 (직업 효과와 겹쳐요). 등산화와 함께 살 수 없어요', msg: '이제 모든 지역에서 1.5배 빨라요!', not: 'boots' },
-  { id: 'suit', icon: '🤿', name: '잠수복', price: 5, desc: '바다에서 느려지지 않고, 바다 속과 심해에서 숨이 차지 않아요', msg: '이제 바다에서 느려지지도, 숨이 차지도 않아요!' },
-  { id: 'boots', icon: '🥾', name: '등산화', price: 6, desc: '중산간·한라산에서 2배 빨라져요 (직업 효과와 겹쳐요). 신발과 함께 살 수 없어요', msg: '이제 중산간·한라산에서 2배 빨라요!', not: 'shoes' },
-  { id: 'warmer', icon: '🔥', name: '손난로', price: 5, desc: '중산간·한라산 추위로 체력이 줄지 않아요', msg: '이제 중산간·한라산 추위가 무섭지 않아요! (비바람은 못 막아요)' },
+  { id: 'shoes', icon: '👟', name: '신발', price: 6, back: 3, at: [26, 20], not: 'boots', desc: '모든 지역에서 1.5배 빨라요. 등산화와 함께 못 가져요', msg: '이제 모든 지역에서 1.5배 빨라요! (직업 효과와 겹쳐요)' },
+  { id: 'suit', icon: '🤿', name: '잠수복', price: 5, back: 3, at: [46, 20], desc: '바다에서 느려지지도, 숨이 차지도 않아요', msg: '이제 바다에서 느려지지도, 숨이 차지도 않아요!' },
+  { id: 'boots', icon: '🥾', name: '등산화', price: 6, back: 3, at: [26, 42], not: 'shoes', desc: '중산간·한라산에서 2배 빨라요. 신발과 함께 못 가져요', msg: '이제 중산간·한라산에서 2배 빨라요! (직업 효과와 겹쳐요)' },
+  { id: 'warmer', icon: '🔥', name: '손난로', price: 5, back: 3, at: [46, 42], desc: '중산간·한라산 추위를 막아 줘요', msg: '이제 중산간·한라산 추위가 무섭지 않아요! (비바람은 못 막아요)' },
+  { id: 'bike', icon: '🚲', name: '자전거', price: 10, back: 10, again: true, noScore: true, at: [89, 36], desc: '우리 동네에서 2배 빨라요. 해안도로를 달릴 수 있지만 횡단보도는 빨간불에만! 바다엔 못 가요',
+    msg: '우리 동네에서 2배 빨라요! 김녕 해안도로도 달릴 수 있어요.<br>🚦 횡단보도는 <b style="display:inline">빨간불</b>일 때만 건너요. 초록불에 들어가면 신호 위반! 바다에는 못 들어가요.' },
 ];
-const SHOES_MUL = 1.5, BOOTS_MUL = 2;   // 둘은 함께 살 수 없음
+const SHOES_MUL = 1.5, BOOTS_MUL = 2, BIKE_MUL = 2;   // 신발과 등산화는 함께 가질 수 없음
 // 건물 바로 옆의 설 수 있는 자리 (아래쪽부터 찾음)
 function besideBuilding(b) {
   const W = scene.clientWidth, H = scene.clientHeight, r = bldR() + 8;
@@ -2104,27 +2127,44 @@ function exitShop() {
 function openShop() {
   if (!canPlay() || S.stage !== SHOP) return;
   S.target = null; S.pending = null; els.target.style.display = 'none';
-  renderShop(); openModal('shopModal');
+  sellAsk = null; renderShop(); openModal('shopModal');
 }
-function canBuy(g) { return !S.bought[g.id] && !S.bought[g.not] && S.coins >= g.price; }
+let sellAsk = null;   // '팔기'를 한 번 눌러 확인을 기다리는 상품 (실수로 두 번 눌러 사자마자 파는 일 방지)
+function canBuy(g) { return !S.bought[g.id] && !S.sold[g.id] && !S.bought[g.not] && S.coins >= g.price; }
 function renderShop() {
-  $('#shopCoins').innerHTML = `가진 코인 ${COIN_SVG} <b>${S.coins}개</b> · 상품마다 한 번만 구매`;
+  $('#shopCoins').innerHTML = `가진 코인 ${COIN_SVG} <b>${S.coins}개</b> <br><small>되판 상품은 다시 살 수 없어요 (자전거는 가능)</small>`;
   const list = $('#shopList'); list.innerHTML = '';
   SHOP_ITEMS.forEach(g => {
     const row = document.createElement('div'); row.className = 'shop-row';
     row.innerHTML = `<span class="pic">${g.icon}</span><div class="info"><b>${g.name} · ${g.price}코인</b>${g.desc}</div>`;
-    const b = document.createElement('button'); b.className = 'btn-primary';
-    b.textContent = S.bought[g.id] ? '구매 완료' : S.bought[g.not] ? '구매 불가' : S.coins < g.price ? `${g.price - S.coins}코인 부족` : '구매';
-    b.disabled = !canBuy(g);
-    b.onclick = () => buy(g);
+    const b = document.createElement('button');
+    if (S.bought[g.id]) {
+      b.className = sellAsk === g.id ? 'btn-hot' : 'btn-teal';
+      b.textContent = sellAsk === g.id ? '정말 팔기?' : `팔기 +${g.back}`;
+      b.onclick = () => { if (sellAsk === g.id) sell(g); else { sellAsk = g.id; renderShop(); } };
+    } else {
+      b.className = 'btn-primary';
+      b.textContent = S.sold[g.id] ? '판매 완료' : S.bought[g.not] ? '구매 불가' : S.coins < g.price ? `${g.price - S.coins}코인 부족` : '구매';
+      b.disabled = !canBuy(g);
+      b.onclick = () => buy(g);
+    }
     row.appendChild(b); list.appendChild(row);
   });
 }
 function buy(g) {
   if (!S.running || S.stage !== SHOP || !canBuy(g)) return;
-  S.coins -= g.price; S.bought[g.id] = true;
+  S.coins -= g.price; S.bought[g.id] = true; sellAsk = null;
+  if (!g.noScore) S.buys++;   // 나중에 팔아도 점수는 그대로
   renderShop(); updateHud();
   showBubble(`${g.icon} ${g.name}${endsWithBatchim(g.name) ? "을" : "를"} 샀다!`, g.msg);
+}
+function sell(g) {
+  if (!S.running || S.stage !== SHOP || !S.bought[g.id]) return;
+  delete S.bought[g.id]; sellAsk = null;
+  S.coins += g.back;
+  if (!g.again) S.sold[g.id] = true;
+  renderShop(); updateHud();
+  showBubble(`${g.icon} ${g.name}${endsWithBatchim(g.name) ? "을" : "를"} 팔았다!`, `${g.back}코인을 돌려받았어요. ${g.name}의 효과는 사라졌어요.`);
 }
 $('#shopClose').onclick = () => closeModal('shopModal');
 
@@ -2335,8 +2375,9 @@ function announceWeather(title = '주의', parts = []) {   // parts: 날씨 안�
   else if (S.stage === S.rain && !STAGES[S.stage].secret) parts.push('☔ 비바람이 불지만 비옷 덕분에 괜찮아요');
   if (S.stage === 0 && S.rain === 0) parts.push(S.job === 'hydro' ? '🌊 건천에 물이 흘러요. 천천히 건널 수 있지만 10초 안에 나와야 해요' : '🌊 건천에 물이 흘러요. 다리로만 건널 수 있어요');
   if (walls().length) parts.push(`${wallIcon()} ${wallName()}은 계단 등산로로 오르내리거나 앞에서 Alt 키로 뛰어넘어요`);
-  if (S.stage === 1) parts.push('🚦 해안도로는 초록불일 때 횡단보도로만 건너요! (무단횡단 시 패배)');
-  if (S.stage === 1 && S.diff !== 'practice' && !seaFree()) parts.push('🏊 파란 바다에서는 헤엄쳐야 해서 속도가 1/4로 느려져요');
+  if (S.stage === 1 && S.bought.bike) parts.push('🚲 자전거로 도로를 달릴 수 있어요. 횡단보도는 빨간불일 때만! (초록불에 들어가면 신호 위반으로 패배) 바다에는 못 들어가요');
+  else if (S.stage === 1) parts.push('🚦 해안도로는 초록불일 때 횡단보도로만 건너요! (무단횡단 시 패배)');
+  if (S.stage === 1 && S.diff !== 'practice' && !seaFree() && !S.bought.bike) parts.push('🏊 파란 바다에서는 헤엄쳐야 해서 속도가 1/4로 느려져요');
   if (S.stage === MON_STAGE && S.monsters.some(m => m.hp > 0)) parts.push('🧻 버려진 휴지조각이 돌아다녀요! 가까이 가서 X(ㅌ) 키나 공격 버튼으로 주워요');
   if (parts.length) showBubble(title, parts.join('<br>'));
 }
@@ -2530,11 +2571,10 @@ function calcScore(type, reason) {
   // 양봉업자가 처음부터 입고 있는 비옷은 찾은 것이 아니라서 빼고 셈
   const clothes = (S.coatItem.found ? 1 : 0) + (S.raincoatItem.found && S.job !== 'beekeeper' ? 1 : 0);
   const kills = S.monsters.filter(m => m.hp <= 0).length;
-  const bought = Object.keys(S.bought).length;   // 상점에서 산 물건 (종류와 관계없이 하나에 100점)
-  const quiz = type === 'win' && S.quiz.tries === QUIZ_TRIES ? 100 : 0;
+    const quiz = type === 'win' && S.quiz.tries === QUIZ_TRIES ? 100 : 0;
   const hp = type !== 'win' ? 0 : S.hp >= 67 ? 800 : S.hp >= 34 ? 400 : 0;   // 체력 보너스는 승리했을 때만
-  const jaywalk = reason === 'jaywalk' ? -1000 : 0;
-  const list = [['수집품', items * 100], ['옷', clothes * 200], ['몬스터', kills * 250], ['해녀 대화', S.talkDone ? 300 : 0], ['상점 구매', bought * 100], ['퀴즈', quiz], ['체력', hp], ['무단횡단', jaywalk]];
+  const road = reason === 'jaywalk' || reason === 'signal' ? -1000 : 0;
+  const list = [['수집품', items * 100], ['옷', clothes * 200], ['몬스터', kills * 250], ['해녀 대화', S.talkDone ? 300 : 0], ['상점 구매', S.buys * 100], ['퀴즈', quiz], ['체력', hp], [reason === 'signal' ? '신호 위반' : '무단횡단', road]];
   return { total: Math.max(0, list.reduce((a, p) => a + p[1], 0)), parts: list.filter(p => p[1]).map(p => `${p[0]} ${p[1].toLocaleString()}`) };
 }
 function renderScores() {
@@ -2552,6 +2592,7 @@ function end(type, reason) {
   closeModal('mapModal'); closeModal('shopModal'); closeModal('quitModal'); closeModal('quizModal');
   const special = {
     jaywalk: { icon: '🚸', msg: '무단횡단은 NO NO! 교통안전을 준수해주세요.' },
+    signal:  { icon: '🚲', msg: '신호 위반은 NO NO! 자전거는 빨간불일 때만 횡단보도를 건너요.' },
     flood:   { icon: '🌊', msg: '급류에 휩쓸리지 않도록 조심하세요!' },
     wave:    { icon: '🌊', msg: '비오는 날 물놀이는 위험해요.' },
   };
