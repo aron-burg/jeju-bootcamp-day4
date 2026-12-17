@@ -348,7 +348,7 @@
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
         • 🌶️ <b>매운맛</b>은 재미와 규칙이 거의 같지만 휴지조각 몬스터가 4마리! 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
         • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 한라산 다음에는 감귤나무가 있는 <b>서귀포 중산간</b>이 있어요. 제주시 중산간 상점에서는 장비와 음식을, 서귀포 중산간 상점에서는 음식을 살 수 있고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
-        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. 중문 입구의 오른쪽 끝이나 성산 일출봉의 아래쪽 끝으로 가면 <b>서귀포 시내</b>예요. 이곳도 비가 오면 체력이 2배로 줄어요. (우산 제작자는 이 네 곳에서 2배로 회복해요)<br>
+        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. 중문 입구의 오른쪽 끝이나 성산 일출봉의 아래쪽 끝으로 가면 <b>서귀포 시내</b>예요. 이곳도 비가 오면 체력이 2배로 줄어요. 서귀포 시내의 의자 가까이에 있으면 10초마다 체력이 5% 회복돼요. (우산 제작자는 이 네 곳에서 2배로 회복해요)<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
         • ⌨️ 키보드로도 할 수 있어요! <b>방향키</b>를 누르고 있으면 걷고, 수집물에 닿았을 때 <b>Z(ㅋ)</b>를 누르면 주워요.<br>
         • ⛰️ 중산간은 돌담으로 2층, 한라산은 절벽으로 3층이에요. <b>계단 등산로</b>로 오르내리거나, 돌담·절벽 앞에서 <b>Alt</b> 키로 뛰어넘어요.<br>
@@ -616,7 +616,7 @@ function nextStage(s, dir) {
 }
 function stageName(s) { return rpg() && s === 2 ? '제주시 중산간' : STAGES[s].name; }
 // 상점과 오두막 안은 한 곳을 같이 쓰고, 들어온 지역(S.shopFrom · S.cabinFrom)에 따라 이름과 내용이 달라짐
-const SHOP_NAMES = { 0: '1-1. 상점', 2: '3-2. 제주시 중산간 상점', [SEO]: '5-2. 서귀포 중산간 상점' };
+const SHOP_NAMES = { 0: '1-1. 상점', 2: '3-2. 제주시 중산간 상점', [SEO]: '5-2. 서귀포 중산간 상점', [SEOGWIPO]: '9-1. 비밀 상점' };
 const CABIN_NAMES = { 2: '3-1. 라산이네 오두막', [SEO]: '5-1. 서귀포 오두막' };
 const SHOP = 7;   // 비밀 스테이지 1-1 상점 번호
 const SHOP_DONG = 1;                   // 상점이 있는 동 (연동)
@@ -1227,7 +1227,7 @@ function startGame(dongIdx) {
     jump: null,                    // 진행 중인 점프
     erupt: false,                  // E키: 한라산 분출 모습 (그림만 바뀌고 점수·규칙에는 영향 없음)
     coins: 0, bought: {}, sold: {}, buys: 0,   // 코인, 지금 가진 물건, 판 물건, 점수가 되는 구매 횟수 (한 게임 동안만)
-    clock: 0, kills: 0, scored: {}, food: {}, warmT: 0, shopFrom: 0, cabinFrom: 2,   // 흐른 시간, 주운 몬스터 수, 점수에 넣은 상품 / 키우기: 음식 개수, 몸국 효과가 남은 시간, 들어온 상점
+    clock: 0, kills: 0, scored: {}, food: {}, warmT: 0, shopFrom: 0, cabinFrom: 2, benchT: -1, shopArmed: true,   // 흐른 시간, 주운 몬스터 수, 점수에 넣은 상품 / 키우기: 음식 개수, 몸국 효과가 남은 시간, 들어온 상점
     talkDone: false,               // 해녀와의 대화 5번을 마쳤는지 (S.talk은 바다에 들어갈 때마다 0이 되므로 따로 기억)
     cheated: false,                // V키 두 번으로 건너뛰었는지 (점수 0점)
     bees: null,                    // 나무 둘레를 날고 있는 벌떼
@@ -1462,7 +1462,7 @@ function treeSVG(k, color, edge, shine) {
 }
 
 /* ---------------- 남원읍 과수원: 나무 10그루 (빨강 3 · 주황 4 · 노랑 3). 지나갈 수 없고, 주황색에서만 감귤을 땀 ---------------- */
-const ARRIVE = { [JUNGMUN]: { x: 50, y: 46 }, [NAMWON]: { x: 9, y: 70 }, [SEOGWIPO]: { x: 9, y: 70 } };   // 들어온 쪽에서 시작: 중문 입구는 위, 남원읍·서귀포 시내는 왼쪽
+const ARRIVE = { [JUNGMUN]: { x: 50, y: 46 }, [NAMWON]: { x: 9, y: 70 }, [SEOGWIPO]: { x: 9, y: 85 } };   // 들어온 쪽에서 시작: 중문 입구는 위, 남원읍·서귀포 시내는 왼쪽
 const FRUIT_TREES = [
   { x: 30, y: 46, c: 'red' }, { x: 54, y: 46, c: 'orange' }, { x: 78, y: 46, c: 'yellow' },
   { x: 22, y: 65, c: 'orange' }, { x: 44, y: 65, c: 'yellow' }, { x: 66, y: 65, c: 'red' }, { x: 88, y: 65, c: 'orange' },
@@ -1525,6 +1525,26 @@ function fieldSVG(x0, x1, y0, y1, rows, c, leaf) {
     crops += `<rect x="${x}" y="${y0 - 12}" width="${w - 1.5}" height="14" rx="5" fill="${['#5b5e63', '#4a4d52', '#6b6e73'][i % 3]}"/>`; x += w;
   }
   return crops;
+}
+
+/* ---------------- 서귀포 시내: 주황 지붕 집(비밀 상점 9-1)과 쉬어 가는 의자 2개 ---------------- */
+const CITY_HOUSE = { x0: 72, x1: 84, y0: 33, y1: 47 }, CITY_DOOR = { x: 78, y: 48.5 };   // 집 그림의 자리와 문 앞 (장면 기준 %)
+const BENCHES = [{ x: 13.2, y: 70 }, { x: 27.2, y: 70 }];
+const BENCH_REACH = 45, BENCH_EVERY = 10, BENCH_HEAL = 5;   // 의자에서 이만큼(px) 안에 있으면 10초마다 체력 +5%
+function nearCityHouse() {
+  const { x, y } = S.char, h = CITY_HOUSE;
+  return S.stage === SEOGWIPO && ((x > h.x0 && x < h.x1 && y > h.y0 && y < h.y1) || pxDist(S.char, CITY_DOOR, scene.clientWidth, scene.clientHeight) < 40);
+}
+function cityShopCheck() {   // 집 가까이 가면 상점으로. 막 나왔을 때는 집에서 한 번 멀어져야 다시 들어감
+  if (!nearCityHouse()) S.shopArmed = true;
+  else if (S.shopArmed && !(S.pending && S.pending.kind)) enterShop(SEOGWIPO);   // 코인을 주우러 지나가는 중에는 들어가지 않음
+}
+function nearBench() { return S.stage === SEOGWIPO && BENCHES.some(b => pxDist(S.char, b, scene.clientWidth, scene.clientHeight) <= BENCH_REACH); }
+function benchTick(dt) {
+  if (!nearBench()) { S.benchT = -1; return; }
+  if (S.benchT < 0) { S.benchT = 0; showBubble('🪑 의자 옆에서 쉬어 가요', `여기 있는 동안 ${BENCH_EVERY}초마다 체력이 ${BENCH_HEAL}% 회복돼요.`); }
+  S.benchT += dt;
+  if (S.benchT >= BENCH_EVERY) { S.benchT -= BENCH_EVERY; if (S.hp < 100) heal(BENCH_HEAL, `🪑 +${BENCH_HEAL}%`); }
 }
 
 // 6스테이지 중문 입구: 밭과 돌담, 초가집이 있는 시골. 멀리 도시가 보임
@@ -1967,6 +1987,12 @@ function renderStage() {
     el.onclick = e => { e.stopPropagation(); if (!S.running || S.paused || S.inQuiz) return; setTarget(MID_DOOR.x, MID_DOOR.y, { action: () => enterShop(s) }); };
     scene.appendChild(el);
   }
+  if (s === SEOGWIPO) {   // 주황 지붕 집: 비밀 상점이라 표시는 없음
+    const hs = document.createElement('div'); hs.className = 'hotspot';
+    Object.assign(hs.style, { left: CITY_HOUSE.x0 + '%', top: CITY_HOUSE.y0 + '%', width: CITY_HOUSE.x1 - CITY_HOUSE.x0 + '%', height: CITY_HOUSE.y1 - CITY_HOUSE.y0 + '%' });
+    hs.onclick = e => { e.stopPropagation(); if (!S.running || S.paused || S.inQuiz) return; setTarget(CITY_DOOR.x, CITY_DOOR.y, { action: () => enterShop(SEOGWIPO) }); };
+    scene.appendChild(hs);
+  }
   if (s === CABIN) {   // 오두막 출입문: 누르면 문 앞까지 걸어가서 중산간으로
     const hs = document.createElement('div'); hs.className = 'hotspot door'; hs.title = '밖으로 나가기';
     Object.assign(hs.style, { left: '3%', top: '33%', width: '13%', height: '33%' });
@@ -2371,6 +2397,7 @@ function walk(step) {
     // 테왁·불턱을 모두 모은 채 배(⛵) 가까이 가면 바다 속 비밀 스테이지로
     if (S.running && S.stage === 1 && !S.bought.bike && hasTewakBulteok() &&
         pxDist(S.char, BOAT, scene.clientWidth, scene.clientHeight) < 40) enterSea();
+    if (S.running && S.stage === SEOGWIPO) cityShopCheck();
     if (S.running && S.stage === st) edgeNav();
   }
 }
@@ -2490,7 +2517,7 @@ function placeCoins(s) {
   if (s === 0) things.push(S.coatItem);
   if (isMid(s)) things.push(CABIN_DOOR, ...(rpg() ? [MID_SHOP, MID_DOOR] : []));
   if (s === CABIN) things.push(S.raincoatItem);
-  const solid = s === 0 ? S.buildings.map(b => ({ ...b, r: bldR() })) : s === 2 ? S.trees.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === NAMWON ? FRUIT_TREES.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === SEO ? TANGERINES.map(([x, y]) => ({ x, y: y - 8, r: 14 })) : s === SEA2 ? [{ ...HAENYEO, r: 45 }] : [];
+  const solid = s === SEOGWIPO ? [{ ...CITY_DOOR, r: 50 }] : s === 0 ? S.buildings.map(b => ({ ...b, r: bldR() })) : s === 2 ? S.trees.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === NAMWON ? FRUIT_TREES.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === SEO ? TANGERINES.map(([x, y]) => ({ x, y: y - 8, r: 14 })) : s === SEA2 ? [{ ...HAENYEO, r: 45 }] : [];
   return placeSpots(coinCount(s), () => box, (p, out) => blocked(p) ? -1e6 : Math.min(
     minOf(things.map(q => pxDist(p, q, W, H) - 38)),
     minOf(solid.map(q => pxDist(p, q, W, H) - (q.r + 20))),
@@ -2531,11 +2558,11 @@ function besideBuilding(b) {
 function enterShop(from) {   // from: 들어온 지역 (0 = 연동 비밀 상점, 2 = 키우기 모드의 중산간 상점)
   if (!S.running || S.stage !== from) return;
   changeStage(SHOP, from);
-  showBubble(from ? `🏪 ${stageName(from)} 상점` : '🏪 비밀 상점', (from === SEO ? '이곳에서는 음식만 팔아요.' : '코인으로 아이템을 살 수 있어요!') + ' 주인이나 상품을 눌러 보세요.<br><small>문이나 ◀ 버튼으로 다시 나갈 수 있어요</small>');
+  showBubble(isMid(from) ? `🏪 ${stageName(from)} 상점` : '🏪 비밀 상점', (from === SEO ? '이곳에서는 음식만 팔아요.' : '코인으로 아이템을 살 수 있어요!') + ' 주인이나 상품을 눌러 보세요.<br><small>문이나 ◀ 버튼으로 다시 나갈 수 있어요</small>');
 }
 function exitShop() {
   if (!S.running || S.stage !== SHOP) return;
-  if (S.shopFrom) { changeStage(S.shopFrom, null); S.char = { ...MID_DOOR }; positionChar(); }   // 중산간 상점 앞으로
+  if (S.shopFrom) { changeStage(S.shopFrom, null); S.char = { ...(S.stage === SEOGWIPO ? CITY_DOOR : MID_DOOR) }; S.shopArmed = false; positionChar(); }   // 들어온 상점 앞으로
   else changeStage(0, SHOP_DONG);   // 어느 쪽으로 나가든 연동으로
 }
 function openShop() {
@@ -2875,7 +2902,7 @@ function changeStage(ns, dong) {
   S.shopFrom = shopFrom;
   const from = S.stage;
   S.stage = ns;
-  if (changed) { S.stay = 0; S.diveT = 0; S.bees = null; }
+  if (changed) { S.stay = 0; S.diveT = 0; S.bees = null; S.benchT = -1; S.shopArmed = true; }
   if (changed && rpg()) {   // 키우기: 지역에 들어갈 때마다 코인이 새 자리에, 중산간에는 몬스터도 다시 생김
     S.coinItems[ns] = placeCoins(ns);
     if (isMonStage(ns)) S.monsters = placeMonsters(ns);
@@ -3008,6 +3035,7 @@ function updateHud() {
   if (S.danger) ic += `<span title="빠져나오기까지 남은 시간" style="color:#e04848;font-weight:800;font-size:15px">⚠️${Math.ceil(S.danger.left)}</span>`;
   if (S.coat) ic += '<span title="등산복: 추위를 막아 줘요">🧥</span>';
   SHOP_ITEMS.forEach(g => { if (S.bought[g.id] && g.id !== 'watch') ic += `<span title="${g.name}: ${g.desc}">${g.icon}</span>`; });
+  if (nearBench()) ic += `<span title="의자: ${BENCH_EVERY}초마다 +${BENCH_HEAL}%">🪑</span>`;
   if (S.warmT > 0) ic += `<span title="몸국: 추위 피해 없음" style="font-size:15px;font-weight:800">🍲${fmt(S.warmT)}</span>`;
   if (S.raincoat) ic += '<span title="비옷: 비바람을 막아 줘요">☔</span>';
   setHTML($('#statusIcons'), ic);
@@ -3238,6 +3266,7 @@ function loop(t) {
     if (S.running) dangerTick(dt);
     if (S.running) monsterTick(dt);
     if (S.running) beeTick(dt);
+    if (S.running) benchTick(dt);
     if (S.running && S.stay >= 30) { S.stay -= 30; weatherTick(); }
     if (S.running && S.remaining <= 0) { S.remaining = 0; updateHud(); end('lose'); }
     if (S.running) { updateHud(); if (S.inQuiz) updateQuizTime(); }
