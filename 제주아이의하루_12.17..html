@@ -200,6 +200,15 @@
             background:repeating-linear-gradient(90deg, #a8703f 0 6px, #8a5a31 6px 8px);
             border-top:3px solid #5d3a1c; border-bottom:3px solid #5d3a1c;
             box-shadow:0 3px 4px rgba(0,0,0,.3); }
+  /* 키우기 1스테이지: 사실적인 강물·콘크리트 다리·도로 표지판·밤 불빛 */
+  .river.real.wet { background:
+             repeating-linear-gradient(176deg, rgba(255,255,255,0) 0 9px, rgba(220,236,245,.28) 9px 10px, rgba(255,255,255,0) 10px 20px),
+             linear-gradient(90deg, #2c4a5c, #4d7488 40%, #5c8296 60%, #2f4e60);
+           background-size:100% 30px, 100% 100%; }
+  .bridge.real { border:0; border-radius:2px; box-shadow:0 5px 6px rgba(0,0,0,.4);
+            background:linear-gradient(180deg, #e3e4e2 0 4%, #8f9499 4% 6%, #b6b4ac 6% 11%, #54575c 11% 46%, #e9b93a 46% 48.5%, #54575c 48.5% 51.5%, #e9b93a 51.5% 54%, #54575c 54% 89%, #b6b4ac 89% 92%, #e3e4e2 92% 96%, #7c8186 96%); }
+  .zone-label.real { z-index:1; left:50%; right:auto; transform:translateX(-50%); padding:2px 9px; border:1.5px solid #fff; border-radius:4px; background:#12683f; color:#fff; font-size:13px; white-space:nowrap; box-shadow:0 2px 4px rgba(0,0,0,.35); }
+  .city-lights { z-index:7; opacity:0; }
   /* 김녕 해안도로 · 횡단보도 · 보행자 신호등 */
   .road { position:absolute; left:0; right:0; z-index:1; pointer-events:none;
           background:linear-gradient(180deg, transparent calc(50% - 1.5px), #f2c94c calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)), #4a4d52;
@@ -1287,7 +1296,7 @@ function placeBuildings() {
   }, (p, out) => Math.min(
     minOf(avoid.map(q => pxDist(p, q, W, H) - (R + 24))),
     minOf(out.map(q => pxDist(p, q, W, H) - (2 * R + 30))),
-    minOf(segs.map(s => segDist(p, s, W, H) - (R + 10)))
+    minOf(segs.map(s => segDist(p, s, W, H) - (R + (rpg() && W > 640 ? roadPx().cross / 2 + 2 : 10))))
   )).map((p, k) => ({ x: p.x, y: p.y, emoji: emojis[k] }));
 }
 
@@ -1528,6 +1537,188 @@ function artSkyline() {
     x += w + 2 + prand(i + 3700) * 12;
   }
   return `<svg class="art" viewBox="0 0 1000 720" preserveAspectRatio="none">${far}${near}</svg>`;
+}
+
+/* ---------------- 키우기 1스테이지의 사실적인 도시 풍경과 도로 (그림일 뿐) ---------------- */
+// 화면 크기(px)에 맞춰 그리고, 밤에 켜지는 불빛(cityLights)은 밤 어둠보다 위에 따로 겹침
+let cityLights = '';
+function sceneSize() { return [scene.clientWidth || 956, scene.clientHeight || 480]; }
+function artSkylineReal() {
+  const [W, H] = sceneSize(), B = H * 0.28, u = B / 134, n1 = v => +v.toFixed(1);
+  const all = [];   // 그린 순서대로의 건물 자리 (뒤 건물의 불빛이 앞 건물 위에 보이지 않게)
+  const TONES = [   // [왼쪽(밝은 면), 가운데, 오른쪽(그늘), 창 무늬]
+    ['#b9d3e4', '#6f97b5', '#3b5a76', 'glass'], ['#a8c4c9', '#5d868f', '#33535c', 'glass'], ['#8fa3b8', '#4b6079', '#26364a', 'glass'],
+    ['#e6dccb', '#cdbfa8', '#9b8c76', 'punch'], ['#dcdedd', '#b9bdbe', '#858b90', 'ribbon'], ['#c9ad96', '#a98a73', '#76604f', 'punch'], ['#c7d0d6', '#94a5b1', '#5f717e', 'ribbon'],
+  ];
+  const tower = (x, w, h, t, o = {}) => {
+    const y = B - h, side = w * 0.16, [, , , win] = TONES[t];
+    let s = '';
+    const shape = o.slant ? `M${x} ${B} V${y + h * .13} Q${x + w * .35} ${y - h * .02} ${x + w} ${y} V${B} Z` : `M${x} ${B} V${y} H${x + w} V${B} Z`;
+    const d = shape.replace(/-?\d+\.\d+/g, v => n1(+v));
+    s += `<path d="${d}" fill="url(#ct${t})"/><path d="${d}" fill="url(#cw-${win})"/>`;
+    if (!o.slant) {
+      s += `<rect x="${n1(x + w - side)}" y="${n1(y)}" width="${n1(side)}" height="${n1(h)}" fill="#0d1a2a" opacity=".22"/>`;
+      s += `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(1.4 * u)}" fill="#fff" opacity=".35"/>`;
+    }
+    s += `<path d="${d}" fill="url(#cref)"/>`;   // 하늘이 비치는 윗부분
+    if (o.twist) for (let k = 0; k < 4; k++) s += `<path d="M${n1(x)} ${n1(y + h * (k * .25 + .02))} Q${n1(x + w * .5)} ${n1(y + h * (k * .25 + .1))} ${n1(x + w)} ${n1(y + h * (k * .25 + .24))}" fill="none" stroke="#e9f3fa" stroke-width="${n1(1.1 * u)}" opacity=".55"/>`;
+    if (o.box) s = `<rect x="${n1(x + w * .22)}" y="${n1(y - 5 * u)}" width="${n1(w * .5)}" height="${n1(5.5 * u)}" fill="${TONES[t][2]}"/>` + s;
+    if (o.mast) s = `<path d="M${n1(x + w * .55)} ${n1(y + 2)} v${n1(-20 * u)}" stroke="#5d6b79" stroke-width="${n1(1.3 * u)}"/>` + s;
+    all.push({ x, y: o.slant ? y + h * .13 : y, w, h, o, mast: o.mast && [x + w * .55, y - 18 * u] });
+    return s;
+  };
+  // 멀리 깔린 낮은 시가지와 능선
+  let far = '', back = '', front = '', trees = '';
+  for (let i = 0, x = 0; x < W; i++) { const w = (7 + prand(i + 6000) * 13) * u, h = (12 + prand(i + 6100) * 20) * u; far += `<rect x="${n1(x)}" y="${n1(B - h)}" width="${n1(w + .5)}" height="${n1(h)}" fill="${['#93a5b8', '#a3b2c1', '#8799ae'][i % 3]}"/>`; x += w; }
+  // 뒷줄 고층 건물: 가운데로 갈수록 높고 빽빽하게
+  for (let i = 0, x = 4 * u; x < W - 12 * u; i++) {
+    const w = (15 + prand(i + 6200) * 15) * u, c = Math.exp(-(((x / W - .5) / .33) ** 2)), h = (30 + prand(i + 6300) * 26 + c * 26) * u;
+    back += tower(x, w, h, [0, 2, 4, 1, 6, 0, 3][Math.floor(prand(i + 6400) * 7)], { box: prand(i + 6500) < .5 });
+    x += w + prand(i + 6600) * 12 * u;
+  }
+  // 눈에 띄는 초고층 건물: 사선 지붕, 감아 도는 띠, 가늘고 긴 유리 건물
+  [[.14, 19, 84, 0, { twist: true }], [.29, 21, 100, 0, { box: true, mast: true }], [.365, 32, 72, 2, { box: true }], [.62, 37, 98, 2, { slant: true }], [.79, 22, 94, 1, { mast: true }], [.9, 26, 66, 0, { box: true }]]
+    .forEach(([p, w, h, t, o]) => { back += tower(W * p, w * u, h * u, t, o); });
+  // 앞줄 중간 높이 건물
+  for (let i = 0, x = -5 * u; x < W; i++) {
+    const w = (24 + prand(i + 6700) * 26) * u, h = (19 + prand(i + 6800) * 25) * u;
+    front += tower(x, w, h, [3, 4, 6, 5, 3, 1][Math.floor(prand(i + 6900) * 6)], { box: prand(i + 7000) < .6 });
+    x += w + prand(i + 7100) * 9 * u;
+  }
+  // 강변 고가도로와 가로수
+  let cars = '', carLights = '';
+  const deck = B - 13 * u;
+  for (let i = 0, x = 6 * u; x < W; i++) {
+    const c = ['#f4f5f6', '#2b2f36', '#c9ced3', '#b3322e', '#e8a62c', '#50667e'][Math.floor(prand(i + 7200) * 6)];
+    cars += `<rect x="${n1(x)}" y="${n1(deck - 3 * u)}" width="${n1(6.5 * u)}" height="${n1(2.6 * u)}" rx="${n1(u)}" fill="${c}"/>`;
+    carLights += `<circle cx="${n1(x + 6.5 * u)}" cy="${n1(deck - 1.6 * u)}" r="${n1(1.3 * u)}" fill="#fff3c4"/><circle cx="${n1(x)}" cy="${n1(deck - 1.6 * u)}" r="${n1(u)}" fill="#ff5a3c"/>`;
+    x += (14 + prand(i + 7300) * 26) * u;
+  }
+  let piers = '';
+  for (let x = 18 * u; x < W; x += 46 * u) piers += `<rect x="${n1(x)}" y="${n1(deck)}" width="${n1(4 * u)}" height="${n1(13 * u)}" fill="#8c9196"/>`;
+  for (let i = 0, x = -4 * u; x < W + 6 * u; i++) {
+    const r = (4.5 + prand(i + 7400) * 3.5) * u, g = ['#3f6b3a', '#4d7d42', '#36603a', '#5b8a49'][i % 4], y = B - r * .55;
+    trees += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" fill="${g}"/><circle cx="${n1(x - r * .3)}" cy="${n1(y - r * .35)}" r="${n1(r * .5)}" fill="#a9c877" opacity=".35"/>`;
+    x += r * 1.25;
+  }
+  // 밤에 켜지는 창문: 창 무늬의 칸에 맞춤
+  const cw = 4.2 * u, ch = 4.6 * u;
+  let lit = '';
+  all.forEach((b, i) => {
+    const later = all.slice(i + 1);
+    for (let y = Math.ceil((b.y + 3 * u) / ch) * ch; y < B - 15 * u; y += ch) for (let x = Math.ceil((b.x + u) / cw) * cw; x < b.x + b.w - cw; x += cw) {
+      if (prand(x * 3.1 + y * 7.7 + i) > .4 || later.some(q => x > q.x - cw && x < q.x + q.w && y > q.y - ch)) continue;
+      lit += `<rect x="${n1(x + .8 * u)}" y="${n1(y + u)}" width="${n1(2.6 * u)}" height="${n1(2.5 * u)}" fill="${prand(x + y) < .72 ? '#ffdc8a' : '#e4f1ff'}" opacity="${n1(.55 + prand(x * 2 + y) * .45)}"/>`;
+    }
+    if (b.mast) lit += `<circle cx="${n1(b.mast[0])}" cy="${n1(b.mast[1])}" r="${n1(1.6 * u)}" fill="#ff4b3a"/>`;
+  });
+  cityLights = lit + carLights;
+  return `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs>
+    ${TONES.map((t, i) => `<linearGradient id="ct${i}"><stop offset="0" stop-color="${t[0]}"/><stop offset=".55" stop-color="${t[1]}"/><stop offset="1" stop-color="${t[2]}"/></linearGradient>`).join('')}
+    <linearGradient id="cref" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#f3c9a0" stop-opacity=".28"/></linearGradient>
+    <linearGradient id="chaze" x2="0" y2="1"><stop offset="0" stop-color="#f7dcc0" stop-opacity="0"/><stop offset="1" stop-color="#f6dcc4" stop-opacity=".75"/></linearGradient>
+    <pattern id="cw-glass" width="${cw}" height="${ch}" patternUnits="userSpaceOnUse"><path d="M0 0 H${cw} M0 0 V${ch}" stroke="#10253a" stroke-width="${n1(u)}" opacity=".34"/><rect x="${.8 * u}" y="${u}" width="${2.6 * u}" height="${1.4 * u}" fill="#e8f5ff" opacity=".2"/></pattern>
+    <pattern id="cw-ribbon" width="${cw}" height="${ch}" patternUnits="userSpaceOnUse"><rect y="${u}" width="${cw}" height="${2.5 * u}" fill="#31485c" opacity=".72"/><path d="M0 ${u} v${2.5 * u}" stroke="#c9d3da" stroke-width="${.5 * u}" opacity=".6"/></pattern>
+    <pattern id="cw-punch" width="${cw}" height="${ch}" patternUnits="userSpaceOnUse"><rect x="${.8 * u}" y="${u}" width="${2.6 * u}" height="${2.5 * u}" fill="#3a4d5e" opacity=".8"/><rect x="${.8 * u}" y="${u}" width="${2.6 * u}" height="${.7 * u}" fill="#9fc0d6" opacity=".7"/></pattern></defs>
+    <path d="M0 ${B} V${B * .62} Q${W * .08} ${B * .5} ${W * .18} ${B * .6} T${W * .42} ${B * .62} T${W * .7} ${B * .58} T${W} ${B * .6} V${B} Z" fill="#8b9db4" opacity=".75"/>
+    <g opacity=".85">${far}</g>${back}<rect y="${B * .35}" width="${W}" height="${B * .65}" fill="url(#chaze)"/>${front}
+    ${piers}<rect y="${n1(deck)}" width="${W}" height="${n1(3.4 * u)}" fill="#b9bdc0"/><rect y="${n1(deck + 3.4 * u)}" width="${W}" height="${n1(1.6 * u)}" fill="#6f757b"/>${cars}<rect y="${n1(deck - 1.1 * u)}" width="${W}" height="${n1(1.3 * u)}" fill="#dfe2e3"/>
+    ${trees}</svg>`;
+}
+
+// 도로 폭(px, 보도 포함): 다리 높이와 같게 이어지고, 좁은 화면에서는 동의 폭에 맞춰 줄임
+function roadPx() { const [W, H] = sceneSize(), b = BRIDGE_HH * 2 * H / 100; return { cross: b, street: Math.min(b, W * 0.09) }; }
+function artTownReal() {
+  const [W, H] = sceneSize(), { cross, street } = roadPx(), top = H * 0.28, n1 = v => +v.toFixed(1);
+  const zw = W / DONGS.length, rhw = RIVER_HW * W / 100, big = street > 32;
+  const sw = street * 0.11, rw = street - sw * 2, cr = cross - sw * 2;      // 보도 폭, 차도 폭(세로·가로)
+  const lane = rw / (big ? 4 : 2), clane = cr / (big ? 4 : 2);
+  let blocks = '', walk = '', road = '', marks = '', trees = '', cars = '', glow = '';
+  const box = (x, y, w, h, f, o = '') => `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" fill="${f}" ${o}/>`;
+  const zebra = (x, y, w, h, across) => {   // across: 가로 방향으로 건너는 횡단보도(세로 줄무늬)
+    const k = Math.max(4, Math.round((across ? w : h) / (big ? 6 : 5))), g = (across ? w : h) / k;
+    for (let i = 0; i < k; i++) marks += across ? box(x + g * (i + .2), y, g * .6, h, '#eef0ee', 'opacity=".9"') : box(x, y + g * (i + .2), w, g * .6, '#eef0ee', 'opacity=".9"');
+  };
+  const car = (x, y, deg, i) => {   // 위에서 본 자동차 (위쪽이 앞)
+    const w = lane * .74, bus = i % 7 === 3, l = bus ? w * 3 : w * 2.1, c = bus ? '#2f7fb8' : ['#f5f6f7', '#23272e', '#aeb5bc', '#f5f6f7', '#a8322d', '#e9a52a', '#3b5573'][i % 7];
+    cars += `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${deg})"><rect x="${n1(-w / 2 + 1)}" y="${n1(-l / 2 + 1.5)}" width="${n1(w)}" height="${n1(l)}" rx="${n1(w * .3)}" fill="#000" opacity=".3"/>
+      <rect x="${n1(-w / 2)}" y="${n1(-l / 2)}" width="${n1(w)}" height="${n1(l)}" rx="${n1(w * (bus ? .15 : .3))}" fill="${c}"/>
+      <rect x="${n1(-w * .38)}" y="${n1(-l * (bus ? .46 : .27))}" width="${n1(w * .76)}" height="${n1(l * (bus ? .07 : .15))}" rx="1" fill="#1c2a38"/>
+      ${bus ? `<rect x="${n1(-w * .28)}" y="${n1(-l * .2)}" width="${n1(w * .56)}" height="${n1(l * .18)}" rx="1" fill="#e9eef1"/>` : `<rect x="${n1(-w * .36)}" y="${n1(l * .24)}" width="${n1(w * .72)}" height="${n1(l * .1)}" rx="1" fill="#1c2a38"/><rect x="${n1(-w * .34)}" y="${n1(-l * .1)}" width="${n1(w * .3)}" height="${n1(l * .3)}" rx="1" fill="#fff" opacity=".2"/>`}</g>`;
+    glow += `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${deg})"><path d="M${n1(-w * .35)} ${n1(-l / 2)} L${n1(-w * .9)} ${n1(-l / 2 - w * 2.4)} H${n1(w * .9)} L${n1(w * .35)} ${n1(-l / 2)} Z" fill="#fff2b8" opacity=".3"/>
+      <circle cx="${n1(-w * .32)}" cy="${n1(l / 2)}" r="1.2" fill="#ff4a33"/><circle cx="${n1(w * .32)}" cy="${n1(l / 2)}" r="1.2" fill="#ff4a33"/></g>`;
+  };
+  const tree = (x, y, i) => {   // 위에서 본 가로수. 하나 걸러 가로등
+    const r = (big ? 6.5 : 4.2) * (.85 + prand(i + 8000) * .35);
+    trees += `<ellipse cx="${n1(x + 2)}" cy="${n1(y + 2.5)}" rx="${n1(r)}" ry="${n1(r * .9)}" fill="#000" opacity=".22"/><circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" fill="url(#tleaf)"/><circle cx="${n1(x + r * .35)}" cy="${n1(y + r * .3)}" r="${n1(r * .45)}" fill="#3b6a2f" opacity=".45"/><circle cx="${n1(x - r * .35)}" cy="${n1(y - r * .35)}" r="${n1(r * .4)}" fill="#c3dc86" opacity=".5"/>`;
+    if (i % 2) glow += `<circle cx="${n1(x)}" cy="${n1(y)}" r="${big ? 30 : 18}" fill="url(#lamp)"/>`;
+  };
+  DONGS.forEach((_, i) => {
+    const cx = (i + .5) * zw, x0 = i ? i * zw + rhw : 0, x1 = (i + 1) * zw - (i < DONGS.length - 1 ? rhw : 0);
+    const legs = [i > 0 && { y: BRIDGES[i - 1] * H / 100, a: i * zw, b: cx - rw / 2, side: -1 }, i < DONGS.length - 1 && { y: BRIDGES[i] * H / 100, a: cx + rw / 2, b: (i + 1) * zw, side: 1 }].filter(Boolean);
+    blocks += box(x0, top, x1 - x0, H - top, ['#cbd5d3', '#ccd4c1', '#ced0d7', '#d6cdc5'][i]) + box(x0, top, x1 - x0, H - top, 'url(#paver)');
+    // 길과 강 사이의 블록: 잔디밭
+    [-1, 1].forEach(side => {
+      const bx0 = side < 0 ? x0 + (big ? 8 : 3) : cx + street / 2 + (big ? 10 : 4), bx1 = side < 0 ? cx - street / 2 - (big ? 10 : 4) : x1 - (big ? 8 : 3), leg = legs.find(l => l.side === side);
+      const cuts = leg ? [[top + H * .075, leg.y - cross / 2 - 8], [leg.y + cross / 2 + 8, H - 8]] : [[top + H * .075, H * .62], [H * .65, H - 8]];
+      cuts.forEach(([a, b]) => { if (b - a > 18 && bx1 - bx0 > 6) blocks += box(bx0, a, bx1 - bx0, b - a, 'url(#lawn)', `rx="${big ? 10 : 5}" stroke="#b9b7ab" stroke-width="${big ? 2 : 1}"`); });
+    });
+    // 세로 큰길
+    walk += box(cx - street / 2, top, street, H - top, '#b6b4ac') + box(cx - street / 2, top, street, H - top, 'url(#paver)');
+    road += box(cx - rw / 2, top, rw, H - top, 'url(#asph)');
+    legs.forEach(l => {
+      walk += box(Math.min(l.a, l.b), l.y - cross / 2, Math.abs(l.b - l.a), cross, '#b6b4ac') + box(Math.min(l.a, l.b), l.y - cross / 2, Math.abs(l.b - l.a), cross, 'url(#paver)');
+      road += box(Math.min(l.a, l.b) - 1, l.y - cr / 2, Math.abs(l.b - l.a) + 2, cr, 'url(#asph)');
+    });
+    // 세로길 차선: 교차로와 횡단보도를 뺀 구간마다
+    const zd = big ? 9 : 6, gap = cr / 2 + zd + 6, ys = legs.map(l => l.y).sort((a, b) => a - b);
+    let y = top;
+    [...ys.map(v => [v - gap, v + gap]), [H, H]].forEach(([a, next]) => {
+      if (a > y) {
+        marks += `<path d="M${n1(cx - 1.3)} ${n1(y)} V${n1(a)} M${n1(cx + 1.3)} ${n1(y)} V${n1(a)}" stroke="#e9b93a" stroke-width="1.1"/>`;
+        if (big) marks += `<path d="M${n1(cx - lane)} ${n1(y)} V${n1(a)} M${n1(cx + lane)} ${n1(y)} V${n1(a)}" stroke="#eef0ee" stroke-width="1" stroke-dasharray="8 8" opacity=".85"/>`;
+        marks += `<path d="M${n1(cx - rw / 2 + 1.2)} ${n1(y)} V${n1(a)} M${n1(cx + rw / 2 - 1.2)} ${n1(y)} V${n1(a)}" stroke="#eef0ee" stroke-width=".8" opacity=".6"/>`;
+      }
+      y = next;
+    });
+    ys.forEach(v => {
+      zebra(cx - rw / 2 + 1, v - cr / 2 - zd - 1, rw - 2, zd, true); zebra(cx - rw / 2 + 1, v + cr / 2 + 1, rw - 2, zd, true);
+      marks += box(cx - rw / 2, v - cr / 2 - zd - 5, rw / 2, 1.6, '#eef0ee') + box(cx, v + cr / 2 + zd + 3.5, rw / 2, 1.6, '#eef0ee');   // 정지선 (오른쪽 통행)
+      if (big) [1, 3].forEach(k => { marks += `<path transform="translate(${n1(cx + lane * k / 2)} ${n1(v + cr / 2 + zd + 20)})" d="M0 8 V-4 M-2.6 -1.5 L0 -6 L2.6 -1.5 Z" stroke="#eef0ee" stroke-width="1.3" fill="#eef0ee" opacity=".85"/>`; });
+      marks += `<circle cx="${n1(cx - lane * .5)}" cy="${n1(v + 3)}" r="${big ? 2.8 : 1.8}" fill="#3d4044" stroke="#6d7075" stroke-width=".8"/>`;
+    });
+    legs.forEach(l => {   // 가로길
+      const a = l.side < 0 ? l.a : l.a + zd + 5, b = l.side < 0 ? l.b - zd - 5 : l.b;
+      marks += `<path d="M${n1(a)} ${n1(l.y - 1.3)} H${n1(b)} M${n1(a)} ${n1(l.y + 1.3)} H${n1(b)}" stroke="#e9b93a" stroke-width="1.1"/>`;
+      if (big) marks += `<path d="M${n1(a)} ${n1(l.y - clane)} H${n1(b)} M${n1(a)} ${n1(l.y + clane)} H${n1(b)}" stroke="#eef0ee" stroke-width="1" stroke-dasharray="8 8" opacity=".85"/>`;
+      zebra(l.side < 0 ? l.b - zd - 1 : l.a + 1, l.y - cr / 2 + 1, zd, cr - 2, false);
+      const m = (l.a + l.b) / 2;
+      if (big) { car(m + l.side * 14, l.y + clane * 1.5, 90, i * 3 + (l.side > 0) + 1); car(m - l.side * 6, l.y - clane * .5, 270, i * 5 + (l.side > 0) + 4); }
+    });
+    // 자동차: 교차로를 피해 오른쪽 통행
+    const free = v => ys.every(q => Math.abs(q - v) > gap + 10);
+    for (let k = 0, v = top + 62; v < H - 12; k++, v += (big ? 46 : 40) + prand(k + i * 11 + 8100) * 30) {
+      if (!free(v)) continue;
+      const up = prand(k + i * 13 + 8200) < .5, inner = prand(k + i * 17 + 8300) < .5;
+      car(cx + (up ? 1 : -1) * lane * (big ? (inner ? .5 : 1.5) : .5), v, up ? 0 : 180, Math.floor(prand(k + i * 19 + 8400) * 14));
+    }
+    // 가로수
+    for (let k = 0, v = top + H * .1; v < H - 6; k++, v += big ? 34 : 30) [-1, 1].forEach(side => {
+      if (legs.some(l => l.side === side && Math.abs(l.y - v) < cross / 2 + 8)) return;
+      tree(cx + side * (street / 2 + (big ? 3 : 1)), v, k * 2 + i * 31 + (side + 1) / 2 + k % 2);
+    });
+  });
+  cityLights += glow;
+  return `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs>
+    <pattern id="asph" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#54575c"/>${Array.from({ length: 46 }, (_, i) => `<rect x="${n1(prand(i + 8500) * 25)}" y="${n1(prand(i + 8600) * 25)}" width="1" height="1" fill="${i % 2 ? '#6c6f74' : '#43464b'}"/>`).join('')}</pattern>
+    <pattern id="paver" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0 H8 M0 4 H8 M2 0 V4 M6 4 V8" stroke="#7d7a70" stroke-width=".5" opacity=".3"/></pattern>
+    <pattern id="lawn" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#a3bd83"/>${Array.from({ length: 50 }, (_, i) => `<path d="M${n1(prand(i + 8700) * 29)} ${n1(prand(i + 8800) * 28 + 1)} l.6 -1.8" stroke="${['#86a566', '#b9cf98', '#94b174'][i % 3]}" stroke-width=".9"/>`).join('')}</pattern>
+    <radialGradient id="tleaf" cx=".38" cy=".34"><stop offset="0" stop-color="#93bb5c"/><stop offset=".6" stop-color="#5f8f40"/><stop offset="1" stop-color="#3d6a30"/></radialGradient></defs>
+    ${blocks}${walk}${road}${marks}${cars}${trees}</svg>`;
+}
+function artCityLights() {   // 밤 어둠(z 6) 위에 겹치는 창문·가로등·전조등 불빛. 켜지는 정도는 updateSky가 정함
+  const [W, H] = sceneSize();
+  return `<svg class="art city-lights" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><radialGradient id="lamp"><stop offset="0" stop-color="#ffd98a" stop-opacity=".6"/><stop offset=".35" stop-color="#ffc766" stop-opacity=".22"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient></defs>${cityLights}</svg>`;
 }
 
 // 중산간 초지의 말 5마리: 누를 수도 부딪힐 수도 없는 배경 그림 (수집물 '제주마' 🐎와는 별개)
@@ -2088,7 +2279,7 @@ function renderStage() {
   let stars = null;
   if (rpg() && !cloudy) { stars = document.createElement('div'); stars.className = 'stars'; sky.prepend(stars); }
   scene.appendChild(sky);
-  if (s === 0) scene.insertAdjacentHTML('beforeend', artSkyline());   // 도시 풍경 (하늘 앞, 땅 뒤)
+  if (s === 0) scene.insertAdjacentHTML('beforeend', rpg() ? artSkylineReal() : artSkyline());   // 도시 풍경 (하늘 앞, 땅 뒤)
   if (st.art) scene.insertAdjacentHTML('beforeend', { pasture: artPasture, country: artCountry, orchard: artOrchard, seogwipo: artSeogwipo, halla: artHalla, cabin: artCabin, undersea: artUndersea, deep: artDeep, shop: artShop }[st.art]());
 
   if (WALLS[s]) scene.insertAdjacentHTML('beforeend', artWalls(s));   // 돌담·절벽과 계단 등산로
@@ -2154,22 +2345,22 @@ function renderStage() {
     DONGS.forEach((d, i) => {
       const z = document.createElement('div'); z.className = 'zone';
       z.style.left = (i * DONG_W) + '%'; z.style.width = DONG_W + '%'; z.style.background = d.color;
-      z.innerHTML = `<div class="zone-label">${d.name}</div>`;
+      z.innerHTML = `<div class="zone-label${rpg() ? ' real' : ''}">${d.name}</div>`;
       ground.appendChild(z);
     });
   }
   scene.appendChild(ground);
-  if (s === 0) scene.insertAdjacentHTML('beforeend', artTown());   // 도로·거리 (강·다리보다 아래)
+  if (s === 0) scene.insertAdjacentHTML('beforeend', rpg() ? artTownReal() + artCityLights() : artTown());   // 도로·거리 (강·다리보다 아래)
 
   if (s === 0) {   // 동과 동 사이 건천 + 다리
     const wet = flooded();
     RIVERS.forEach((r, i) => {
       const rv = document.createElement('div');
-      rv.className = 'river' + (wet ? ' wet' : '');
+      rv.className = 'river' + (wet ? ' wet' : '') + (rpg() ? ' real' : '');
       rv.style.left = (r - RIVER_HW) + '%'; rv.style.width = (RIVER_HW * 2) + '%';
       rv.style.top = RIVER_TOP + '%';
       scene.appendChild(rv);
-      const br = document.createElement('div'); br.className = 'bridge';
+      const br = document.createElement('div'); br.className = 'bridge' + (rpg() ? ' real' : '');
       br.style.left = (r - RIVER_HW - 1) + '%'; br.style.width = (RIVER_HW * 2 + 2) + '%';
       br.style.top = (BRIDGES[i] - BRIDGE_HH) + '%'; br.style.height = (BRIDGE_HH * 2) + '%';
       scene.appendChild(br);
@@ -2317,6 +2508,8 @@ function updateSky() {
   els.sun.textContent = icon;
   els.night.style.opacity = dark.toFixed(3);
   if (els.stars) els.stars.style.opacity = starry;
+  const lights = scene.querySelector('.city-lights');   // 키우기 1스테이지: 저녁이 깊어질수록 도시의 불빛이 켜짐
+  if (lights) lights.style.opacity = clamp(dark * 2, 0, 1).toFixed(2);
 }
 
 /* ---------------- 이동 · 수집 ---------------- */
