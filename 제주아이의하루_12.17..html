@@ -109,6 +109,11 @@
   .mon-float { position:absolute; z-index:6; font-size:14px; font-weight:800; color:#e04848; text-shadow:0 0 3px #fff,0 0 3px #fff;
                pointer-events:none; animation:monFloat .8s ease-out forwards; }
   @keyframes monFloat { from { transform:translate(-50%,-38px); } to { transform:translate(-50%,-62px); opacity:0; } }
+  /* 벌집 나무를 건드렸을 때 나무 둘레를 도는 벌떼 */
+  .bees { position:absolute; z-index:5; pointer-events:none; }
+  .bees i { position:absolute; font-style:normal; font-size:18px; line-height:1; margin:-9px; animation:beeFly .6s linear infinite; }
+  @keyframes beeFly { from { transform:rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))); }
+                      to { transform:rotate(calc(var(--a) + 360deg)) translateX(var(--r)) rotate(calc(-1 * var(--a) - 360deg)); } }
   .char-shadow { position:absolute; width:30px; height:9px; border-radius:50%; background:rgba(0,0,0,.35); transform:translate(-50%,0);
                  pointer-events:none; z-index:4; display:none; }   /* 점프하는 동안 땅에 남는 그림자 */
   .target-dot { position:absolute; width:12px; height:12px; border-radius:50%; border:2px solid #fff; background:rgba(255,138,31,.8);
@@ -324,7 +329,7 @@
   </section>
 </div>
 
-<footer>개발 일자 : 26.12.16. | 개발자 : 애런부르크 코니핀(김민창)</footer>
+<footer>개발 일자 : 26.12.17. | 개발자 : 애런부르크 코니핀(김민창)</footer>
 
 <!-- 관광 끝내기 확인 -->
 <div class="modal-bg" id="quitModal">
@@ -895,14 +900,30 @@ function attackMonster() {
     : '중산간이 깨끗해졌어요! 쓰레기는 꼭 쓰레기통에 버려요.');
 }
 
-function beeSwarm() {
+const BEE_FLY = 0.5;   // 벌떼가 나무 둘레를 나는 시간(초)
+function beeSwarm(tree) {
   if (S.job === 'beekeeper') {   // 양봉업자: 벌들과 원래 친구라 아무 일도 없음
     showBubble('🐝 벌들이 반갑게 인사해요', '양봉업자에게 벌떼는 친구예요. 아무 피해도 없어요!');
     return;
   }
+  if (S.bees) return;   // 이미 날고 있음
+  const el = document.createElement('div'); el.className = 'bees';
+  el.style.left = tree.x + '%'; el.style.top = tree.y + '%';
+  el.innerHTML = [0, 1, 2, 3, 4, 5].map(i => `<i style="--a:${i * 60}deg;--r:${(i % 2 ? 0.75 : 1.05) * treeR()}px">🐝</i>`).join('');
+  scene.appendChild(el);
+  S.bees = { t: 0, el };
+}
+// 벌떼가 다 날고 나면 해안가로 이동하고, 그때 체력이 줄어듦.
+// 그 전에 다른 스테이지로 빠져나가면 changeStage가 S.bees를 지워서 아무 일도 없음
+function beeTick(dt) {
+  if (!S.bees) return;
+  S.bees.t += dt;
+  if (S.bees.t < BEE_FLY) return;
+  S.bees.el.remove(); S.bees = null;
+  closeModal('mapModal');   // 그사이 지도를 열었다면 닫음
+  changeStage(1, null);
   damage(30, '🐝 벌떼 -30%');
   if (!S.running) return;
-  changeStage(1, null);
   showBubble('🐝 벌떼와 친구가 되어 해안가로 놀러갔습니다.!?', '❤️ 체력 -30%');
 }
 
@@ -986,6 +1007,7 @@ function startGame(dongIdx) {
     clearSky: false, rainSaved: -1,   // U키: 모든 지역 맑음 고정과, 풀었을 때 되돌릴 비 오는 지역 (게임마다 꺼진 채 시작)
     alwaysGreen: false,            // J키: 해안도로 신호를 초록불로 고정 (게임마다 꺼진 채 시작)
     jump: null,                    // 진행 중인 점프
+    bees: null,                    // 나무 둘레를 날고 있는 벌떼
     nightWarned: false,            // 밤(추위 2배) 알림을 했는지
     sigT: rand(0, GREEN + RED),   // 보행자 신호는 무작위 시점부터 시작
   });
@@ -1500,7 +1522,7 @@ function renderStage() {
       el.onclick = e => {
         e.stopPropagation();
         if (!S.running || S.paused || S.inQuiz) return;
-        if (t.bee) beeSwarm(); else showBubble('🌳 지나갈 수 없습니다', '');
+        if (t.bee) beeSwarm(t); else showBubble('🌳 지나갈 수 없습니다', '');
       };
       scene.appendChild(el);
     });
@@ -2021,7 +2043,7 @@ function mapMove(ns, dong) {
 function changeStage(ns, dong) {
   const changed = ns !== S.stage;
   S.stage = ns;
-  if (changed) { S.stay = 0; S.diveT = 0; }
+  if (changed) { S.stay = 0; S.diveT = 0; S.bees = null; }
   S.target = null; S.pending = null; S.danger = null; S.jump = null;
   held.forEach(k => muted.add(k)); held.clear();   // 방향키를 누른 채 새 지역의 도로로 걸어 들어가지 않게 멈춤
   if (ns === 0) {
@@ -2298,6 +2320,7 @@ function loop(t) {
     moveChar(dt);
     if (S.running) dangerTick(dt);
     if (S.running) monsterTick(dt);
+    if (S.running) beeTick(dt);
     if (S.running && S.stay >= 30) { S.stay -= 30; weatherTick(); }
     if (S.running && S.remaining <= 0) { S.remaining = 0; updateHud(); end('lose'); }
     if (S.running) { updateHud(); if (S.inQuiz) updateQuizTime(); }
