@@ -871,7 +871,7 @@ WALLS[SEO] = WALLS[2];   // 서귀포 중산간도 같은 돌담
 const STAIR_HW = 5;       // 등산로 폭의 절반(x %)
 const WALL_GAP = 1.2;     // 등산로 앞·뛰어내린 자리와 벽 사이 간격(y %)
 // 키우기: 나무 표지판 (그림일 뿐, 자유롭게 지나감). y는 기둥 아래 끝, half는 판자 폭의 절반(px): [넓은 화면, 휴대전화]
-const SIGNS = { 2: { x: 22, y: 95, text: '우리는 <span>자연지킴이</span>', half: [76, 38] }, [SEO]: { x: 90, y: 59.5, text: '환경보호', half: [42, 34] } };
+const SIGNS = { 2: { x: 22, y: 95, text: '우리는 <span>자연지킴이</span>', half: [76, 38] }, [SEO]: { x: 76, y: 83, text: '환경보호', half: [42, 34] } };
 function nearSign(s, p, m) {   // 표지판(둘레 m px 여유)에 걸치는 자리인지: 수집물·나무·코인이 글씨를 가리지 않게
   const g = rpg() && SIGNS[s];
   if (!g) return false;
