@@ -31,7 +31,9 @@
   .dong-choices .choice { width:150px; }
   .job-choices .choice { width:250px; text-align:left; font-size:17px; }
   .job-choices .choice small { line-height:1.5; }
-  .howto { max-width:560px; margin:30px auto 0; background:#fff; border-radius:16px; padding:14px 20px; text-align:left;
+  .scores { margin-top:16px; font-size:13px; line-height:1.7; color:var(--muted); }
+  .howto-btn { margin-top:18px; font-size:15px; font-weight:700; }
+  .howto { max-width:560px; margin:16px auto 0; background:#fff; border-radius:16px; padding:14px 20px; text-align:left;
            font-size:14px; line-height:1.7; color:#4a4756; }
   .howto b { color:var(--ink); }
   .back { margin-top:22px; background:transparent; box-shadow:none; color:var(--muted); }
@@ -257,10 +259,12 @@
         <button class="choice btn-primary" data-diff="fun">🔥 재미<small style="color:#fff">제한 시간 5분</small></button>
         <button class="choice btn-hot" data-diff="hot">🌶️ 매운맛<small style="color:#fff">제한 시간 5분<br>직업·동네는 무작위!</small></button>
       </div>
-      <div class="howto">
+      <div class="scores" id="scores"></div>
+      <button class="howto-btn" id="howtoBtn" aria-expanded="false" aria-controls="howto">📖 게임 방법</button>
+      <div class="howto" id="howto" hidden>
         <b>게임 방법</b><br>
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
-        • 🌶️ <b>매운맛</b>은 재미와 규칙이 같지만, 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
+        • 🌶️ <b>매운맛</b>은 재미와 규칙이 거의 같지만 휴지조각 몬스터가 4마리! 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
         • ⌨️ 키보드로도 할 수 있어요! <b>방향키</b>를 누르고 있으면 걷고, 수집물에 닿았을 때 <b>Z(ㅋ)</b>를 누르면 주워요.<br>
         • ⛰️ 중산간은 돌담으로 2층, 한라산은 절벽으로 3층이에요. <b>계단 등산로</b>로 오르내리거나, 돌담·절벽 앞에서 <b>Alt</b> 키로 뛰어넘어요.<br>
@@ -276,7 +280,8 @@
         • 비가 오기 시작할 때 건천이나 바다 안에 있으면 위험해요! 비 오는 김녕 바다는 파도가 높아 못 들어가요.<br>
         • 김녕 해안도로는 🚦 초록불일 때 횡단보도로만 건너요. 무단횡단하면 바로 패배!<br>
         • 중산간의 나무 🌳는 지나갈 수 없어요. 어느 나무엔 벌집 🐝이 숨어 있대요!<br>
-        • 🧻 중산간에 누가 버린 <b>휴지조각 몬스터</b>가 돌아다녀요! 가까이 다가가 <b>X(ㅌ)</b> 키나 화면 아래 <b>공격 버튼</b>을 여러 번 눌러 주워요. 곁에 오래 있으면 휴지를 던져 ❤️ -5%
+        • 🧻 중산간에 누가 버린 <b>휴지조각 몬스터</b>가 돌아다녀요! 가까이 다가가 <b>X(ㅌ)</b> 키나 화면 아래 <b>공격 버튼</b>을 여러 번 눌러 주워요. 곁에 오래 있으면 휴지를 던져 ❤️ -5%<br>
+        • 🏅 재미·매운맛은 게임이 끝나면 점수가 나와요! 수집품 100점, 🧥 등산복·☔ 비옷 200점, 🧻 몬스터 250점, 퀴즈를 한 번에 맞히면 100점. 끝났을 때 체력이 34% 이상이면 +400점, 67% 이상이면 +800점! (⏩ V키로 건너뛰면 0점)
       </div>
     </div>
   </section>
@@ -798,7 +803,7 @@ const MON_SVG = `<svg viewBox="0 0 48 44"><path d="M7 15 L13 6 L20 9 L27 3 L34 8
 function placeMonsters() {
   const W = scene.clientWidth, H = scene.clientHeight, R = treeR();
   const arrive = [{ x: 50, y: 88 }, CABIN_DOOR];
-  return placeSpots(S.diff === 'practice' ? 1 : 2, () => ({ x0: 5, x1: 95, y0: 36, y1: 94 }), (p, out) => Math.min(
+  return placeSpots({ practice: 1, fun: 2, hot: 4 }[S.diff], () => ({ x0: 5, x1: 95, y0: 36, y1: 94 }), (p, out) => Math.min(
     ...WALLS[MON_STAGE].map(w => Math.max(w.y0 - p.y, p.y - w.y1) * H / 100 - 24),
     minOf(S.trees.map(q => pxDist(p, q, W, H) - (R + 20))),
     minOf(arrive.map(q => pxDist(p, q, W, H) - (MON_RANGE + 20))),
@@ -990,6 +995,12 @@ document.querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { S.diff
   S.job = jobs[Math.floor(Math.random() * jobs.length)];
   startGame(Math.floor(Math.random() * DONGS.length));
 });
+$('#howtoBtn').onclick = () => {   // 게임 방법은 눌렀을 때만 펼치고, 다시 누르면 접음
+  const open = $('#howto').hidden;
+  $('#howto').hidden = !open;
+  $('#howtoBtn').setAttribute('aria-expanded', open);
+  $('#howtoBtn').textContent = open ? '📖 게임 방법 닫기' : '📖 게임 방법';
+};
 $('#backToDiff').onclick = () => showScreen('titleScreen');
 $('#backToTitle').onclick = () => showScreen('jobScreen');
 Object.entries(JOBS).forEach(([id, j]) => {
@@ -1016,6 +1027,7 @@ function startGame(dongIdx) {
     clearSky: false, rainSaved: -1,   // U키: 모든 지역 맑음 고정과, 풀었을 때 되돌릴 비 오는 지역 (게임마다 꺼진 채 시작)
     alwaysGreen: false,            // J키: 해안도로 신호를 초록불로 고정 (게임마다 꺼진 채 시작)
     jump: null,                    // 진행 중인 점프
+    cheated: false,                // V키 두 번으로 건너뛰었는지 (점수 0점)
     bees: null,                    // 나무 둘레를 날고 있는 벌떼
     nightWarned: false,            // 밤(추위 2배) 알림을 했는지
     sigT: rand(0, GREEN + RED),   // 보행자 신호는 무작위 시점부터 시작
@@ -1060,7 +1072,7 @@ function startGame(dongIdx) {
   lastBee = bee;
   S.trees = placeTrees().map((p, i) => ({ x: p.x, y: p.y, bee: i === bee }));
   S.buildings = placeBuildings();
-  S.monsters = placeMonsters();   // 중산간 휴지조각 몬스터: 재미·매운맛 2마리, 연습 1마리
+  S.monsters = placeMonsters();   // 중산간 휴지조각 몬스터: 연습 1마리, 재미 2마리, 매운맛 4마리
   renderStage();
   updateHud();
   if (S.diff === 'hot') announceWeather(`${job().icon} ${job().name} · ${DONGS[dongIdx].name}에서 출발!`, [...job().desc]);   // 무작위로 정해진 직업과 동네 알림
@@ -1698,6 +1710,7 @@ window.addEventListener('blur', () => held.clear());
 // 모든 수집물(등산복·비옷 포함)을 찾은 것으로 하고 한라산으로 가서 바로 퀴즈를 풂. 새 게임을 시작해야 초기화됨
 let lastV = -Infinity;   // V키를 마지막으로 누른 시각
 function skipToQuiz() {
+  S.cheated = true;
   S.stages.forEach(st => st.items.forEach(i => { i.found = true; }));
   S.coatItem.found = S.raincoatItem.found = true;
   S.coat = S.raincoat = true;
@@ -2265,6 +2278,28 @@ $('#endBtn').onclick = () => { closeModal('quitModal'); S.running = false; S.pau
 function openModal(id) { $('#' + id).classList.add('show'); }
 function closeModal(id) { $('#' + id).classList.remove('show'); }
 
+/* ---------------- 점수 (재미·매운맛만) ---------------- */
+// 최근 2회만 이 변수에 둠. 어디에도 저장하지 않아서 새로고침하거나 페이지를 닫으면 사라짐
+const scores = [];   // 최신 기록이 앞
+const DIFF_NAME = { practice: '🐣 연습', fun: '🔥 재미', hot: '🌶️ 매운맛' };
+function calcScore(type) {
+  if (S.cheated) return { total: 0, parts: ['⏩ V키로 건너뛰어서 0점'] };
+  const items = S.stages.flatMap(s => s.items).filter(i => i.found).length;
+  // 양봉업자가 처음부터 입고 있는 비옷은 찾은 것이 아니라서 빼고 셈
+  const clothes = (S.coatItem.found ? 1 : 0) + (S.raincoatItem.found && S.job !== 'beekeeper' ? 1 : 0);
+  const kills = S.monsters.filter(m => m.hp <= 0).length;
+  const quiz = type === 'win' && S.quiz.tries === QUIZ_TRIES ? 100 : 0;
+  const hp = S.hp >= 67 ? 800 : S.hp >= 34 ? 400 : 0;
+  const list = [['수집품', items * 100], ['옷', clothes * 200], ['몬스터', kills * 250], ['퀴즈', quiz], ['체력', hp]];
+  return { total: list.reduce((a, p) => a + p[1], 0), parts: list.filter(p => p[1]).map(p => `${p[0]} ${p[1].toLocaleString()}`) };
+}
+function renderScores() {
+  $('#scores').innerHTML = '🏅 최근 점수<br>' + (scores.length
+    ? scores.map((s, i) => `${i ? '그 전' : '지난 판'} · ${DIFF_NAME[s.diff]} <b>${s.total.toLocaleString()}점</b>`).join('<br>')
+    : '재미·매운맛을 끝내면 여기에 나와요');
+}
+renderScores();
+
 /* ---------------- 엔딩 ---------------- */
 function end(type, reason) {
   if (!S.running) return;
@@ -2276,6 +2311,13 @@ function end(type, reason) {
     flood:   { icon: '🌊', msg: '급류에 휩쓸리지 않도록 조심하세요!' },
     wave:    { icon: '🌊', msg: '비오는 날 물놀이는 위험해요.' },
   };
+  let score = null;
+  if (S.diff !== 'practice') {
+    score = calcScore(type);
+    scores.unshift({ diff: S.diff, total: score.total });
+    scores.length = Math.min(scores.length, 2);
+    renderScores();
+  }
   const cfg = special[reason] || {
     win:  { icon: '🏆', msg: '탐험 완료!' },
     lose: { icon: '🌙', msg: '해가 지고 어두컴컴해져서 졌습니다...' },
@@ -2284,9 +2326,10 @@ function end(type, reason) {
   $('#endIcon').textContent = cfg.icon;
   $('#endMsg').textContent = cfg.msg;
   $('#endStats').innerHTML =
+    (score ? `<b style="font-size:18px;color:var(--accent)">🏅 ${score.total.toLocaleString()}점</b><br>${score.parts.length ? `<small>${score.parts.join(' + ')}</small><br>` : ''}` : '') +
     (reason === 'quiz' ? `<b style="color:#e04848">📝 제주 퀴즈를 2번 모두 틀렸어요 (정답: ${S.quiz.answer})</b><br>` : '') +
     (duringQuiz ? `<b style="color:#e04848">📝 퀴즈를 푸는 동안 ${type === 'draw' ? '체력이 다 떨어졌어요' : '해가 졌어요'} (정답: ${S.quiz.answer})</b><br>` : '') +
-    `${{ practice: '🐣 연습', fun: '🔥 재미', hot: '🌶️ 매운맛' }[S.diff]} · ${job().icon} ${job().name} · 출발: ${DONGS[S.startDong].name}<br>` +
+    `${DIFF_NAME[S.diff]} · ${job().icon} ${job().name} · 출발: ${DONGS[S.startDong].name}<br>` +
     `남은 체력 ${S.hp}% · 남은 시간 ${fmt(S.remaining)} · 등산복 ${S.coat ? '🧥 찾음' : '못 찾음'}` +
     (S.raincoat ? (S.job === 'beekeeper' ? ' · ☔ 비옷(처음부터)' : ' · ☔ 비옷 찾음') : '') + '<br>' +
     STAGES.slice(0, MAIN).map((st, i) => `${st.icon} ${count(i)}개`).join(' · ') + '<br><b>📖 나의 도감</b>';
