@@ -117,6 +117,22 @@
   .bees i { position:absolute; font-style:normal; font-size:18px; line-height:1; margin:-9px; animation:beeFly .6s linear infinite; }
   @keyframes beeFly { from { transform:rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))); }
                       to { transform:rotate(calc(var(--a) + 360deg)) translateX(var(--r)) rotate(calc(-1 * var(--a) - 360deg)); } }
+  /* E(ㄷ)키: 한라산 분출 (그림만 바뀜) */
+  .lava { display:none; }
+  .scene.erupt .lava { display:inline; }
+  .scene.erupt .peak { animation:peakShake .16s linear infinite alternate; }
+  @keyframes peakShake { from { transform:translateX(-1.5px); } to { transform:translateX(1.5px); } }
+  .smoke { opacity:0; transform-box:fill-box; transform-origin:center; animation:smokeUp 3s linear infinite; }
+  @keyframes smokeUp { 0% { transform:translate(0,0) scale(.4); opacity:0; } 15% { opacity:.85; }
+                       100% { transform:translate(var(--x),-125px) scale(1.9); opacity:0; } }
+  .bomb { animation:bombFly 1.3s infinite; }
+  @keyframes bombFly { 0% { transform:translate(0,0); animation-timing-function:ease-out; }
+                       45% { transform:translate(calc(var(--x) * .5),var(--h)); animation-timing-function:ease-in; }
+                       90% { opacity:1; } 100% { transform:translate(var(--x),110px); opacity:0; } }
+  .lava-jet { transform-box:fill-box; transform-origin:50% 100%; animation:lavaJet .35s ease-in-out infinite alternate; }
+  @keyframes lavaJet { from { transform:scale(.85,.75); } to { transform:scale(1.1,1.1); } }
+  .lava-flow { stroke-dasharray:26 14; animation:lavaFlow .9s linear infinite; }
+  @keyframes lavaFlow { to { stroke-dashoffset:-40; } }
   .char-shadow { position:absolute; width:30px; height:9px; border-radius:50%; background:rgba(0,0,0,.35); transform:translate(-50%,0);
                  pointer-events:none; z-index:4; display:none; }   /* 점프하는 동안 땅에 남는 그림자 */
   .target-dot { position:absolute; width:12px; height:12px; border-radius:50%; border:2px solid #fff; background:rgba(255,138,31,.8);
@@ -1027,6 +1043,7 @@ function startGame(dongIdx) {
     clearSky: false, rainSaved: -1,   // U키: 모든 지역 맑음 고정과, 풀었을 때 되돌릴 비 오는 지역 (게임마다 꺼진 채 시작)
     alwaysGreen: false,            // J키: 해안도로 신호를 초록불로 고정 (게임마다 꺼진 채 시작)
     jump: null,                    // 진행 중인 점프
+    erupt: false,                  // E키: 한라산 분출 모습 (그림만 바뀌고 점수·규칙에는 영향 없음)
     cheated: false,                // V키 두 번으로 건너뛰었는지 (점수 0점)
     bees: null,                    // 나무 둘레를 날고 있는 벌떼
     nightWarned: false,            // 밤(추위 2배) 알림을 했는지
@@ -1257,6 +1274,16 @@ function artHalla() {
     const x = prand(i + 500) * 1000, y = 450 + prand(i + 600) * 250, w = 30 + prand(i + 700) * 60;
     snow += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .18}" fill="#f4f8fb" opacity=".75"/>`;
   }
+  // 분출 모습 (E키를 눌러 장면에 erupt가 붙었을 때만 보임): 연기·불덩이·용암 기둥은 산 뒤, 흘러내리는 용암은 산 앞
+  let smoke = '', bombs = '';
+  for (let i = 0; i < 12; i++) {
+    const r = 20 + prand(i + 4000) * 16;
+    smoke += `<circle class="smoke" cx="${490 + prand(i + 4100) * 24}" cy="100" r="${r}" fill="${['#5b5560', '#736c76', '#4a454f'][i % 3]}" style="--x:${(prand(i + 4200) - .35) * 150}px;animation-delay:${-i * .25}s"/>`;
+  }
+  for (let i = 0; i < 16; i++) {
+    bombs += `<circle class="bomb" cx="502" cy="104" r="${3 + prand(i + 4300) * 4}" fill="${['#ff5a1f', '#ffb02e', '#e8330f'][i % 3]}" style="--x:${(prand(i + 4400) - .5) * 320}px;--h:${-45 - prand(i + 4500) * 50}px;animation-delay:${-prand(i + 4600) * 1.3}s"/>`;
+  }
+  const flows = ['M486 110 C474 150 452 190 430 240 S396 300 384 345', 'M503 110 C508 160 496 210 508 260 S500 310 506 345', 'M520 110 C542 150 566 190 594 235 S640 295 656 345'];
   return `
   <svg class="art" viewBox="0 0 1000 720" preserveAspectRatio="none">
     <defs>
@@ -1267,6 +1294,11 @@ function artHalla() {
         <stop offset="0" stop-color="#5f8d5d"/><stop offset="1" stop-color="#3f6b45"/>
       </linearGradient>
     </defs>
+    <g class="lava">${smoke}
+      <path class="lava-jet" d="M484 112 Q490 70 496 48 Q500 66 503 34 Q508 64 513 52 Q516 78 522 112 Z" fill="#ff6a1f"/>
+      <path class="lava-jet" d="M492 112 Q498 82 503 60 Q508 84 514 112 Z" fill="#ffd54a" style="animation-delay:-.2s"/>
+      ${bombs}</g>
+    <g class="peak">
     <!-- 한라산 본체: 완만하게 넓게 퍼진 순상화산 -->
     <path d="M-20 350 C160 320 300 230 400 160 C430 135 450 120 460 112 Q500 100 545 110 C560 118 580 135 610 160 C720 240 860 320 1020 350 L1020 730 L-20 730 Z" fill="url(#rock)"/>
     <!-- 정상부 눈 -->
@@ -1280,6 +1312,11 @@ function artHalla() {
     <!-- 백록담 분화구 -->
     <ellipse cx="502" cy="108" rx="32" ry="5" fill="#b9cad9"/>
     <ellipse cx="502" cy="109" rx="21" ry="3" fill="#8fb0c9"/>
+    <g class="lava" fill="none" stroke-linecap="round">
+      ${flows.map(d => `<path d="${d}" stroke="#c92a0a" stroke-width="13"/><path d="${d}" stroke="#ff7a1f" stroke-width="8"/><path class="lava-flow" d="${d}" stroke="#ffd54a" stroke-width="3.5"/>`).join('')}
+      <ellipse cx="502" cy="109" rx="32" ry="5.5" fill="#ff5a1f"/><ellipse cx="502" cy="109" rx="20" ry="3" fill="#ffd54a"/>
+    </g>
+    </g>
     <!-- 숲이 덮인 산허리 -->
     <path d="M-20 335 Q140 300 300 325 Q450 350 560 318 Q700 290 840 322 Q940 342 1020 315 L1020 730 L-20 730 Z" fill="url(#slope)"/>
     ${trees}
@@ -1433,6 +1470,7 @@ const RAINCOAT_SVG = `<svg width="20" height="22" viewBox="0 0 22 24" style="dis
 function renderStage() {
   const s = S.stage, st = STAGES[s];
   scene.innerHTML = '';
+  scene.classList.toggle('erupt', S.erupt);
   const sky = document.createElement('div'); sky.className = 'sky';
   const cloudy = s === S.rain;   // 비바람 지역은 흐린 하늘
   const sun = document.createElement('div'); sun.className = 'sun'; sun.textContent = '☀️';
@@ -1693,6 +1731,10 @@ document.addEventListener('keydown', e => {
     updateSignals();
   } else if (e.code === 'KeyU' && !e.repeat) {   // 숨은 키(ㅕ): 모든 지역 맑음 ↔ 원래 날씨
     toggleClearSky();
+  } else if (e.code === 'KeyE' && !e.repeat) {   // 숨은 키(ㄷ): 한라산 분출 모습 켜기 ↔ 끄기 (어느 지역에서 눌러도 됨)
+    S.erupt = !S.erupt;
+    scene.classList.toggle('erupt', S.erupt);
+    if (S.erupt) showBubble('쿠쿠쿵...무슨 소리지?', '');
   } else if (e.code === 'KeyV' && !e.repeat) {   // V(ㅍ) 두 번: 바로 퀴즈로
     const now = performance.now(), twice = now - lastV <= 1000;
     lastV = twice ? -Infinity : now;
