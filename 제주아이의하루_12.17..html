@@ -48,6 +48,7 @@
   .level { flex:none; padding:2px 7px; border-radius:8px; font-size:11px; line-height:1.15; font-weight:800; text-align:center; color:#7a4a00; white-space:nowrap; }   /* 키우기: 레벨과 경험치 */
   .level[hidden] { display:none; }
   .level small { display:block; font-size:10px; }
+  .vinyl { filter:grayscale(1) brightness(1.9) drop-shadow(0 0 1px #4d6b80); opacity:.8; }   /* 비닐장갑: 하얗고 비치는 장갑 */
   .status-icons { font-size:20px; letter-spacing:2px; }
   .hp-float { position:absolute; left:0; top:24px; color:var(--danger); font-weight:800; font-size:14px;
               opacity:0; pointer-events:none; white-space:nowrap; z-index:10; }
@@ -362,7 +363,7 @@
         <b>게임 방법</b><br>
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
         • 🌶️ <b>매운맛</b>은 재미와 규칙이 거의 같지만 휴지조각 몬스터가 4마리! 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
-        • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 한라산 다음에는 감귤나무가 있는 <b>서귀포 중산간</b>이 있어요. 제주시 중산간 상점에서는 장비와 음식을, 서귀포 중산간 상점에서는 음식을 살 수 있고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
+        • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 한라산 다음에는 감귤나무가 있는 <b>서귀포 중산간</b>이 있어요. 제주시 중산간 상점에서는 장비와 음식을, 서귀포 중산간 상점에서는 장갑(🧤 몬스터에게 받는 피해 -1% 또는 -2%, 하루에 한 번만 구매)과 음식을 살 수 있고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
         • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 서귀포 중산간에 1마리, 중문 입구에 2마리 있는 <b>초록 휴지조각 몬스터</b>는 파란 휴지조각보다 2배 더 아프고(❤️ -20%), 주우면 25% 확률로 5코인을 얻어요. 중문 입구의 🥫 <b>찌그러진 캔 몬스터</b>는 체력이 200%이고 파란 휴지조각만큼 아프며(❤️ -10%), 주우면 절반의 확률로 3코인을 얻어요. 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. 중문 입구의 오른쪽 끝이나 성산 일출봉의 아래쪽 끝으로 가면 <b>서귀포 시내</b>예요. 이곳도 비가 오면 체력이 2배로 줄어요. 서귀포 시내의 의자 가까이에 있으면 10초마다 체력이 5% 회복돼요. (우산 제작자는 이 네 곳에서 2배로 회복해요)<br>
         • 🌱 키우기에서는 비가 <b>두 지역</b>에 함께 내리고 함께 그쳐요.<br>
         • 🏪 키우기의 상점은 <b>낮과 저녁에만</b> 열어요. 밤과 아침에는 들어갈 수 없고, 상점 안에 있을 때 밤이 되면 밖으로 나가게 돼요. 밤이 되기 10초 전에 알려 줘요.<br>
@@ -963,6 +964,38 @@ function hitObstacle(x, y) {   // x, y: 장면 기준 %
   const W = scene.clientWidth, H = scene.clientHeight;
   return obstacles().find(o => Math.hypot((o.x - x) * W / 100, (o.y - y) * H / 100) < o.r) || null;
 }
+// 길의 각 구간이 나무에 막히면, 나무 둘레의 점들을 이어 가장 짧게 돌아가는 길로 바꿈 (돌담은 넘지 않음)
+function aroundTrees(from, path) {
+  const W = scene.clientWidth, H = scene.clientHeight, px = p => ({ x: p.x * W / 100, y: p.y * H / 100 });
+  const os = obstacles().map(o => ({ ...px(o), r: o.r }));
+  const clear = (a, b) => os.every(o => {   // 두 점을 잇는 선이 모든 나무 밖으로 지나가는지
+    const dx = b.x - a.x, dy = b.y - a.y, k = clamp(((o.x - a.x) * dx + (o.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    return Math.hypot(a.x + dx * k - o.x, a.y + dy * k - o.y) >= o.r - 0.5;
+  });
+  const floor = y => walls().filter(w => y > (w.y0 + w.y1) / 2).length;   // 돌담 위쪽 0, 아래쪽 1
+  const ring = os.flatMap(o => Array.from({ length: 16 }, (_, i) => ({ x: o.x + Math.cos(i * Math.PI / 8) * (o.r + 4), y: o.y + Math.sin(i * Math.PI / 8) * (o.r + 4) })))
+    .filter(p => { const x = p.x * 100 / W, y = p.y * 100 / H; return x > 3 && x < 97 && y > floorTop() && y < 96 && walls().every(w => y <= w.y0 || y >= w.y1) && clear(p, p); });
+  const stairs = walls().flatMap(w => w.stairs);
+  // 계단 앞의 거쳐 갈 자리가 나무에 덮이면 계단 가운데로 오르내림
+  path = path.map((p, i) => i < path.length - 1 && hitObstacle(p.x, p.y) ? { x: stairs.reduce((s, v) => Math.abs(v - p.x) < Math.abs(s - p.x) ? v : s), y: p.y } : p);
+  const out = [];
+  let a = from;
+  path.forEach(b => {
+    const A = px(a), B = px(b), f = floor(a.y);
+    if (f === floor(b.y) && !clear(A, B)) {
+      const ns = [{ ...A, d: 0 }, ...ring.filter(p => floor(p.y * 100 / H) === f).map(p => ({ ...p, d: Infinity })), { ...B, d: Infinity }], goal = ns[ns.length - 1];
+      for (let n; (n = ns.filter(v => !v.done && v.d < Infinity).sort((p, q) => p.d - q.d)[0]) && n !== goal;) {   // 가까운 점부터 넓혀 감
+        n.done = true;
+        ns.forEach(v => { const d = n.d + Math.hypot(v.x - n.x, v.y - n.y); if (!v.done && d < v.d && clear(n, v)) { v.d = d; v.prev = n; } });
+      }
+      const way = [];
+      for (let v = goal.prev; v && v.prev; v = v.prev) way.unshift({ x: v.x * 100 / W, y: v.y * 100 / H });
+      out.push(...way);
+    }
+    out.push(b); a = b;
+  });
+  return out;
+}
 // n개 자리를 무작위로 뽑되 score(p, 지금까지 뽑은 자리) >= 0 이면 바로 채택, 아니면 가장 나은 자리
 function placeSpots(n, box, score) {
   const out = [];
@@ -987,11 +1020,15 @@ function placeTrees() {
   const ws = WALLS[2];
   const avoid = [...S.stages[2].items, { x: 50, y: 88 }, CABIN_DOOR, ...(rpg() ? [MID_SHOP, MID_DOOR] : []),
     ...ws.flatMap(w => w.stairs.flatMap(x => [{ x, y: w.y0 - WALL_GAP }, { x, y: w.y1 + WALL_GAP }]))];   // 등산로 앞을 막지 않게
-  return placeSpots(5, () => ({ x0: 12, x1: 88, y0: 42, y1: 88 }), (p, out) => rpg() && p.x < 27 && p.y < 60 || nearSign(2, p, 8) ? -1e4 : Math.min(   // 키우기: 중산간 상점 둘레는 비움
+  const pick = () => placeSpots(5, () => ({ x0: 12, x1: 88, y0: 42, y1: 88 }), (p, out) => rpg() && p.x < 27 && p.y < 60 || nearSign(2, p, 8) ? -1e4 : Math.min(   // 키우기: 중산간 상점 둘레는 비움
    
     ...ws.map(w => (p.y < (w.y0 + w.y1) / 2 ? w.y0 - p.y : p.y - w.y1) * H / 100 - (R + 14)),   // 돌담과 나무 사이로 지나갈 틈
     minOf(avoid.map(q => pxDist(p, q, W, H) - (R + 30))),
     minOf(out.map(q => pxDist(p, q, W, H) - (2 * R + 50)))));
+  let ts = pick();
+  // 키우기: 좁은 화면에서 나무가 수집물이나 계단 앞을 덮으면 다시 배치
+  for (let i = 0; rpg() && i < 30 && ts.some(p => avoid.some(q => pxDist(p, q, W, H) < R + 6)); i++) ts = pick();
+  return ts;
 }
 
 // 이동 벡터(px)가 장애물 안으로 들어가면 둘레를 따라 미끄러지도록 바꿈
@@ -1126,7 +1163,7 @@ function monsterTick(dt) {
       m.shot.el.style.top = m.shot.y + (S.char.y - m.shot.y) * p + '%';
       if (p >= 1) {
         m.shot.el.remove(); m.shot = null;
-        const { dmg, icon = '🧻', name = '휴지' } = MON_KINDS[m.kind];
+        const { icon = '🧻', name = '휴지' } = MON_KINDS[m.kind], dmg = MON_KINDS[m.kind].dmg - monGuard();   // 장갑만큼 덜 아픔
         damage(dmg, `${icon} ${name} 공격 -${dmg}%`);
         if (!S.running) return;
       }
@@ -1297,7 +1334,7 @@ function startGame(dongIdx) {
     alwaysGreen: false,            // J키: 해안도로 신호를 초록불로 고정 (게임마다 꺼진 채 시작)
     jump: null,                    // 진행 중인 점프
     erupt: false,                  // E키: 한라산 분출 모습 (그림만 바뀌고 점수·규칙에는 영향 없음)
-    coins: 0, bought: {}, sold: {}, buys: 0,   // 코인, 지금 가진 물건, 판 물건, 점수가 되는 구매 횟수 (한 게임 동안만)
+    coins: 0, bought: {}, sold: {}, buys: 0, gloveDay: -1,   // 코인, 지금 가진 물건, 판 물건, 점수가 되는 구매 횟수 (한 게임 동안만)
     clock: 0, kills: 0, scored: {}, food: {}, warmT: 0, shopFrom: 0, cabinFrom: 2, benchT: -1, shopArmed: true, shopShut: false, shopWarned: false, level: 1, exp: 0,   // 흐른 시간, 주운 몬스터 수, 점수에 넣은 상품 / 키우기: 음식 개수, 몸국 효과가 남은 시간, 들어온 상점
     talkDone: false,               // 해녀와의 대화 5번을 마쳤는지 (S.talk은 바다에 들어갈 때마다 0이 되므로 따로 기억)
     cheated: false,                // V키 두 번으로 건너뛰었는지 (점수 0점)
@@ -2293,6 +2330,7 @@ scene.addEventListener('click', e => {
 
 // 목적지까지 걸어갈 경로: 강물이 흐르면 다리로 돌아감 (물환경조사원은 물이 찬 강도 곧장 건넘)
 function computePath(t) {
+  if (S.stage === 2 && rpg()) return aroundTrees(S.char, climbPath(S.char, t));   // 키우기의 제주시 중산간: 나무까지 돌아감
   if (walls().length) return climbPath(S.char, t);   // 중산간·한라산: 층이 다르면 등산로로
   if (!flooded() || S.job === 'hydro') return [{ x: t.x, y: t.y }];
   if (inRiver(S.char.x, S.char.y)) {   // 갑자기 비가 와 물이 찬 강에서 빠져나오는 중: 가까운 강둑으로 먼저
@@ -2634,13 +2672,19 @@ const SHOP_ITEMS = [
     msg: '우리 동네에서 2배 빨라요! 김녕 해안도로도 달릴 수 있어요.<br>🚦 횡단보도는 <b style="display:inline">빨간불</b>일 때만 건너요. 초록불에 들어가면 신호 위반! 바다에는 못 들어가요.' },
   // 키우기 모드에만 있는 시계: 가방에서 눌러 봄. 되팔 수 없음 (back 없음)
   { id: 'watch', rpgOnly: true, icon: '⏰', name: '시계', price: 4, at: [60, 34], desc: '화면 위쪽과 가방에서 시간을 볼 수 있어요. 되팔 수 없어요', msg: '이제 화면 위쪽에 시간이 나와요. 🎒 가방에서 시계를 누르면 둥근 시계도 볼 수 있어요.' },
+  // 키우기 모드의 장갑: 서귀포 중산간 상점에만 있음. 둘 중 하나만, 하루에 한 번만 살 수 있음. guard: 몬스터에게 받는 피해에서 빼는 값(%)
+  { id: 'vinyl', rpgOnly: true, glove: true, guard: 1, icon: '<span class="vinyl">🧤</span>', name: '비닐장갑', price: 10, back: 5, at: [26, 19], not: 'cotton', desc: '몬스터에게 받는 피해가 1% 줄어요. 면장갑과 함께 못 가져요', msg: '이제 몬스터에게 받는 피해가 1% 줄어요!' },
+  { id: 'cotton', rpgOnly: true, glove: true, guard: 2, icon: '🧤', name: '면장갑', price: 24, back: 5, at: [46, 19], not: 'vinyl', desc: '몬스터에게 받는 피해가 2% 줄어요. 비닐장갑과 함께 못 가져요', msg: '이제 몬스터에게 받는 피해가 2% 줄어요!' },
   // 키우기 모드의 버스 카드: 지도로 이동할 때 1장씩 씀. 되팔 수 없고 점수 없음. max: 가질 수 있는 개수 (S.food에 함께 셈)
   { id: 'bus', rpgOnly: true, max: 10, unit: '장', icon: '💳', name: '버스 카드', price: 3, at: [10, 22], desc: '지도로 이동할 때 1장을 쓰고 체력이 줄지 않아요. 되팔 수 없어요' },
   // 키우기 모드의 음식: 품목마다 30개까지 가지고 가방에서 먹음. 되팔면 1코인, 점수에는 들어가지 않음
   { id: 'choco', food: true, max: FOOD_MAX, unit: '개', icon: '🍫', name: '녹차맛 초콜릿', short: '초콜릿', price: 2, back: 1, at: [67, 20], heal: 30, desc: '먹으면 체력 30% 회복' },
   { id: 'momguk', food: true, max: FOOD_MAX, unit: '개', icon: '🍲', name: '몸국', price: 3, back: 1, at: [87, 20], heal: 30, warm: 180, desc: '먹으면 체력 30% 회복, 3분 동안 추위 피해 없음' },
 ];
-function shopGoods() { return SHOP_ITEMS.filter(g => (!(g.food || g.rpgOnly) || rpg()) && (g.food || S.shopFrom !== SEO)); }   // 서귀포 상점은 음식만
+function shopGoods() { return SHOP_ITEMS.filter(g => (!(g.food || g.rpgOnly) || rpg()) && (g.food || !!g.glove === (S.shopFrom === SEO))); }   // 서귀포 중산간 상점은 음식과 장갑만
+function shopDay() { return Math.floor(S.clock / DAY_CYCLE); }                          // 낮이 시작될 때 바뀌는 날짜
+function gloveWait(g) { return !!g.glove && S.gloveDay === shopDay(); }                // 오늘 이미 장갑을 샀는지
+function monGuard() { return SHOP_ITEMS.reduce((n, g) => n + (g.guard && S.bought[g.id] ? g.guard : 0), 0); }
 const SHOES_MUL = 1.5, BOOTS_MUL = 2, BIKE_MUL = 2;   // 신발과 등산화는 함께 가질 수 없음
 // 건물 바로 옆의 설 수 있는 자리 (아래쪽부터 찾음)
 function besideBuilding(b) {
@@ -2669,7 +2713,7 @@ function enterShop(from) {   // from: 들어온 지역 (0 = 연동 비밀 상점
   if (!S.running || S.stage !== from) return;
   if (shopClosed()) { S.shopArmed = false; showBubble(...SHOP_CLOSED_MSG); return; }
   changeStage(SHOP, from);
-  showBubble(isMid(from) ? `🏪 ${stageName(from)} 상점` : '🏪 비밀 상점', (from === SEO ? '이곳에서는 음식만 팔아요.' : '코인으로 아이템을 살 수 있어요!') + ' 주인이나 상품을 눌러 보세요.<br><small>문이나 ◀ 버튼으로 다시 나갈 수 있어요</small>');
+  showBubble(isMid(from) ? `🏪 ${stageName(from)} 상점` : '🏪 비밀 상점', (from === SEO ? '이곳에서는 장갑과 음식을 팔아요.' : '코인으로 아이템을 살 수 있어요!') + ' 주인이나 상품을 눌러 보세요.<br><small>문이나 ◀ 버튼으로 다시 나갈 수 있어요</small>');
 }
 function exitShop() {
   if (!S.running || S.stage !== SHOP) return;
@@ -2682,10 +2726,10 @@ function openShop() {
   sellAsk = null; renderShop(); openModal('shopModal');
 }
 let sellAsk = null;   // '팔기'를 한 번 눌러 확인을 기다리는 상품 (실수로 두 번 눌러 사자마자 파는 일 방지)
-function canBuy(g) { return !S.bought[g.id] && (rpg() || !S.sold[g.id]) && !S.bought[g.not] && S.coins >= g.price && !(g.max && foodCount(g) >= g.max); }
+function canBuy(g) { return !S.bought[g.id] && (rpg() || !S.sold[g.id]) && !S.bought[g.not] && !gloveWait(g) && S.coins >= g.price && !(g.max && foodCount(g) >= g.max); }
 function foodCount(g) { return S.food[g.id] || 0; }
 function renderShop() {
-  $('#shopCoins').innerHTML = `가진 코인 ${COIN_SVG} <b>${S.coins}개</b> <br><small>${S.shopFrom === SEO ? `이곳에서는 음식만 팔아요 · 품목마다 ${FOOD_MAX}개까지` : rpg() ? `되판 장비도 다시 살 수 있어요 · 음식은 품목마다 ${FOOD_MAX}개까지` : '되판 상품은 다시 살 수 없어요 (자전거는 가능)'}</small>`;
+  $('#shopCoins').innerHTML = `가진 코인 ${COIN_SVG} <b>${S.coins}개</b> <br><small>${S.shopFrom === SEO ? `장갑은 하루에 한 번만 살 수 있어요 · 음식은 품목마다 ${FOOD_MAX}개까지` : rpg() ? `되판 장비도 다시 살 수 있어요 · 음식은 품목마다 ${FOOD_MAX}개까지` : '되판 상품은 다시 살 수 없어요 (자전거는 가능)'}</small>`;
   const list = $('#shopList'); list.innerHTML = '';
   shopGoods().forEach(g => {
     const row = document.createElement('div'); row.className = 'shop-row';
@@ -2698,7 +2742,7 @@ function renderShop() {
       b.onclick = () => { if (sellAsk === g.id) sell(g); else { sellAsk = g.id; renderShop(); } };
     } else {
       b.className = 'btn-primary';
-      b.textContent = S.sold[g.id] && !rpg() ? '판매 완료' : S.bought[g.not] ? '구매 불가' : g.max && foodCount(g) >= g.max ? '가득 참' : S.coins < g.price ? `${g.price - S.coins}코인 부족` : '구매';
+      b.textContent = S.sold[g.id] && !rpg() ? '판매 완료' : S.bought[g.not] ? '구매 불가' : gloveWait(g) ? '내일 낮부터' : g.max && foodCount(g) >= g.max ? '가득 참' : S.coins < g.price ? `${g.price - S.coins}코인 부족` : '구매';
       b.disabled = !canBuy(g);
       b.onclick = () => buy(g);
     }
@@ -2721,6 +2765,7 @@ function buy(g) {
     return;
   }
   S.bought[g.id] = true;
+  if (g.glove) S.gloveDay = shopDay();
   if (!g.noScore && !S.scored[g.id]) { S.scored[g.id] = true; S.buys++; }   // 나중에 팔아도 점수는 그대로, 다시 사도 한 번만
   renderShop(); updateHud();
   showBubble(`${g.icon} ${g.name}${endsWithBatchim(g.name) ? "을" : "를"} 샀다!`, g.msg);
