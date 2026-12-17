@@ -113,6 +113,12 @@
   .item.fruit.bare .fruits { display:none; }
   .tangerine svg { display:block; width:100%; height:auto; }
   /* 중산간 휴지조각 몬스터 (누르면 땅을 누른 것과 같게 pointer-events 없음) */
+  /* 나무 표지판 (키우기 모드의 중산간 두 곳): 판자와 기둥 */
+  .wood-sign { position:absolute; z-index:4; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; pointer-events:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+  .wood-sign b { position:relative; z-index:1; padding:5px 8px; border:2px solid #6b431d; border-radius:4px; white-space:nowrap; text-align:center; font-size:clamp(11px,1.7vw,15px); line-height:1.3; color:#4a2c10;
+                 background:repeating-linear-gradient(178deg,#d9a866 0 7px,#cf9b58 7px 8px,#dcae6f 8px 14px,#c79250 14px 15px); }
+  @media (max-width:640px) { .wood-sign span { display:block; } }   /* 좁은 화면에서는 두 줄 */
+  .wood-sign i { width:8px; height:clamp(18px,3vw,28px); margin-top:-1px; background:linear-gradient(90deg,#9a6631,#7a4d22); border:1px solid #5f3b19; border-radius:0 0 2px 2px; }
   .monster { position:absolute; z-index:4; width:clamp(32px,4.4vw,42px); transform:translate(-50%,-50%); pointer-events:none;
              transition:opacity .35s; }
   .mon-body { animation:monWobble .9s ease-in-out infinite alternate; filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
@@ -123,6 +129,7 @@
   .monster.hit .mon-body { animation:monHit .25s; }
   @keyframes monHit { 30% { transform:translateX(-6px) scale(.88); } 70% { transform:translateX(6px); } }
   .monster.dead { opacity:0; }
+  .mon-shot.can { background:#d5d9de !important; border-color:#6b7078 !important; }
   .mon-shot.green { background:#9be096 !important; border-color:#2c7a3a !important; }
   .mon-shot.blue { background:#8fc4ff !important; border-color:#2c5ea8 !important; }
   .mon-shot { position:absolute; z-index:5; width:12px; height:12px; border-radius:45% 55% 40% 60%; background:#fff; border:1.5px solid #8f8b80;
@@ -356,11 +363,11 @@
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
         • 🌶️ <b>매운맛</b>은 재미와 규칙이 거의 같지만 휴지조각 몬스터가 4마리! 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
         • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 한라산 다음에는 감귤나무가 있는 <b>서귀포 중산간</b>이 있어요. 제주시 중산간 상점에서는 장비와 음식을, 서귀포 중산간 상점에서는 음식을 살 수 있고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
-        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 서귀포 중산간에 1마리, 중문 입구에 2마리 있는 <b>초록 휴지조각 몬스터</b>는 파란 휴지조각보다 2배 더 아프고(❤️ -20%), 주우면 25% 확률로 5코인을 얻어요. 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. 중문 입구의 오른쪽 끝이나 성산 일출봉의 아래쪽 끝으로 가면 <b>서귀포 시내</b>예요. 이곳도 비가 오면 체력이 2배로 줄어요. 서귀포 시내의 의자 가까이에 있으면 10초마다 체력이 5% 회복돼요. (우산 제작자는 이 네 곳에서 2배로 회복해요)<br>
+        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 서귀포 중산간에 1마리, 중문 입구에 2마리 있는 <b>초록 휴지조각 몬스터</b>는 파란 휴지조각보다 2배 더 아프고(❤️ -20%), 주우면 25% 확률로 5코인을 얻어요. 중문 입구의 🥫 <b>찌그러진 캔 몬스터</b>는 체력이 200%이고 파란 휴지조각만큼 아프며(❤️ -10%), 주우면 절반의 확률로 3코인을 얻어요. 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. 중문 입구의 오른쪽 끝이나 성산 일출봉의 아래쪽 끝으로 가면 <b>서귀포 시내</b>예요. 이곳도 비가 오면 체력이 2배로 줄어요. 서귀포 시내의 의자 가까이에 있으면 10초마다 체력이 5% 회복돼요. (우산 제작자는 이 네 곳에서 2배로 회복해요)<br>
         • 🌱 키우기에서는 비가 <b>두 지역</b>에 함께 내리고 함께 그쳐요.<br>
         • 🏪 키우기의 상점은 <b>낮과 저녁에만</b> 열어요. 밤과 아침에는 들어갈 수 없고, 상점 안에 있을 때 밤이 되면 밖으로 나가게 돼요. 밤이 되기 10초 전에 알려 줘요.<br>
         • 🌱 키우기에서는 아침이 시작될 때마다 코인을 자동으로 <b>기부</b>해요. 50개 이상이면 10개, 30~49개면 3개, 10~29개면 1개이고, 9개 이하면 기부하지 않아요.<br>
-        • ⭐ 키우기에는 <b>레벨</b>(1~5)이 있어요. 경험치는 흰 휴지조각 1, 파란 휴지조각 3, 초록 휴지조각 5, 해녀와 대화 5번 5(한 번만)! 다음 레벨로 가려면 10, 30, 60, 100이 필요하고 올라가면 그만큼 빠져요. 끝났을 때 레벨 2~5는 100 · 300 · 500 · 700점을 더 받아요. 레벨 4부터는 🧡 <b>제주 토박이</b>가 되어 추위와 비로 체력이 줄지 않아요.<br>
+        • ⭐ 키우기에는 <b>레벨</b>(1~5)이 있어요. 경험치는 흰 휴지조각 1, 파란 휴지조각 3, 초록 휴지조각 5, 찌그러진 캔 2~5(무작위), 해녀와 대화 5번 5(한 번만)! 레벨이 오르면 체력도 50% 회복해요. 다음 레벨로 가려면 10, 30, 60, 100이 필요하고 올라가면 그만큼 빠져요. 끝났을 때 레벨 2~5는 100 · 300 · 500 · 700점을 더 받아요. 레벨 4부터는 🧡 <b>제주 토박이</b>가 되어 추위와 비로 체력이 줄지 않아요.<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
         • ⌨️ 키보드로도 할 수 있어요! <b>방향키</b>를 누르고 있으면 걷고, 수집물에 닿았을 때 <b>Z(ㅋ)</b>를 누르면 주워요.<br>
         • ⛰️ 중산간은 돌담으로 2층, 한라산은 절벽으로 3층이에요. <b>계단 등산로</b>로 오르내리거나, 돌담·절벽 앞에서 <b>Alt</b> 키로 뛰어넘어요.<br>
@@ -863,6 +870,16 @@ const WALLS = {
 WALLS[SEO] = WALLS[2];   // 서귀포 중산간도 같은 돌담
 const STAIR_HW = 5;       // 등산로 폭의 절반(x %)
 const WALL_GAP = 1.2;     // 등산로 앞·뛰어내린 자리와 벽 사이 간격(y %)
+// 키우기: 나무 표지판 (그림일 뿐, 자유롭게 지나감). y는 기둥 아래 끝, half는 판자 폭의 절반(px): [넓은 화면, 휴대전화]
+const SIGNS = { 2: { x: 22, y: 95, text: '우리는 <span>자연지킴이</span>', half: [76, 38] }, [SEO]: { x: 90, y: 59.5, text: '환경보호', half: [42, 34] } };
+function nearSign(s, p, m) {   // 표지판(둘레 m px 여유)에 걸치는 자리인지: 수집물·나무·코인이 글씨를 가리지 않게
+  const g = rpg() && SIGNS[s];
+  if (!g) return false;
+  // 수집물은 장면이 보이기 전에 놓여서 크기가 0일 수 있음: 그때는 CSS의 장면 크기로 계산
+  const W = scene.clientWidth || Math.min(window.innerWidth, 980) - 24, H = scene.clientHeight || clamp(window.innerHeight * 0.6, 320, 600), half = g.half[window.innerWidth <= 640 ? 1 : 0];
+  const dx = p.x * W / 100 - clamp(g.x * W / 100, 40, W - 40), dy = p.y * H / 100 - g.y * H / 100;
+  return Math.abs(dx) < half + m && dy > -(62 + m) && dy < m;
+}
 function walls() { return WALLS[S.stage] || []; }
 function stairAt(w, x) { return w.stairs.some(s => Math.abs(x - s) <= STAIR_HW); }
 function wallAt(x, y) { return walls().find(w => y > w.y0 && y < w.y1 && !stairAt(w, x)) || null; }
@@ -970,7 +987,7 @@ function placeTrees() {
   const ws = WALLS[2];
   const avoid = [...S.stages[2].items, { x: 50, y: 88 }, CABIN_DOOR, ...(rpg() ? [MID_SHOP, MID_DOOR] : []),
     ...ws.flatMap(w => w.stairs.flatMap(x => [{ x, y: w.y0 - WALL_GAP }, { x, y: w.y1 + WALL_GAP }]))];   // 등산로 앞을 막지 않게
-  return placeSpots(5, () => ({ x0: 12, x1: 88, y0: 42, y1: 88 }), (p, out) => rpg() && p.x < 27 && p.y < 60 ? -1e4 : Math.min(   // 키우기: 중산간 상점 둘레는 비움
+  return placeSpots(5, () => ({ x0: 12, x1: 88, y0: 42, y1: 88 }), (p, out) => rpg() && p.x < 27 && p.y < 60 || nearSign(2, p, 8) ? -1e4 : Math.min(   // 키우기: 중산간 상점 둘레는 비움
    
     ...ws.map(w => (p.y < (w.y0 + w.y1) / 2 ? w.y0 - p.y : p.y - w.y1) * H / 100 - (R + 14)),   // 돌담과 나무 사이로 지나갈 틈
     minOf(avoid.map(q => pxDist(p, q, W, H) - (R + 30))),
@@ -1018,15 +1035,26 @@ const MON_SVG = `<svg viewBox="0 0 48 44"><path d="M7 15 L13 6 L20 9 L27 3 L34 8
   <path d="M19 31 Q24 27 29 31" fill="none" stroke="#4a4756" stroke-width="2" stroke-linecap="round"/></svg>`;
 const MON_BLUE_SVG = MON_SVG.replace('#fbfaf5', '#74b4ff').replace('#8f8b80', '#2c5ea8').replace('#c9c5b8', '#3d7ccb');
 const MON_GREEN_SVG = MON_SVG.replace('#fbfaf5', '#7ed37a').replace('#8f8b80', '#2c7a3a').replace('#c9c5b8', '#46a052');
+// 찌그러진 깡통: 가운데가 움푹 들어가고 윗면이 기울어짐
+const MON_CAN_SVG = `<svg viewBox="0 0 48 52"><path d="M10 11 L37 7 L39 18 L33 25 L39 33 L37 45 Q25 51 12 46 L9 35 L15 27 L8 19 Z" fill="#d94b4b" stroke="#6f2323" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M8.6 17 L38.6 13 L39 18 L36.5 21 L10.5 22 Z M9.6 37 L38.2 37 L37.6 41 L10.8 42 Z" fill="#f3efe6"/>
+  <path d="M15 27 L22 25 L19 30 M33 25 L27 24 L30 29 M12 33 L17 35 M35 31 L31 34" fill="none" stroke="#8f2d2d" stroke-width="1.4" stroke-linejoin="round"/>
+  <ellipse cx="23.5" cy="9" rx="13.8" ry="4.6" transform="rotate(-8 23.5 9)" fill="#d5d9de" stroke="#6b7078" stroke-width="1.6"/>
+  <ellipse cx="25" cy="8.6" rx="4.6" ry="1.9" transform="rotate(-8 25 8.6)" fill="#8d939c"/><circle cx="19" cy="9.8" r="1.5" fill="#f4f6f8" stroke="#6b7078" stroke-width=".8"/>
+  <path d="M12 45.5 Q25 50.5 37 44.5" fill="none" stroke="#c3c8ce" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M15 24 L21 27 M33 23 L27 26.5" stroke="#2b2a33" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="19.5" cy="30" r="2.5" fill="#2b2a33"/><circle cx="29" cy="29.6" r="2.5" fill="#2b2a33"/>
+  <path d="M20 36.5 Q24.5 33 29 36.2" fill="none" stroke="#2b2a33" stroke-width="2" stroke-linecap="round"/></svg>`;
 // 몬스터 종류: 공격력, 키우기에서 주울 때의 코인(확률·개수)과 경험치. 지역이 아니라 종류를 따름
 const MON_KINDS = {
   white: { svg: MON_SVG, dmg: MON_DMG, chance: 0.5, coin: 1, exp: 1 },
   blue:  { svg: MON_BLUE_SVG, dmg: MON_DMG * 2, chance: 0.5, coin: 2, exp: 3 },
   green: { svg: MON_GREEN_SVG, dmg: MON_DMG * 4, chance: 0.25, coin: 5, exp: 5 },
+  can:   { svg: MON_CAN_SVG, dmg: MON_DMG * 2, chance: 0.5, coin: 3, exp: [2, 5], hp: 200, name: '캔', icon: '🥫' },   // 경험치는 2~5 중 무작위
 };
 function monKinds(s) {   // 그 지역에 나오는 몬스터들
   if (s === SEO) return ['blue', 'blue', 'green'];
-  if (s === JUNGMUN) return ['green', 'green'];
+  if (s === JUNGMUN) return ['green', 'green', 'can'];
   return Array({ practice: 1, fun: 2, hot: 4, rpg: 2 }[S.diff]).fill('white');
 }
 
@@ -1041,14 +1069,15 @@ function placeMonsters(s) {
     minOf(trees.map(q => pxDist(p, q, W, H) - (R + 20))),
     minOf(arrive.map(q => pxDist(p, q, W, H) - (MON_RANGE + 20))),
     minOf(out.map(q => pxDist(p, q, W, H) - 80))
-  )).map((p, i) => ({ x: p.x, y: p.y, kind: kinds[i], hp: 100, a: rand(0, Math.PI * 2), turn: rand(1.5, 4), cd: MON_FIRST, shot: null }));
+  )).map((p, i) => ({ x: p.x, y: p.y, kind: kinds[i], hp: MON_KINDS[kinds[i]].hp || 100, a: rand(0, Math.PI * 2), turn: rand(1.5, 4), cd: MON_FIRST, shot: null }));
 }
 
+function monHpBar(m) { return m.hp / (MON_KINDS[m.kind].hp || 100) * 100; }   // 체력 막대: 최대 체력에 대한 비율
 function renderMonsters() {
   S.monsters.filter(m => m.hp > 0).forEach(m => {
     const el = document.createElement('div');
     el.className = 'monster';
-    el.innerHTML = `<div class="mon-hp"><i style="width:${m.hp}%"></i></div><div class="mon-body">${MON_KINDS[m.kind].svg}</div>`;
+    el.innerHTML = `<div class="mon-hp"><i style="width:${monHpBar(m)}%"></i></div><div class="mon-body">${MON_KINDS[m.kind].svg}</div>`;
     el.style.left = m.x + '%'; el.style.top = m.y + '%';
     scene.appendChild(el);
     m.el = el; m.cd = MON_FIRST; m.shot = null;
@@ -1097,7 +1126,8 @@ function monsterTick(dt) {
       m.shot.el.style.top = m.shot.y + (S.char.y - m.shot.y) * p + '%';
       if (p >= 1) {
         m.shot.el.remove(); m.shot = null;
-        damage(MON_KINDS[m.kind].dmg, `🧻 휴지 공격 -${MON_KINDS[m.kind].dmg}%`);
+        const { dmg, icon = '🧻', name = '휴지' } = MON_KINDS[m.kind];
+        damage(dmg, `${icon} ${name} 공격 -${dmg}%`);
         if (!S.running) return;
       }
       continue;
@@ -1128,7 +1158,7 @@ function attackMonster() {
   if (!m) return;
   const d = Math.floor(rand(MON_HIT[0], MON_HIT[1] + 1));
   m.hp = Math.max(0, m.hp - d);
-  m.el.querySelector('.mon-hp i').style.width = m.hp + '%';
+  m.el.querySelector('.mon-hp i').style.width = monHpBar(m) + '%';
   const f = document.createElement('div'); f.className = 'mon-float'; f.textContent = `-${d}%`;
   f.style.left = m.x + '%'; f.style.top = m.y + '%';
   scene.appendChild(f); setTimeout(() => f.remove(), 800);
@@ -1138,11 +1168,12 @@ function attackMonster() {
   const kind = MON_KINDS[m.kind];
   const coin = rpg() && Math.random() < kind.chance ? kind.coin : 0;   // 키우기: 종류마다 정해진 확률로 코인
   if (coin) { S.coins += coin; updateHud(); }
-  const exp = gainExp(kind.exp);
+  const exp = gainExp(Array.isArray(kind.exp) ? Math.floor(rand(kind.exp[0], kind.exp[1] + 1)) : kind.exp);
   if (m.shot) { m.shot.el.remove(); m.shot = null; }
   const el = m.el; el.classList.add('dead'); setTimeout(() => el.remove(), 400);
   const left = S.monsters.filter(o => o.hp > 0).length;
-  showBubble('🧻 버려진 휴지를 주웠다!', (coin ? `${COIN_SVG} 휴지 속에서 ${coin}코인을 찾았어요!<br>` : '') + (left ? `${stageName(S.stage)}에 쓰레기가 아직 ${left}개 남아 있어요.`
+  const name = kind.name || '휴지';
+  showBubble(`${kind.icon || '🧻'} 버려진 ${name}${endsWithBatchim(name) ? '을' : '를'} 주웠다!`, (coin ? `${COIN_SVG} ${name} 속에서 ${coin}코인을 찾았어요!<br>` : '') + (left ? `${stageName(S.stage)}에 쓰레기가 아직 ${left}개 남아 있어요.`
     : `${stageName(S.stage)}${endsWithBatchim(stageName(S.stage)) ? '이' : '가'} 깨끗해졌어요! 쓰레기는 꼭 쓰레기통에 버려요.`) + exp);
 }
 
@@ -1300,7 +1331,7 @@ function startGame(dongIdx) {
   for (let s = 1; s < 4; s++) {
     // 김녕 바닷가 수집물은 해안도로 위(와 바로 옆)에는 두지 않음
     // 중산간 돌담·한라산 절벽에도 두지 않음
-    const pts = spread(5, 7, 93, 40, 90, [{ x: 50, y: 88 }], 13, s === 1 ? p => !nearRoad(p, 3) : p => offWalls(s, p.y) && !(s === 2 && rpg() && Math.abs(p.x - MID_SHOP.x) < 12 && p.y < 58));
+    const pts = spread(5, 7, 93, 40, 90, [{ x: 50, y: 88 }], 13, s === 1 ? p => !nearRoad(p, 3) : p => offWalls(s, p.y) && !(s === 2 && rpg() && (Math.abs(p.x - MID_SHOP.x) < 12 && p.y < 58 || nearSign(2, p, 20))));
     STAGES[s].items.forEach((it, k) => S.stages[s].items.push({ emoji: it[0], name: it[1], desc: it[2], x: pts[k].x, y: pts[k].y, found: false }));
   }
 
@@ -1571,6 +1602,7 @@ function fieldSVG(x0, x1, y0, y1, rows, c, leaf) {
 const LEVEL_MAX = 5, LEVEL_NEED = [0, 10, 30, 60, 100];   // LEVEL_NEED[지금 레벨]: 다음 레벨로 올라가는 데 쓰는 경험치 (올라가면 그만큼 뺌)
 const LEVEL_BONUS = [0, 0, 100, 300, 500, 700];           // 게임이 끝났을 때의 레벨 보너스 점수
 const NATIVE_LEVEL = 4;                                   // 이 레벨부터 제주 토박이: 추위·비로 체력이 줄지 않음
+const LEVEL_HEAL = 50;                                    // 레벨이 오를 때마다 회복하는 체력(%). 100%를 넘지는 않음
 const EXP_TALK = 5;                                       // 해녀와 대화 5번 (몬스터 경험치는 MON_KINDS에)
 function isNative() { return rpg() && S.level >= NATIVE_LEVEL; }
 function expText() { return S.level >= LEVEL_MAX ? 'MAX' : `${S.exp}/${LEVEL_NEED[S.level]}`; }
@@ -1581,9 +1613,10 @@ function gainExp(n) {
   S.exp += n;
   while (S.level < LEVEL_MAX && S.exp >= LEVEL_NEED[S.level]) { S.exp -= LEVEL_NEED[S.level]; S.level++; }
   if (S.level >= LEVEL_MAX) S.exp = 0;
+  if (S.level > before) heal(LEVEL_HEAL * (S.level - before), `🎉 레벨 업 +${LEVEL_HEAL * (S.level - before)}%`);
   updateHud();
   let msg = `<br>⭐ 경험치 +${n} (${expText()})`;
-  if (S.level > before) msg += `<br>🎉 <b style="display:inline;color:#b57a00">레벨 ${S.level}</b>${S.level === 3 ? '이' : '가'} 되었어요!`;
+  if (S.level > before) msg += `<br>🎉 <b style="display:inline;color:#b57a00">레벨 ${S.level}</b>${S.level === 3 ? '이' : '가'} 되었어요! ❤️ 체력 +${LEVEL_HEAL * (S.level - before)}%`;
   if (before < NATIVE_LEVEL && isNative()) msg += '<br>🧡 이제 <b style="display:inline;color:#e8730c">제주 토박이</b>! 추위와 비로 체력이 줄지 않아요.';
   return msg;
 }
@@ -2034,6 +2067,8 @@ function renderStage() {
   if (s === 2) scene.insertAdjacentHTML('beforeend', HORSES.map((h, i) => horseHTML(rpg() ? { ...h, x: 28 + i * 10.5 } : h)).join(''));   // 중산간 말 5마리 (배경 그림). 키우기에서는 왼쪽 상점 자리를 비켜 섬
 
   if (s === SEO) scene.insertAdjacentHTML('beforeend', SEO_HORSES.map(horseHTML).join('') + TANGERINES.map(tangerineHTML).join(''));
+
+  if (rpg() && SIGNS[s]) scene.insertAdjacentHTML('beforeend', `<div class="wood-sign" style="left:clamp(40px,${SIGNS[s].x}%,calc(100% - 40px));top:${SIGNS[s].y}%"><b>${SIGNS[s].text}</b><i></i></div>`);
 
   if (isMid(s)) {   // 중산간 오른쪽 마구간 집: 누르면 문 앞까지 걸어가서 비밀 오두막으로
     const hs = document.createElement('div'); hs.className = 'hotspot'; hs.title = '집';
@@ -2579,7 +2614,7 @@ function placeCoins(s) {
   if (isMid(s)) things.push(CABIN_DOOR, ...(rpg() ? [MID_SHOP, MID_DOOR] : []));
   if (s === CABIN) things.push(S.raincoatItem);
   const solid = s === SEOGWIPO ? [{ ...CITY_DOOR, r: 50 }] : s === 0 ? S.buildings.map(b => ({ ...b, r: bldR() })) : s === 2 ? S.trees.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === NAMWON ? FRUIT_TREES.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === SEO ? TANGERINES.map(([x, y]) => ({ x, y: y - 8, r: 14 })) : s === SEA2 ? [{ ...HAENYEO, r: 45 }] : [];
-  return placeSpots(coinCount(s), () => box, (p, out) => blocked(p) ? -1e6 : Math.min(
+  return placeSpots(coinCount(s), () => box, (p, out) => blocked(p) || nearSign(s, p, 14) ? -1e6 : Math.min(
     minOf(things.map(q => pxDist(p, q, W, H) - 38)),
     minOf(solid.map(q => pxDist(p, q, W, H) - (q.r + 20))),
     minOf(out.map(q => pxDist(p, q, W, H) - (s === DEEP ? 44 : 60)))
@@ -3026,7 +3061,7 @@ function announceWeather(title = '주의', parts = []) {   // parts: 날씨 안�
   else if (isCoast(S.stage)) parts.push('🚦 해안도로는 초록불일 때 횡단보도로만 건너요! (무단횡단 시 패배)');
   if (isCoast(S.stage) && S.diff !== 'practice' && !seaFree() && !S.bought.bike) parts.push('🏊 파란 바다에서는 헤엄쳐야 해서 속도가 1/4로 느려져요');
   if (S.stage === NAMWON) parts.push('🍊 주황색 열매 나무를 누르거나 가까이에서 Z(ㅋ) 키를 누르면 감귤을 딸 수 있어요');
-  if (isMonStage(S.stage) && S.monsters.some(m => m.hp > 0)) parts.push((S.stage === SEO ? `🧻 ${BLUE_NAME}과 ${GREEN_NAME}이 돌아다녀요! 파란색은 2배, 초록색은 4배 아파요.` : S.stage === JUNGMUN ? `🧻 ${GREEN_NAME}이 돌아다녀요! 공격이 4배 아파요.` : '🧻 버려진 휴지조각이 돌아다녀요!') + ' 가까이 가서 X(ㅌ) 키나 공격 버튼으로 주워요');
+  if (isMonStage(S.stage) && S.monsters.some(m => m.hp > 0)) parts.push((S.stage === SEO ? `🧻 ${BLUE_NAME}과 ${GREEN_NAME}이 돌아다녀요! 파란색은 2배, 초록색은 4배 아파요.` : S.stage === JUNGMUN ? `🧻 ${GREEN_NAME}과 🥫 <b style="display:inline;color:#b03030">찌그러진 캔</b>이 돌아다녀요! 초록색은 4배, 캔은 2배 아파요.` : '🧻 버려진 휴지조각이 돌아다녀요!') + ' 가까이 가서 X(ㅌ) 키나 공격 버튼으로 주워요');
   if (parts.length) showBubble(title, parts.join('<br>'));
 }
 
