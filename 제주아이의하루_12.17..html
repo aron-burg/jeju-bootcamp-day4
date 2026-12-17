@@ -519,7 +519,7 @@ const JOBS = {
     '• 중산간에서는 춥지 않아요'] },
   hydro:     { icon: '🔬', name: '물환경조사원', grace: 10, desc: [
     '• 마른 건천을 느려지지 않고 건너요',
-    '• 물이 찬 건천도 천천히(1/4 속도) 건널 수 있어요',
+    '• 물이 찬 건천도 천천히(1/4 속도) 건널 수 있어요. 단, 10초 안에 나와야 해요',
     '• 건천·바다에 있을 때 비가 와도 10초 안에 나오면 괜찮아요'] },
   umbrella:  { icon: '☂️', name: '우산 제작자', desc: [
     '• 비가 오면 오히려 좋아서 30초마다 체력 +10%',
@@ -2032,9 +2032,14 @@ function rainWarning() {
 }
 // 탈출 유예 중: 시간 안에 물 밖으로 나오면 무사, 못 나오면 패배
 function dangerTick(dt) {
+  // 물환경조사원이 물이 찬 건천에 스스로 들어간 경우: 건널 수는 있지만 머무를 수는 없음 (나왔다가 다시 들어가면 새로 셈)
+  if (!S.danger && S.job === 'hydro' && flooded() && inRiver(S.char.x, S.char.y)) {
+    S.danger = { kind: 'flood', left: job().grace, own: true };
+    showBubble('🌊 물이 찬 건천이에요!', `천천히 건널 수 있지만, <b style="display:inline;color:#e04848">${job().grace}초 안에</b> 빠져나와야 해요!`);
+  }
   if (!S.danger) return;
   const still = S.danger.kind === 'flood' ? flooded() && inRiver(S.char.x, S.char.y) : seaRough() && inSeaArea(S.char.y);
-  if (!still) { S.danger = null; showBubble('😮‍💨 휴, 무사히 빠져나왔어요!', ''); return; }
+  if (!still) { const own = S.danger.own; S.danger = null; if (!own) showBubble('😮‍💨 휴, 무사히 빠져나왔어요!', ''); return; }
   S.danger.left -= dt;
   if (S.danger.left <= 0) {
     const kind = S.danger.kind; S.danger = null; S.target = null; S.pending = null;
@@ -2075,7 +2080,7 @@ function rotateRain() {
       `${job().icon} ${job().name}의 능력으로 잠깐 버틸 수 있어요. <b style="display:inline;color:#e04848">${S.danger.left}초 안에</b> 빠져나오세요!`);
   } else if (S.stage === next) {
     const parts = [rainHurts() ? `30초마다 체력 -${RAIN}%` : rainHeals() ? `☂️ 비가 와서 기분 좋아요! 30초마다 체력 +${UMBRELLA_HEAL}%` : '비옷 덕분에 괜찮아요'];
-    if (S.stage === 0) parts.push(S.job === 'hydro' ? '🌊 건천에 물이 흘러요. 천천히 건널 수 있어요' : '🌊 건천에 물이 흘러요. 다리로만 건널 수 있어요');
+    if (S.stage === 0) parts.push(S.job === 'hydro' ? '🌊 건천에 물이 흘러요. 천천히 건널 수 있지만 10초 안에 나와야 해요' : '🌊 건천에 물이 흘러요. 다리로만 건널 수 있어요');
     if (S.stage === 1) parts.push('🌊 파도가 높아서 바다에 들어갈 수 없어요');
     showBubble('🌧️ 비바람이 몰려와요!', parts.join('<br>'));
   } else {
@@ -2161,7 +2166,7 @@ function announceWeather(title = '주의', parts = []) {   // parts: 날씨 안�
   if (rainHurts()) parts.push(`${snowing() ? '🌨️ 눈보라가 몰아쳐요' : '🌧️ 비바람이 불어요'}! 30초마다 체력 -${RAIN}%`);
   else if (rainHeals()) parts.push(`☂️ 비가 와서 기분 좋아요! 30초마다 체력 +${UMBRELLA_HEAL}%`);
   else if (S.stage === S.rain && !STAGES[S.stage].secret) parts.push('☔ 비바람이 불지만 비옷 덕분에 괜찮아요');
-  if (S.stage === 0 && S.rain === 0) parts.push(S.job === 'hydro' ? '🌊 건천에 물이 흘러요. 천천히 건널 수 있어요' : '🌊 건천에 물이 흘러요. 다리로만 건널 수 있어요');
+  if (S.stage === 0 && S.rain === 0) parts.push(S.job === 'hydro' ? '🌊 건천에 물이 흘러요. 천천히 건널 수 있지만 10초 안에 나와야 해요' : '🌊 건천에 물이 흘러요. 다리로만 건널 수 있어요');
   if (walls().length) parts.push(`${wallIcon()} ${wallName()}은 계단 등산로로 오르내리거나 앞에서 Alt 키로 뛰어넘어요`);
   if (S.stage === 1) parts.push('🚦 해안도로는 초록불일 때 횡단보도로만 건너요! (무단횡단 시 패배)');
   if (S.stage === 1 && S.diff !== 'practice' && S.job !== 'swimmer') parts.push('🏊 파란 바다에서는 헤엄쳐야 해서 속도가 1/4로 느려져요');
