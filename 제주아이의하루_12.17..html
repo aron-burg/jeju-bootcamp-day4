@@ -103,6 +103,8 @@
   .horse svg { display:block; width:100%; height:auto; }
   .char { position:absolute; transform:translate(-50%,-80%); font-size:clamp(34px,5vw,46px); pointer-events:none; z-index:5;
           filter:drop-shadow(0 3px 2px rgba(0,0,0,.25)); line-height:1; }
+  .tangerine { position:absolute; z-index:1; width:clamp(42px,7vw,68px); transform:translate(-50%,-96%); pointer-events:none; }   /* 서귀포 감귤나무: 배경 그림 */
+  .tangerine svg { display:block; width:100%; height:auto; }
   /* 중산간 휴지조각 몬스터 (누르면 땅을 누른 것과 같게 pointer-events 없음) */
   .monster { position:absolute; z-index:4; width:clamp(32px,4.4vw,42px); transform:translate(-50%,-50%); pointer-events:none;
              transition:opacity .35s; }
@@ -331,7 +333,7 @@
         <b>게임 방법</b><br>
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
         • 🌶️ <b>매운맛</b>은 재미와 규칙이 거의 같지만 휴지조각 몬스터가 4마리! 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
-        • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 중산간 상점에서 장비와 음식을 사고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
+        • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 한라산 다음에는 감귤나무가 있는 <b>서귀포 중산간</b>이 있어요. 제주시 중산간 상점에서는 장비와 음식을, 서귀포 중산간 상점에서는 음식을 살 수 있고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
         • ⌨️ 키보드로도 할 수 있어요! <b>방향키</b>를 누르고 있으면 걷고, 수집물에 닿았을 때 <b>Z(ㅋ)</b>를 누르면 주워요.<br>
         • ⛰️ 중산간은 돌담으로 2층, 한라산은 절벽으로 3층이에요. <b>계단 등산로</b>로 오르내리거나, 돌담·절벽 앞에서 <b>Alt</b> 키로 뛰어넘어요.<br>
@@ -551,6 +553,8 @@ const STAGES = [
   { name:'심해 협곡', icon:'🌑', label:'2-2', secret:true, ground:'transparent', art:'deep', decor:[], items:[] },
   // 비밀 스테이지 1-1: 연동에 있는 아무 건물이나 누르면 들어감. 지도·진행도에는 없음
   { name:'상점', icon:'🏪', label:'1-1', secret:true, ground:'transparent', art:'shop', decor:[], items:[] },
+  // 5스테이지: 키우기 모드에만 있음. 한라산 다음. 번호(8)와 순서가 달라서 순서는 mainStages()로 봄
+  { name:'서귀포 중산간', icon:'🍊', label:'5', ground:'transparent', art:'pasture', decor:[], items:[] },
 ];
 const SEA2 = 5;                        // 비밀 스테이지 2-1 번호
 const BOAT = { x: 20, y: 38 };         // 김녕 바닷가 배(⛵) 위치
@@ -570,6 +574,13 @@ const HAENYEO_TALK = [
 ];
 const MAIN = 4;   // 진행도·도감·지도에 쓰는 정규 스테이지 수 (비밀 스테이지 제외)
 const CABIN = 4;  // 비밀 스테이지 번호
+const SEO = 8;    // 5스테이지 서귀포 중산간 (키우기 모드에만)
+function isMid(s) { return s === 2 || s === SEO; }                          // 제주시·서귀포 중산간: 돌담, 추위, 오두막, 상점이 같음
+function mainStages() { return rpg() ? [0, 1, 2, 3, SEO] : [0, 1, 2, 3]; }  // 비밀이 아닌 지역을 가는 순서대로
+function stageName(s) { return rpg() && s === 2 ? '제주시 중산간' : STAGES[s].name; }
+// 상점과 오두막 안은 한 곳을 같이 쓰고, 들어온 지역(S.shopFrom · S.cabinFrom)에 따라 이름과 내용이 달라짐
+const SHOP_NAMES = { 0: '1-1. 상점', 2: '3-2. 제주시 중산간 상점', [SEO]: '5-2. 서귀포 중산간 상점' };
+const CABIN_NAMES = { 2: '3-1. 라산이네 오두막', [SEO]: '5-1. 서귀포 오두막' };
 const SHOP = 7;   // 비밀 스테이지 1-1 상점 번호
 const SHOP_DONG = 1;                   // 상점이 있는 동 (연동)
 const MID_SHOP = { x: 13, y: 38 }, MID_DOOR = { x: 13, y: 52 };   // 키우기: 중산간의 공개 상점(3-2)과 그 앞. 안은 비밀 상점과 같은 곳을 씀
@@ -611,7 +622,7 @@ function job() { return JOBS[S.job] || {}; }
 // 이번 30초 동안 받는 추위 피해 (등산복·손난로·직업 반영)
 function coldDmg() {
   if (S.coat || S.bought.warmer || S.warmT > 0 || STAGES[S.stage].secret) return 0;   // 등산복·손난로·몸국: 추위 없음
-  if (S.job === 'climber' && S.stage === 2) return 0;          // 등산가: 중산간 추위 없음
+  if (S.job === 'climber' && isMid(S.stage)) return 0;          // 등산가: 중산간 추위 없음
   return COLD[S.stage] * (S.job === 'umbrella' ? 2 : 1)        // 우산 제작자: 추위 2배
                        * (isNight() ? 2 : 1);                  // 밤이 가까우면 중산간·한라산 추위 2배 (직업 효과와 겹침)
 }
@@ -643,7 +654,7 @@ function nightTick() {   // 밤이 시작되는 순간 한 번 알림
 }
 function rainHeals() { return S.job === 'umbrella' && !STAGES[S.stage].secret && S.stage === S.rain; }
 
-const COLD = [0, 0, 5, 10, 0, 0, 0, 0];   // 30초당 추위 감소량 (비밀 스테이지는 날씨 영향 없음)
+const COLD = [0, 0, 5, 10, 0, 0, 0, 0, 5];   // 30초당 추위 감소량 (비밀 스테이지는 날씨 영향 없음)
 const RAIN = 5;               // 30초당 비바람 감소량
 const SPEED = 260;            // 걷는 속도 (px/초)
 const GOALS = [6, 3, 3, 3];   // 스테이지별 목표 개수
@@ -783,13 +794,14 @@ const WALLS = {
   2: [{ y0: 60, y1: 67, stairs: [24, 70] }],
   3: [{ y0: 50, y1: 58, stairs: [32, 68] }, { y0: 73, y1: 81, stairs: [16, 82] }],
 };
+WALLS[SEO] = WALLS[2];   // 서귀포 중산간도 같은 돌담
 const STAIR_HW = 5;       // 등산로 폭의 절반(x %)
 const WALL_GAP = 1.2;     // 등산로 앞·뛰어내린 자리와 벽 사이 간격(y %)
 function walls() { return WALLS[S.stage] || []; }
 function stairAt(w, x) { return w.stairs.some(s => Math.abs(x - s) <= STAIR_HW); }
 function wallAt(x, y) { return walls().find(w => y > w.y0 && y < w.y1 && !stairAt(w, x)) || null; }
-function wallName() { return S.stage === 2 ? '돌담' : '절벽'; }
-function wallIcon() { return S.stage === 2 ? '🪨' : '⛰️'; }
+function wallName() { return isMid(S.stage) ? '돌담' : '절벽'; }
+function wallIcon() { return isMid(S.stage) ? '🪨' : '⛰️'; }
 // 수집물이 돌담·절벽(등산로 포함)에 걸치지 않는 자리인지. 수집물 크기가 px라서 화면 높이에 맞춰 여유를 둠
 function offWalls(stage, y) {
   const m = 22 / clamp(window.innerHeight * 0.6, 320, 600) * 100;
@@ -1046,8 +1058,8 @@ function attackMonster() {
   if (m.shot) { m.shot.el.remove(); m.shot = null; }
   const el = m.el; el.classList.add('dead'); setTimeout(() => el.remove(), 400);
   const left = S.monsters.filter(o => o.hp > 0).length;
-  showBubble('🧻 버려진 휴지를 주웠다!', (coin ? `${COIN_SVG} 휴지 속에서 1코인을 찾았어요!<br>` : '') + (left ? `중산간에 쓰레기가 아직 ${left}개 남아 있어요.`
-    : '중산간이 깨끗해졌어요! 쓰레기는 꼭 쓰레기통에 버려요.'));
+  showBubble('🧻 버려진 휴지를 주웠다!', (coin ? `${COIN_SVG} 휴지 속에서 1코인을 찾았어요!<br>` : '') + (left ? `${stageName(2)}에 쓰레기가 아직 ${left}개 남아 있어요.`
+    : `${stageName(2)}이 깨끗해졌어요! 쓰레기는 꼭 쓰레기통에 버려요.`));
 }
 
 const BEE_FLY = 0.5;   // 벌떼가 나무 둘레를 나는 시간(초)
@@ -1164,14 +1176,14 @@ function startGame(dongIdx) {
   const total = S.diff === 'practice' ? 600 : 300;
   Object.assign(S, {
     total, remaining: total, hp: 100, stage: 0, startDong: dongIdx, coat: false, raincoat: false,
-    rain: Math.floor(Math.random() * 4), stay: 0, running: true, paused: false, inQuiz: false, quiz: null, target: null, pending: null,
+    rain: pickNextRain(-1), stay: 0, running: true, paused: false, inQuiz: false, quiz: null, target: null, pending: null,
     rainT: 0,                      // 비바람 지역이 바뀌기까지 흐른 시간
     clearSky: false, rainSaved: -1,   // U키: 모든 지역 맑음 고정과, 풀었을 때 되돌릴 비 오는 지역 (게임마다 꺼진 채 시작)
     alwaysGreen: false,            // J키: 해안도로 신호를 초록불로 고정 (게임마다 꺼진 채 시작)
     jump: null,                    // 진행 중인 점프
     erupt: false,                  // E키: 한라산 분출 모습 (그림만 바뀌고 점수·규칙에는 영향 없음)
     coins: 0, bought: {}, sold: {}, buys: 0,   // 코인, 지금 가진 물건, 판 물건, 점수가 되는 구매 횟수 (한 게임 동안만)
-    clock: 0, kills: 0, scored: {}, food: {}, warmT: 0, shopFrom: 0,   // 흐른 시간, 주운 몬스터 수, 점수에 넣은 상품 / 키우기: 음식 개수, 몸국 효과가 남은 시간, 들어온 상점
+    clock: 0, kills: 0, scored: {}, food: {}, warmT: 0, shopFrom: 0, cabinFrom: 2,   // 흐른 시간, 주운 몬스터 수, 점수에 넣은 상품 / 키우기: 음식 개수, 몸국 효과가 남은 시간, 들어온 상점
     talkDone: false,               // 해녀와의 대화 5번을 마쳤는지 (S.talk은 바다에 들어갈 때마다 0이 되므로 따로 기억)
     cheated: false,                // V키 두 번으로 건너뛰었는지 (점수 0점)
     bees: null,                    // 나무 둘레를 날고 있는 벌떼
@@ -1388,6 +1400,21 @@ function horseHTML(h) {
   </svg></div>`;
 }
 
+// 서귀포 중산간: 말 3마리와 감귤나무 10그루 (모두 배경 그림이라 부딪히지 않음). x: 가운데, y: 밑동 (장면 기준 %)
+const SEO_HORSES = [0, 3, 4].map((k, i) => ({ ...HORSES[k], x: 34 + i * 14 }));
+const TANGERINES = [[34, 57.5], [48, 57.5], [62, 57.5], [9, 82], [38, 82], [57, 82], [87, 82], [22, 97], [72, 97], [93, 97]];
+function tangerineHTML([x, y], k) {
+  const fruit = [[26, 40], [44, 24], [62, 34], [78, 46], [36, 58], [56, 54], [72, 64], [20, 56], [50, 70]]
+    .map(([a, b], i) => [a + prand(k * 20 + i) * 8 - 4, b + prand(k * 20 + i + 10) * 8 - 4]);
+  return `<div class="tangerine" style="left:${x}%;top:${y}%"><svg viewBox="0 0 100 112" aria-hidden="true">
+    <ellipse cx="50" cy="107" rx="30" ry="4" fill="#000" opacity=".18"/>
+    <path d="M44 76 L42 107 H58 L56 76 Z" fill="#7a5230"/>
+    <path d="M12 60 Q2 42 20 32 Q24 12 46 14 Q62 4 76 18 Q96 24 92 46 Q100 66 80 74 Q66 88 48 80 Q22 86 12 60 Z" fill="#2f7d3a"/>
+    <path d="M22 44 Q26 22 48 22 Q64 14 74 26 Q60 24 50 32 Q34 32 22 44 Z" fill="#4fa04f"/>
+    ${fruit.map(([a, b]) => `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="6.6" fill="#ff9420" stroke="#d96d08" stroke-width="1"/><circle cx="${(a - 2).toFixed(1)}" cy="${(b - 2.2).toFixed(1)}" r="1.7" fill="#ffd29a"/>`).join('')}
+  </svg></div>`;
+}
+
 function artHalla() {
   // 능선을 따라 늘어선 나무: 눈 덮인 침엽수·초록 나무·노란 나무를 1/3씩. 3그루마다 순서를 섞어 고르게 흩어 놓음
   const ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
@@ -1477,8 +1504,9 @@ function artShop() {
     <!-- 상품 선반 -->
     ${[175, 333].map(y => `<rect x="190" y="${y}" width="345" height="14" rx="3" fill="#8a5a31"/><rect x="210" y="${y + 14}" width="10" height="30" fill="#6b4423"/><rect x="505" y="${y + 14}" width="10" height="30" fill="#6b4423"/>`).join('')}
     <rect x="565" y="180" width="385" height="12" rx="3" fill="#8a5a31"/>${goods}
-    <!-- 벽에 건 자전거 걸이 -->
-    <rect x="852" y="284" width="76" height="8" rx="4" fill="#8a5a31"/>
+    ${S.shopFrom === SEO   // 서귀포 상점: 왼쪽 선반은 장식 상자, 나머지는 벽에 건 자전거 걸이
+      ? [175, 333].map((y, r) => Array.from({ length: 7 }, (_, i) => { const h = 30 + prand(i + r * 9 + 5100) * 18; return `<rect x="${206 + i * 46}" y="${y - h}" width="34" height="${h}" rx="4" fill="${['#e8a15a', '#c9844a', '#8fb573'][(i + r) % 3]}"/>`; }).join('')).join('')
+      : '<rect x="852" y="284" width="76" height="8" rx="4" fill="#8a5a31"/>'}
     <!-- 계산대 -->
     <rect x="590" y="395" width="360" height="66" rx="6" fill="#a8703f"/><rect x="575" y="384" width="390" height="18" rx="6" fill="#c98f58"/>
     <rect x="880" y="345" width="56" height="40" rx="5" fill="#55606b"/><rect x="887" y="351" width="42" height="14" fill="#bfe6b0"/>
@@ -1661,17 +1689,19 @@ function renderStage() {
 
   if (s === 2) scene.insertAdjacentHTML('beforeend', HORSES.map((h, i) => horseHTML(rpg() ? { ...h, x: 28 + i * 10.5 } : h)).join(''));   // 중산간 말 5마리 (배경 그림). 키우기에서는 왼쪽 상점 자리를 비켜 섬
 
-  if (s === 2) {   // 중산간 오른쪽 마구간 집: 누르면 문 앞까지 걸어가서 비밀 오두막으로
+  if (s === SEO) scene.insertAdjacentHTML('beforeend', SEO_HORSES.map(horseHTML).join('') + TANGERINES.map(tangerineHTML).join(''));
+
+  if (isMid(s)) {   // 중산간 오른쪽 마구간 집: 누르면 문 앞까지 걸어가서 비밀 오두막으로
     const hs = document.createElement('div'); hs.className = 'hotspot'; hs.title = '집';
     Object.assign(hs.style, { left: '77%', top: '29%', width: '16%', height: '17%' });
-    hs.onclick = e => { e.stopPropagation(); if (!S.running || S.paused || S.inQuiz) return; setTarget(CABIN_DOOR.x, CABIN_DOOR.y, { action: enterCabin }); };
+    hs.onclick = e => { e.stopPropagation(); if (!S.running || S.paused || S.inQuiz) return; setTarget(CABIN_DOOR.x, CABIN_DOOR.y, { action: () => enterCabin(s) }); };
     scene.appendChild(hs);
   }
-  if (s === 2 && rpg()) {   // 키우기: 누구나 아는 중산간 상점
+  if (isMid(s) && rpg()) {   // 키우기: 누구나 아는 중산간 상점
     const el = document.createElement('div'); el.className = 'item bld'; el.style.textAlign = 'center';
     el.innerHTML = '🏪<span class="npc-name">상점</span>';
     el.style.left = MID_SHOP.x + '%'; el.style.top = MID_SHOP.y + '%';
-    el.onclick = e => { e.stopPropagation(); if (!S.running || S.paused || S.inQuiz) return; setTarget(MID_DOOR.x, MID_DOOR.y, { action: () => enterShop(2) }); };
+    el.onclick = e => { e.stopPropagation(); if (!S.running || S.paused || S.inQuiz) return; setTarget(MID_DOOR.x, MID_DOOR.y, { action: () => enterShop(s) }); };
     scene.appendChild(el);
   }
   if (s === CABIN) {   // 오두막 출입문: 누르면 문 앞까지 걸어가서 중산간으로
@@ -1779,7 +1809,7 @@ function renderStage() {
 
   const list = [...S.stages[s].items];
   if (s === 0 && !S.coatItem.found) list.push(S.coatItem);
-  if (s === CABIN && !S.raincoatItem.found) list.push(S.raincoatItem);
+  if (s === CABIN && S.cabinFrom === 2 && !S.raincoatItem.found) list.push(S.raincoatItem);
   list.push(...S.coinItems[s].filter(o => !o.found));
   list.forEach(o => {
     const el = document.createElement('div');
@@ -1910,8 +1940,8 @@ function speedMul() {
     else if (S.job === 'hydro') m = 0.25;                  // 물이 찬 강: 물환경조사원은 천천히 건넘 (수영선수는 그대로)
   }
   if (inSea(x, y) && !seaFree()) m = 0.25;       // 바다 수영 감속: 수영선수·잠수복은 없음
-  if (S.job === 'climber' && (S.stage === 2 || S.stage === 3 || S.stage === CABIN)) m *= 1.5;   // 등산가
-  if (S.bought.boots && (S.stage === 2 || S.stage === 3 || S.stage === CABIN)) m *= BOOTS_MUL;   // 등산화: 등산가와 겹침
+  if (S.job === 'climber' && (isMid(S.stage) || S.stage === 3 || S.stage === CABIN)) m *= 1.5;   // 등산가
+  if (S.bought.boots && (isMid(S.stage) || S.stage === 3 || S.stage === CABIN)) m *= BOOTS_MUL;   // 등산화: 등산가와 겹침
   if (S.bought.bike && S.stage === 0) m *= BIKE_MUL;   // 자전거: 우리 동네에서만
   if (S.bought.shoes) m *= SHOES_MUL;   // 신발: 모든 지역에서, 다른 효과와 겹침
   return m;
@@ -1988,7 +2018,7 @@ function pickUp() {
   const c = els.ch.getBoundingClientRect();
   const list = [...S.stages[S.stage].items];
   if (S.stage === 0) list.push(S.coatItem);
-  if (S.stage === CABIN) list.push(S.raincoatItem);
+  if (S.stage === CABIN && S.cabinFrom === 2) list.push(S.raincoatItem);
   list.push(...S.coinItems[S.stage]);
   const near = list.filter(o => !o.found && o.el).map(o => {
     const r = o.el.getBoundingClientRect();
@@ -2138,7 +2168,7 @@ function collect(it) {
   } else {
     if (it.el) it.el.classList.add('found');
     const n = count(S.stage);
-    showBubble(`${it.emoji} ${it.name}`, `${it.desc}<br><small>${STAGES[S.stage].icon} ${STAGES[S.stage].name} ${Math.min(n, GOALS[S.stage])}/${GOALS[S.stage]}</small>`);
+    showBubble(`${it.emoji} ${it.name}`, `${it.desc}<br><small>${STAGES[S.stage].icon} ${stageName(S.stage)} ${Math.min(n, GOALS[S.stage])}/${GOALS[S.stage]}</small>`);
   }
   updateHud();
   checkWin();
@@ -2177,12 +2207,12 @@ function placeCoins(s) {
   const W = scene.clientWidth, H = scene.clientHeight, indoor = s === CABIN || s === SHOP;
   const box = indoor ? { x0: 20, x1: 92, y0: 68, y1: 92 } : s === 0 ? { x0: 4, x1: 96, y0: 44, y1: 90 }
     : s === DEEP ? { x0: 20, x1: 82, y0: 40, y1: 92 } : { x0: 7, x1: 93, y0: 42, y1: 90 };
-  const blocked = p => s === 0 ? RIVERS.some(r => Math.abs(p.x - r) < RIVER_HW + 2) : s === 1 ? nearRoad(p, 3) : (s === 2 || s === 3) && !offWalls(s, p.y);
+  const blocked = p => s === 0 ? RIVERS.some(r => Math.abs(p.x - r) < RIVER_HW + 2) : s === 1 ? nearRoad(p, 3) : (isMid(s) || s === 3) && !offWalls(s, p.y);
   const things = [...S.stages[s].items, s === DEEP ? { x: 50, y: 50 } : s === SEA2 ? { x: 30, y: 80 } : { x: 50, y: 88 }];   // 도착 지점도 피함
   if (s === 0) things.push(S.coatItem);
-  if (s === 2) things.push(CABIN_DOOR, ...(rpg() ? [MID_SHOP, MID_DOOR] : []));
+  if (isMid(s)) things.push(CABIN_DOOR, ...(rpg() ? [MID_SHOP, MID_DOOR] : []));
   if (s === CABIN) things.push(S.raincoatItem);
-  const solid = s === 0 ? S.buildings.map(b => ({ ...b, r: bldR() })) : s === 2 ? S.trees.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === SEA2 ? [{ ...HAENYEO, r: 45 }] : [];
+  const solid = s === 0 ? S.buildings.map(b => ({ ...b, r: bldR() })) : s === 2 ? S.trees.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === SEO ? TANGERINES.map(([x, y]) => ({ x, y: y - 8, r: 14 })) : s === SEA2 ? [{ ...HAENYEO, r: 45 }] : [];
   return placeSpots(coinCount(s), () => box, (p, out) => blocked(p) ? -1e6 : Math.min(
     minOf(things.map(q => pxDist(p, q, W, H) - 38)),
     minOf(solid.map(q => pxDist(p, q, W, H) - (q.r + 20))),
@@ -2209,7 +2239,7 @@ const SHOP_ITEMS = [
   { id: 'choco', food: true, max: FOOD_MAX, unit: '개', icon: '🍫', name: '녹차맛 초콜릿', short: '초콜릿', price: 2, back: 1, at: [67, 20], heal: 30, desc: '먹으면 체력 30% 회복' },
   { id: 'momguk', food: true, max: FOOD_MAX, unit: '개', icon: '🍲', name: '몸국', price: 3, back: 1, at: [87, 20], heal: 30, warm: 180, desc: '먹으면 체력 30% 회복, 3분 동안 추위 피해 없음' },
 ];
-function shopGoods() { return SHOP_ITEMS.filter(g => !(g.food || g.rpgOnly) || rpg()); }
+function shopGoods() { return SHOP_ITEMS.filter(g => (!(g.food || g.rpgOnly) || rpg()) && (g.food || S.shopFrom !== SEO)); }   // 서귀포 상점은 음식만
 const SHOES_MUL = 1.5, BOOTS_MUL = 2, BIKE_MUL = 2;   // 신발과 등산화는 함께 가질 수 없음
 // 건물 바로 옆의 설 수 있는 자리 (아래쪽부터 찾음)
 function besideBuilding(b) {
@@ -2222,13 +2252,12 @@ function besideBuilding(b) {
 }
 function enterShop(from) {   // from: 들어온 지역 (0 = 연동 비밀 상점, 2 = 키우기 모드의 중산간 상점)
   if (!S.running || S.stage !== from) return;
-  S.shopFrom = from;
-  changeStage(SHOP, null);
-  showBubble(from === 2 ? '🏪 중산간 상점' : '🏪 비밀 상점', '코인으로 아이템을 살 수 있어요! 주인이나 상품을 눌러 보세요.<br><small>문이나 ◀ 버튼으로 다시 나갈 수 있어요</small>');
+  changeStage(SHOP, from);
+  showBubble(from ? `🏪 ${stageName(from)} 상점` : '🏪 비밀 상점', (from === SEO ? '이곳에서는 음식만 팔아요.' : '코인으로 아이템을 살 수 있어요!') + ' 주인이나 상품을 눌러 보세요.<br><small>문이나 ◀ 버튼으로 다시 나갈 수 있어요</small>');
 }
 function exitShop() {
   if (!S.running || S.stage !== SHOP) return;
-  if (S.shopFrom === 2) { changeStage(2, null); S.char = { ...MID_DOOR }; positionChar(); }   // 중산간 상점 앞으로
+  if (S.shopFrom) { changeStage(S.shopFrom, null); S.char = { ...MID_DOOR }; positionChar(); }   // 중산간 상점 앞으로
   else changeStage(0, SHOP_DONG);   // 어느 쪽으로 나가든 연동으로
 }
 function openShop() {
@@ -2240,7 +2269,7 @@ let sellAsk = null;   // '팔기'를 한 번 눌러 확인을 기다리는 상�
 function canBuy(g) { return !S.bought[g.id] && (rpg() || !S.sold[g.id]) && !S.bought[g.not] && S.coins >= g.price && !(g.max && foodCount(g) >= g.max); }
 function foodCount(g) { return S.food[g.id] || 0; }
 function renderShop() {
-  $('#shopCoins').innerHTML = `가진 코인 ${COIN_SVG} <b>${S.coins}개</b> <br><small>${rpg() ? `되판 장비도 다시 살 수 있어요 · 음식은 품목마다 ${FOOD_MAX}개까지` : '되판 상품은 다시 살 수 없어요 (자전거는 가능)'}</small>`;
+  $('#shopCoins').innerHTML = `가진 코인 ${COIN_SVG} <b>${S.coins}개</b> <br><small>${S.shopFrom === SEO ? `이곳에서는 음식만 팔아요 · 품목마다 ${FOOD_MAX}개까지` : rpg() ? `되판 장비도 다시 살 수 있어요 · 음식은 품목마다 ${FOOD_MAX}개까지` : '되판 상품은 다시 살 수 없어요 (자전거는 가능)'}</small>`;
   const list = $('#shopList'); list.innerHTML = '';
   shopGoods().forEach(g => {
     const row = document.createElement('div'); row.className = 'shop-row';
@@ -2381,14 +2410,15 @@ $('#eatYes').onclick = eat;
 $('#eatNo').onclick = () => { eating = null; closeModal('eatModal'); };
 
 /* ---------------- 비밀 스테이지 3-1 라산이네 오두막 ---------------- */
-function enterCabin() {
-  if (!S.running || S.stage !== 2) return;
+function enterCabin(from) {   // from: 2 = 제주시 중산간, SEO = 서귀포 중산간 (이곳 오두막에는 비옷 없음)
+  if (!S.running || S.stage !== from) return;
+  S.cabinFrom = from;
   changeStage(CABIN, null);
-  showBubble('🛖 라산이네 오두막', '비밀 공간을 찾았어요! 따뜻한 오두막 안을 둘러보세요.<br><small>문이나 ◀ 버튼으로 다시 나갈 수 있어요</small>');
+  showBubble(from === SEO ? '🛖 서귀포 오두막' : '🛖 라산이네 오두막', '비밀 공간을 찾았어요! 따뜻한 오두막 안을 둘러보세요.<br><small>문이나 ◀ 버튼으로 다시 나갈 수 있어요</small>');
 }
 function exitCabin() {
   if (!S.running || S.stage !== CABIN) return;
-  changeStage(2, null);
+  changeStage(S.cabinFrom, null);
   S.char = { ...CABIN_DOOR }; positionChar();   // 마구간 문 앞으로 나옴
 }
 function rainHurts() { return !STAGES[S.stage].secret && S.stage === S.rain && !S.raincoat && S.job !== 'umbrella'; }
@@ -2438,7 +2468,7 @@ function exitDeep() {
 const RAIN_EVERY = 100;   // 초
 const RAIN_WARN = 10;     // 비가 오기 몇 초 전에 먹구름 경고를 할지
 // 다음에 비가 올 지역은 미리 정해 둠 (지금 비 오는 곳 말고 다른 곳) → 10초 전 경고에 씀
-function pickNextRain(cur) { return [0, 1, 2, 3].filter(i => i !== cur)[Math.floor(Math.random() * 3)]; }
+function pickNextRain(cur) { const r = mainStages().filter(i => i !== cur); return r[Math.floor(Math.random() * r.length)]; }
 // 곧 비가 올 지역에 있으면 10초 전에 경고. 한라산(4스테이지)은 정상 날씨가 변덕스러워 예보하지 않음
 function rainWarning() {
   if (S.warned || S.rainT < RAIN_EVERY - RAIN_WARN) return;
@@ -2484,8 +2514,8 @@ function rotateRain() {
   S.rain = next;
   S.nextRain = pickNextRain(next); S.warned = false;
   if (S.stage !== old && S.stage !== next) {   // 지금 있는 곳과 상관없으면 알림만
-    showBubble(`🌧️ 이제 ${STAGES[next].icon} ${STAGES[next].name}에 비바람이 불어요`,
-      `${STAGES[old].icon} ${STAGES[old].name}은(는) 비가 그쳤어요`);
+    showBubble(`🌧️ 이제 ${STAGES[next].icon} ${stageName(next)}에 비바람이 불어요`,
+      `${STAGES[old].icon} ${stageName(old)}은(는) 비가 그쳤어요`);
     return;
   }
   // 지금 있는 곳의 날씨가 바뀜: 하늘·비·건천을 다시 그리고 이동 경로를 다시 계획
@@ -2501,7 +2531,7 @@ function rotateRain() {
     showBubble('🌧️ 비바람이 몰려와요!', parts.join('<br>'));
   } else {
     showBubble('🌤️ 비가 그쳤어요', (S.stage === 0 ? '건천의 물이 빠졌어요. ' : '') +
-      `이제 ${STAGES[next].icon} ${STAGES[next].name}에 비바람이 불어요`);
+      `이제 ${STAGES[next].icon} ${stageName(next)}에 비바람이 불어요`);
   }
 }
 
@@ -2539,8 +2569,8 @@ function navMove(dir) {
   if (S.stage === SEA2) { if (dir < 0) exitSea(); else goDeep(); return; }   // 바다 속: 이전 = 김녕 바닷가, 다음 = 심해 협곡
   if (S.stage === DEEP) { if (dir < 0) exitDeep(); return; }                 // 심해 협곡: 이전 = 바다 속, 다음 없음
   if (inSeaArea(S.char.y)) { showBubble(...SEA_WALL_MSG); return; }   // 바다에 있을 때는 ◀ ▶ 버튼도 안 됨
-  const ns = S.stage + dir;
-  if (ns < 0 || ns > 3) return;
+  const order = mainStages(), ns = order[order.indexOf(S.stage) + dir];
+  if (ns === undefined) return;
   if (count(S.stage) === 0 && !rpg()) { damage(10, '💦 빈손 이동 -10%'); if (!S.running) return; }
   changeStage(ns, null);
 }
@@ -2557,7 +2587,9 @@ function mapMove(ns, dong) {
 }
 
 function changeStage(ns, dong) {
-  const changed = ns !== S.stage;
+  const shopFrom = ns === SHOP && dong != null ? dong : S.shopFrom;   // 상점으로 갈 때 dong은 어느 지역의 상점인지
+  const changed = ns !== S.stage || (ns === SHOP && shopFrom !== S.shopFrom);
+  S.shopFrom = shopFrom;
   S.stage = ns;
   if (changed) { S.stay = 0; S.diveT = 0; S.bees = null; }
   if (changed && rpg()) {   // 키우기: 지역에 들어갈 때마다 코인이 새 자리에, 중산간에는 몬스터도 다시 생김
@@ -2701,8 +2733,9 @@ function updateHud() {
   }).join(' · ') + ` · <span title="모은 코인" style="color:#b57a00;font-weight:800">${COIN_SVG} ${S.coins}</span>`);
 
   const st = STAGES[S.stage];
-  if (S.stage === SHOP && S.shopFrom === 2) setHTML($('#stageName'), '🏪 3-2. 중산간 상점');
-  else setHTML($('#stageName'), `${st.icon} ${st.label || S.stage + 1}. ${st.name}` + (S.stage === 0 ? ` · ${DONGS[zoneOf(S.char.x)].name}` : ''));
+  if (S.stage === SHOP) setHTML($('#stageName'), `🏪 ${SHOP_NAMES[S.shopFrom]}`);
+  else if (S.stage === CABIN) setHTML($('#stageName'), `🛖 ${CABIN_NAMES[S.cabinFrom]}`);
+  else setHTML($('#stageName'), `${st.icon} ${st.label || S.stage + 1}. ${stageName(S.stage)}` + (S.stage === 0 ? ` · ${DONGS[zoneOf(S.char.x)].name}` : ''));
   if (STAGES[S.stage].secret) {   // 비밀 스테이지: 나가기만 가능 (빈손 패널티 없음)
     setHTML($('#prevBtn'), { [CABIN]: '◀ 오두막 나가기', [SEA2]: '◀ 바다 위로 나가기', [DEEP]: '◀ 위로 올라가기', [SHOP]: '◀ 상점 나가기' }[S.stage]);
     const deepOpen = S.stage === SEA2 && S.talk >= TALKS_FOR_DEEP;   // 해녀와 5번 이야기하면 심해 협곡으로
@@ -2716,7 +2749,7 @@ function updateHud() {
     setHTML($('#prevBtn'), '◀ 이전으로' + warn);
     setHTML($('#nextBtn'), '다음으로 ▶' + warn);
     $('#prevBtn').disabled = S.stage === 0;
-    $('#nextBtn').disabled = S.stage === 3;
+    $('#nextBtn').disabled = S.stage === mainStages().at(-1);
   }
   $('#attackBtn').hidden = S.stage !== MON_STAGE;      // 공격 버튼은 중산간에서만
   $('#attackBtn').disabled = !monsterInReach();         // 몬스터가 닿는 거리에 있을 때만 눌림
@@ -2733,25 +2766,35 @@ const REGIONS = [
   { stage: 2, style: 'left:35%;top:50%;width:31%;height:15%' },
   { stage: 3, style: 'left:35%;top:80%;width:31%;height:15%' },
 ];
+// 키우기: 한라산을 가운데 두고 제주시(오른쪽)·서귀포(왼쪽) 중산간이 같은 높이에 있음
+const RPG_REGIONS = [
+  { stage: 0, style: 'left:12%;top:3%;width:55%;height:25%' },
+  { stage: 1, style: 'left:72%;top:20%;width:26%;height:15%' },
+  { stage: 2, style: 'left:63%;top:41%;width:35%;height:18%' },
+  { stage: 3, style: 'left:43%;top:83%;width:35%;height:14%' },
+  { stage: SEO, style: 'left:22%;top:41%;width:35%;height:18%' },
+];
+const RPG_SHOPS = [
+  { from: 2, name: '제주시 상점', style: 'left:66%;top:64%;width:32%;height:13%' },
+  { from: SEO, name: '서귀포 상점', style: 'left:22%;top:64%;width:32%;height:13%' },
+];
 function renderMap() {
   const map = $('#map');
   map.innerHTML = `
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
       <g fill="none" stroke="#555" stroke-width="3" vector-effect="non-scaling-stroke">
-        <polyline points="67,17 85,17 85,24" vector-effect="non-scaling-stroke"/>
-        <polyline points="85,39 85,57.5 66,57.5" vector-effect="non-scaling-stroke"/>
-        <polyline points="50.5,65 50.5,80" vector-effect="non-scaling-stroke"/>
-        ${rpg() ? '<polyline points="60,65 60,73 70,73" vector-effect="non-scaling-stroke"/>' : ''}
+        ${(rpg() ? ['67,15 85,15 85,20', '85,35 85,41', '63,50 61.5,50 61.5,83', '57,50 58.5,50 58.5,83', '82,59 82,64', '38,59 38,64']
+                 : ['67,17 85,17 85,24', '85,39 85,57.5 66,57.5', '50.5,65 50.5,80']).map(p => `<polyline points="${p}" vector-effect="non-scaling-stroke"/>`).join('')}
       </g>
     </svg>
     <div class="alt"><span>해발<wbr>고도<br>낮음 ▲</span><div class="line"></div><span>▼ 높음</span></div>`;
   const curDong = S.stage === 0 ? zoneOf(S.char.x) : -1;
-  REGIONS.forEach(r => {
+  (rpg() ? RPG_REGIONS : REGIONS).forEach(r => {
     const st = STAGES[r.stage], cur = S.stage === r.stage;
     const box = document.createElement('div');
     box.className = 'region' + (cur ? ' current' : '') + (!cur && r.stage !== 0 ? ' clickable' : '');
     box.style.cssText = r.style;
-    box.innerHTML = `<div>${st.icon} ${r.stage + 1}. ${st.name}</div>` + (cur && r.stage !== 0 ? '<div class="here">📍 현재 위치</div>' : '');
+    box.innerHTML = `<div>${st.icon} ${st.label || r.stage + 1}. ${stageName(r.stage)}</div>` + (cur && r.stage !== 0 ? '<div class="here">📍 현재 위치</div>' : '');
     if (r.stage === 0) {
       const dongs = document.createElement('div'); dongs.className = 'dongs';
       DONGS.forEach((d, i) => {
@@ -2769,14 +2812,14 @@ function renderMap() {
     }
     map.appendChild(box);
   });
-  if (rpg()) {   // 키우기: 중산간 상점도 표시
-    const cur = S.stage === SHOP && S.shopFrom === 2, box = document.createElement('div');
+  if (rpg()) RPG_SHOPS.forEach(r => {   // 키우기: 중산간 상점 두 곳도 표시
+    const cur = S.stage === SHOP && S.shopFrom === r.from, box = document.createElement('div');
     box.className = 'region' + (cur ? ' current' : ' clickable');
-    box.style.cssText = 'left:70%;top:67%;width:28%;height:12%';
-    box.innerHTML = '<div>🏪 중산간 상점</div>' + (cur ? '<div class="here">📍 현재 위치</div>' : '');
-    if (!cur) box.onclick = () => { S.shopFrom = 2; mapMove(SHOP, null); };
+    box.style.cssText = r.style;
+    box.innerHTML = `<div>🏪 ${r.name}</div>` + (cur ? '<div class="here">📍 현재 위치</div>' : '');
+    if (!cur) box.onclick = () => mapMove(SHOP, r.from);
     map.appendChild(box);
-  }
+  });
   $('#mapNote').innerHTML = busCards() ? `💳 버스 카드 1장 사용 (${busCards()}장 있음)` : `이동할 때마다 ❤️ 체력 -${mapCost()}%`;
   $('#mapWarn').textContent = !busCards() && S.hp <= mapCost() ? '⚠️ 이동하면 체력이 0%가 되어 무승부로 끝나요' : '';
 }
