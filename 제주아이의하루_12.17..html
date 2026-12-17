@@ -167,6 +167,8 @@
   .clock-face svg { width:min(260px,72vw); height:auto; display:block; margin:4px auto 10px; }
   .shop-row .num { font-weight:800; font-size:17px; white-space:nowrap; }
   #shopModal .modal, #bagModal .modal { padding-bottom:0; }
+  #shopWarn:not(:empty) { flex-basis:100%; margin-bottom:6px; color:var(--danger); font-weight:800; font-size:14px; }
+  .region.shut { background:#e6e3de; color:#8a857c; }   /* 키우기: 밤과 아침에 닫힌 상점 */
   #shopModal .modal-actions, #bagModal .modal-actions { position:sticky; bottom:0; background:#fff; margin-top:8px; padding:8px 0 14px; }   /* 스크롤해도 닫기 버튼은 보이게 */
   .char-shadow { position:absolute; width:30px; height:9px; border-radius:50%; background:rgba(0,0,0,.35); transform:translate(-50%,0);
                  pointer-events:none; z-index:4; display:none; }   /* 점프하는 동안 땅에 남는 그림자 */
@@ -355,6 +357,7 @@
         • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 한라산 다음에는 감귤나무가 있는 <b>서귀포 중산간</b>이 있어요. 제주시 중산간 상점에서는 장비와 음식을, 서귀포 중산간 상점에서는 음식을 살 수 있고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
         • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. 중문 입구의 오른쪽 끝이나 성산 일출봉의 아래쪽 끝으로 가면 <b>서귀포 시내</b>예요. 이곳도 비가 오면 체력이 2배로 줄어요. 서귀포 시내의 의자 가까이에 있으면 10초마다 체력이 5% 회복돼요. (우산 제작자는 이 네 곳에서 2배로 회복해요)<br>
         • 🌱 키우기에서는 비가 <b>두 지역</b>에 함께 내리고 함께 그쳐요.<br>
+        • 🏪 키우기의 상점은 <b>낮과 저녁에만</b> 열어요. 밤과 아침에는 들어갈 수 없고, 상점 안에 있을 때 밤이 되면 밖으로 나가게 돼요. 밤이 되기 10초 전에 알려 줘요.<br>
         • 🌱 키우기에서는 아침이 시작될 때마다 코인을 자동으로 <b>기부</b>해요. 50개 이상이면 10개, 30~49개면 3개, 10~29개면 1개이고, 9개 이하면 기부하지 않아요.<br>
         • ⭐ 키우기에는 <b>레벨</b>(1~5)이 있어요. 경험치는 제주시 중산간 몬스터 1, 서귀포 중산간 몬스터 3, 해녀와 대화 5번 5(한 번만)! 다음 레벨로 가려면 10, 30, 60, 100이 필요하고 올라가면 그만큼 빠져요. 끝났을 때 레벨 2~5는 100 · 300 · 500 · 700점을 더 받아요. 레벨 4부터는 🧡 <b>제주 토박이</b>가 되어 추위와 비로 체력이 줄지 않아요.<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
@@ -465,7 +468,7 @@
     <h2>🏪 상점</h2>
     <div class="stats" id="shopCoins"></div>
     <div id="shopList"></div>
-    <div class="modal-actions"><button id="shopClose">닫기(Esc)</button></div>
+    <div class="modal-actions"><div id="shopWarn"></div><button id="shopClose">닫기(Esc)</button></div>
   </div>
 </div>
 
@@ -705,7 +708,9 @@ function nightTick() {   // 밤이 시작되는 순간 한 번 알림
   }
   if (S.nightWarned || !isNight()) return;
   S.nightWarned = true;
-  showBubble(rpg() ? '🌙 밤이 되었어요! 더 추워져요' : '🌙 밤이 다가와요! 점점 추워져요', '이제 중산간·한라산의 추위 피해가 2배가 돼요.' +
+  const out = rpg() && S.stage === SHOP;   // 키우기: 상점 안에서 밤이 되면 들어왔던 곳으로 내보냄
+  if (out) { closeModal('shopModal'); exitShop(); if (!S.running) return; }
+  showBubble(out ? '🌙 밤이 되어 상점이 문을 닫았어요' : rpg() ? '🌙 밤이 되었어요! 더 추워져요' : '🌙 밤이 다가와요! 점점 추워져요', (out ? '상점 밖으로 나왔어요. 낮이 되면 다시 열어요.<br>' : rpg() ? '상점은 모두 문을 닫았어요.<br>' : '') + '이제 중산간·한라산의 추위 피해가 2배가 돼요.' +
     (raining(3) ? '<br>한라산에는 비 대신 눈보라가 몰아쳐요 🌨️' : ''));
 }
 function raining(s) { return S.rain.includes(s); }   // S.rain: 지금 비 오는 지역 목록 (키우기는 2곳, 나머지는 1곳)
@@ -1248,7 +1253,7 @@ function startGame(dongIdx) {
     jump: null,                    // 진행 중인 점프
     erupt: false,                  // E키: 한라산 분출 모습 (그림만 바뀌고 점수·규칙에는 영향 없음)
     coins: 0, bought: {}, sold: {}, buys: 0,   // 코인, 지금 가진 물건, 판 물건, 점수가 되는 구매 횟수 (한 게임 동안만)
-    clock: 0, kills: 0, scored: {}, food: {}, warmT: 0, shopFrom: 0, cabinFrom: 2, benchT: -1, shopArmed: true, level: 1, exp: 0,   // 흐른 시간, 주운 몬스터 수, 점수에 넣은 상품 / 키우기: 음식 개수, 몸국 효과가 남은 시간, 들어온 상점
+    clock: 0, kills: 0, scored: {}, food: {}, warmT: 0, shopFrom: 0, cabinFrom: 2, benchT: -1, shopArmed: true, shopShut: false, shopWarned: false, level: 1, exp: 0,   // 흐른 시간, 주운 몬스터 수, 점수에 넣은 상품 / 키우기: 음식 개수, 몸국 효과가 남은 시간, 들어온 상점
     talkDone: false,               // 해녀와의 대화 5번을 마쳤는지 (S.talk은 바다에 들어갈 때마다 0이 되므로 따로 기억)
     cheated: false,                // V키 두 번으로 건너뛰었는지 (점수 0점)
     bees: null,                    // 나무 둘레를 날고 있는 벌떼
@@ -2597,8 +2602,23 @@ function besideBuilding(b) {
   }
   return null;
 }
+/* 키우기: 상점은 낮과 저녁에만 열고 밤과 아침에는 닫음 */
+const SHOP_WARN = 10;   // 문 닫기(밤) 몇 초 전부터 알릴지
+const SHOP_CLOSED_MSG = ['🔒 상점 문이 닫혀 있어요', '상점은 낮과 저녁에만 열어요.<br>낮이 되면 다시 와 주세요.'];
+function shopClosed() { return rpg() && ['밤', '아침'].includes(dayPart().name); }
+function shopTick() {
+  const closed = shopClosed(), left = NIGHT_FROM - dayTime(), soon = !closed && left <= SHOP_WARN;
+  if (closed !== S.shopShut) {   // 지도를 펴 둔 채 문을 열거나 닫으면 지도도 다시 그림
+    S.shopShut = closed;
+    if ($('#mapModal').classList.contains('show')) renderMap();
+  }
+  if (soon && !S.shopWarned) showBubble(`⏰ ${SHOP_WARN}초 뒤면 밤이에요!`, '밤이 되면 모든 상점이 문을 닫아요.' + (S.stage === SHOP ? '<br>살 것이 있으면 서두르세요. 문을 닫으면 밖으로 나가게 돼요.' : ''));
+  S.shopWarned = soon;
+  setHTML($('#shopWarn'), soon ? `⏰ ${Math.ceil(left)}초 뒤 밤이 되면 문을 닫아요!` : '');   // 상점 창이 말풍선을 가리므로 창 안에도 표시
+}
 function enterShop(from) {   // from: 들어온 지역 (0 = 연동 비밀 상점, 2 = 키우기 모드의 중산간 상점)
   if (!S.running || S.stage !== from) return;
+  if (shopClosed()) { S.shopArmed = false; showBubble(...SHOP_CLOSED_MSG); return; }
   changeStage(SHOP, from);
   showBubble(isMid(from) ? `🏪 ${stageName(from)} 상점` : '🏪 비밀 상점', (from === SEO ? '이곳에서는 음식만 팔아요.' : '코인으로 아이템을 살 수 있어요!') + ' 주인이나 상품을 눌러 보세요.<br><small>문이나 ◀ 버튼으로 다시 나갈 수 있어요</small>');
 }
@@ -2936,6 +2956,7 @@ function busCards() { return rpg() ? S.food.bus || 0 : 0; }
 function mapMove(ns, dong) {
   closeModal('mapModal');
   if (!S.running) return;
+  if (ns === SHOP && shopClosed()) { showBubble(...SHOP_CLOSED_MSG); return; }   // 닫힌 상점: 체력도 버스 카드도 쓰지 않음
   if (busCards()) { S.food.bus--; heal(0, '💳 버스 카드 사용'); }   // 키우기: 버스 카드가 있으면 체력 대신 1장 사용
   else damage(mapCost(), `🗺️ 지도 이동 -${mapCost()}%`);
   if (!S.running) return;
@@ -3198,9 +3219,10 @@ function renderMap() {
   });
   if (rpg()) RPG_SHOPS.forEach(r => {   // 키우기: 중산간 상점 두 곳도 표시
     const cur = S.stage === SHOP && S.shopFrom === r.from, box = document.createElement('div');
-    box.className = 'region shop' + (cur ? ' current' : ' clickable');
+    const shut = shopClosed();
+    box.className = 'region shop' + (cur ? ' current' : ' clickable') + (shut ? ' shut' : '');
     box.style.cssText = r.style;
-    box.innerHTML = `<div>🏪 ${r.name}</div>` + (cur ? '<div class="here">📍 현재 위치</div>' : '');
+    box.innerHTML = `<div>${shut ? '🔒' : '🏪'} ${r.name}</div>` + (cur ? '<div class="here">📍 현재 위치</div>' : '');
     if (!cur) box.onclick = () => mapMove(SHOP, r.from);
     map.appendChild(box);
   });
@@ -3322,6 +3344,7 @@ function loop(t) {
     if (S.running) beeTick(dt);
     if (S.running) benchTick(dt);
     if (S.running && S.stay >= 30) { S.stay -= 30; weatherTick(); }
+    if (S.running && rpg()) shopTick();
     if (S.running && rpg()) nightTick();   // 키우기: 아침의 기부 알림이 날씨 알림에 가려지지 않게 나중에
     if (S.running && S.remaining <= 0) { S.remaining = 0; updateHud(); end('lose'); }
     if (S.running) { updateHud(); if (S.inQuiz) updateQuizTime(); }
