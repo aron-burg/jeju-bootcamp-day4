@@ -331,7 +331,7 @@
         <b>게임 방법</b><br>
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
         • 🌶️ <b>매운맛</b>은 재미와 규칙이 거의 같지만 휴지조각 몬스터가 4마리! 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
-        • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 중산간 상점에서 장비와 음식을 사고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
+        • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 중산간 상점에서 장비와 음식을 사고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
         • ⌨️ 키보드로도 할 수 있어요! <b>방향키</b>를 누르고 있으면 걷고, 수집물에 닿았을 때 <b>Z(ㅋ)</b>를 누르면 주워요.<br>
         • ⛰️ 중산간은 돌담으로 2층, 한라산은 절벽으로 3층이에요. <b>계단 등산로</b>로 오르내리거나, 돌담·절벽 앞에서 <b>Alt</b> 키로 뛰어넘어요.<br>
@@ -426,7 +426,7 @@
   <div class="modal wide">
     <h2>🗺️ 관광안내지도</h2>
     <div class="map" id="map"></div>
-    <div class="map-note">이동할 때마다 ❤️ 체력 -30%</div>
+    <div class="map-note" id="mapNote"></div>
     <div class="map-warn" id="mapWarn"></div>
     <div class="modal-actions"><button id="mapClose">닫기(Esc)</button></div>
   </div>
@@ -2193,6 +2193,7 @@ function placeCoins(s) {
 /* ---------------- 비밀 스테이지 1-1 상점 ---------------- */
 // 새 상품은 여기에 추가. 효과는 S.bought[id](지금 가지고 있는지)로 확인하므로 팔면 바로 사라짐
 // not: 동시에 가질 수 없는 상품, back: 되팔 때 돌려받는 코인, again: 팔고 나서 다시 살 수 있음, noScore: 사도 점수 없음, at: 상점 안의 자리
+const FOOD_MAX = 30;   // 음식 품목마다 가질 수 있는 개수
 const SHOP_ITEMS = [
   { id: 'shoes', icon: '👟', name: '신발', price: 6, back: 3, at: [26, 20], not: 'boots', desc: '모든 지역에서 1.5배 빨라요. 등산화와 함께 못 가져요', msg: '이제 모든 지역에서 1.5배 빨라요! (직업 효과와 겹쳐요)' },
   { id: 'suit', icon: '🤿', name: '잠수복', price: 5, back: 3, at: [46, 20], desc: '바다에서 느려지지도, 숨이 차지도 않아요', msg: '이제 바다에서 느려지지도, 숨이 차지도 않아요!' },
@@ -2201,13 +2202,14 @@ const SHOP_ITEMS = [
   { id: 'bike', icon: '🚲', name: '자전거', price: 10, back: 10, again: true, noScore: true, at: [89, 36], desc: '우리 동네에서 2배 빨라요. 해안도로를 달릴 수 있지만 횡단보도는 빨간불에만! 바다엔 못 가요',
     msg: '우리 동네에서 2배 빨라요! 김녕 해안도로도 달릴 수 있어요.<br>🚦 횡단보도는 <b style="display:inline">빨간불</b>일 때만 건너요. 초록불에 들어가면 신호 위반! 바다에는 못 들어가요.' },
   // 키우기 모드에만 있는 시계: 가방에서 눌러 봄. 되팔 수 없음 (back 없음)
-  { id: 'watch', rpgOnly: true, icon: '⏰', name: '시계', price: 4, at: [60, 34], desc: '가방에서 누르면 지금이 하루 중 언제인지 볼 수 있어요. 되팔 수 없어요', msg: '🎒 가방에서 시계를 누르면 시간을 볼 수 있어요.' },
+  { id: 'watch', rpgOnly: true, icon: '⏰', name: '시계', price: 4, at: [60, 34], desc: '화면 위쪽과 가방에서 시간을 볼 수 있어요. 되팔 수 없어요', msg: '이제 화면 위쪽에 시간이 나와요. 🎒 가방에서 시계를 누르면 둥근 시계도 볼 수 있어요.' },
+  // 키우기 모드의 버스 카드: 지도로 이동할 때 1장씩 씀. 되팔 수 없고 점수 없음. max: 가질 수 있는 개수 (S.food에 함께 셈)
+  { id: 'bus', rpgOnly: true, max: 10, unit: '장', icon: '💳', name: '버스 카드', price: 3, at: [10, 22], desc: '지도로 이동할 때 1장을 쓰고 체력이 줄지 않아요. 되팔 수 없어요' },
   // 키우기 모드의 음식: 품목마다 30개까지 가지고 가방에서 먹음. 되팔면 1코인, 점수에는 들어가지 않음
-  { id: 'choco', food: true, icon: '🍫', name: '녹차맛 초콜릿', short: '초콜릿', price: 2, back: 1, at: [67, 20], heal: 30, desc: '먹으면 체력 30% 회복' },
-  { id: 'momguk', food: true, icon: '🍲', name: '몸국', price: 3, back: 1, at: [87, 20], heal: 30, warm: 180, desc: '먹으면 체력 30% 회복, 3분 동안 추위 피해 없음' },
+  { id: 'choco', food: true, max: FOOD_MAX, unit: '개', icon: '🍫', name: '녹차맛 초콜릿', short: '초콜릿', price: 2, back: 1, at: [67, 20], heal: 30, desc: '먹으면 체력 30% 회복' },
+  { id: 'momguk', food: true, max: FOOD_MAX, unit: '개', icon: '🍲', name: '몸국', price: 3, back: 1, at: [87, 20], heal: 30, warm: 180, desc: '먹으면 체력 30% 회복, 3분 동안 추위 피해 없음' },
 ];
 function shopGoods() { return SHOP_ITEMS.filter(g => !(g.food || g.rpgOnly) || rpg()); }
-const FOOD_MAX = 30;   // 음식 품목마다 가질 수 있는 개수
 const SHOES_MUL = 1.5, BOOTS_MUL = 2, BIKE_MUL = 2;   // 신발과 등산화는 함께 가질 수 없음
 // 건물 바로 옆의 설 수 있는 자리 (아래쪽부터 찾음)
 function besideBuilding(b) {
@@ -2235,14 +2237,14 @@ function openShop() {
   sellAsk = null; renderShop(); openModal('shopModal');
 }
 let sellAsk = null;   // '팔기'를 한 번 눌러 확인을 기다리는 상품 (실수로 두 번 눌러 사자마자 파는 일 방지)
-function canBuy(g) { return !S.bought[g.id] && (rpg() || !S.sold[g.id]) && !S.bought[g.not] && S.coins >= g.price && !(g.food && foodCount(g) >= FOOD_MAX); }
+function canBuy(g) { return !S.bought[g.id] && (rpg() || !S.sold[g.id]) && !S.bought[g.not] && S.coins >= g.price && !(g.max && foodCount(g) >= g.max); }
 function foodCount(g) { return S.food[g.id] || 0; }
 function renderShop() {
   $('#shopCoins').innerHTML = `가진 코인 ${COIN_SVG} <b>${S.coins}개</b> <br><small>${rpg() ? `되판 장비도 다시 살 수 있어요 · 음식은 품목마다 ${FOOD_MAX}개까지` : '되판 상품은 다시 살 수 없어요 (자전거는 가능)'}</small>`;
   const list = $('#shopList'); list.innerHTML = '';
   shopGoods().forEach(g => {
     const row = document.createElement('div'); row.className = 'shop-row';
-    row.innerHTML = `<span class="pic">${g.icon}</span><div class="info"><b>${g.name} · ${g.price}코인</b>${g.desc}${g.food ? ` (가방에 ${foodCount(g)}/${FOOD_MAX}개)` : ''}</div>`;
+    row.innerHTML = `<span class="pic">${g.icon}</span><div class="info"><b>${g.name} · ${g.price}코인</b>${g.desc}${g.max ? ` (가방에 ${foodCount(g)}/${g.max}${g.unit})` : ''}</div>`;
     const b = document.createElement('button');
     if (S.bought[g.id] && !g.back) { b.className = 'btn-primary'; b.textContent = '구매 완료'; b.disabled = true; }
     else if (S.bought[g.id]) {
@@ -2251,7 +2253,7 @@ function renderShop() {
       b.onclick = () => { if (sellAsk === g.id) sell(g); else { sellAsk = g.id; renderShop(); } };
     } else {
       b.className = 'btn-primary';
-      b.textContent = S.sold[g.id] && !rpg() ? '판매 완료' : S.bought[g.not] ? '구매 불가' : g.food && foodCount(g) >= FOOD_MAX ? '가득 참' : S.coins < g.price ? `${g.price - S.coins}코인 부족` : '구매';
+      b.textContent = S.sold[g.id] && !rpg() ? '판매 완료' : S.bought[g.not] ? '구매 불가' : g.max && foodCount(g) >= g.max ? '가득 참' : S.coins < g.price ? `${g.price - S.coins}코인 부족` : '구매';
       b.disabled = !canBuy(g);
       b.onclick = () => buy(g);
     }
@@ -2267,10 +2269,10 @@ function renderShop() {
 function buy(g) {
   if (!S.running || S.stage !== SHOP || !canBuy(g)) return;
   S.coins -= g.price; sellAsk = null;
-  if (g.food) {
-    S.food[g.id] = (S.food[g.id] || 0) + 1;
+  if (g.max) {
+    S.food[g.id] = foodCount(g) + 1;
     renderShop(); updateHud();
-    showBubble(`${g.icon} ${g.name}${endsWithBatchim(g.name) ? "을" : "를"} 샀다!`, `가방에 ${S.food[g.id]}개 있어요. 🎒 가방에서 먹을 수 있어요.`);
+    showBubble(`${g.icon} ${g.name}${endsWithBatchim(g.name) ? "을" : "를"} 샀다!`, `가방에 ${foodCount(g)}${g.unit} 있어요. ` + (g.food ? '🎒 가방에서 먹을 수 있어요.' : '지도로 이동할 때 저절로 써요.'));
     return;
   }
   S.bought[g.id] = true;
@@ -2306,9 +2308,11 @@ function renderBag() {
   const gear = SHOP_ITEMS.filter(g => S.bought[g.id] && g.id !== 'watch');
   if (S.raincoat) gear.unshift({ icon: '☔', name: '비옷', desc: '비바람을 막아 줘요' });
   if (S.coat) gear.unshift({ icon: '🧥', name: '등산복', desc: '중산간·한라산 추위를 막아 줘요' });
+  const bus = SHOP_ITEMS.find(g => g.id === 'bus');
+  if (busCards()) gear.push({ ...bus, desc: '지도로 이동할 때 1장을 쓰고 체력이 줄지 않아요' });
   const row = (g, extra) => `<span class="pic">${g.icon}</span><div class="info"><b>${g.name}</b>${g.desc}</div>${extra}`;
   const list = $('#bagList');
-  list.innerHTML = '<div class="bag-title">🛡️ 장비</div>' + (gear.length ? gear.map(g => `<div class="shop-row">${row(g, '')}</div>`).join('') : '<div class="bag-empty">아직 장비가 없어요</div>') +
+  list.innerHTML = '<div class="bag-title">🛡️ 장비</div>' + (gear.length ? gear.map(g => `<div class="shop-row">${row(g, g.max ? `<span class="num">${foodCount(g)}${g.unit}</span>` : '')}</div>`).join('') : '<div class="bag-empty">아직 장비가 없어요</div>') +
     '<div class="bag-title">🍽️ 음식</div>';
   if (S.bought.watch) {   // 시계: 장비 맨 아래, 누르면 시계 보기
     const g = SHOP_ITEMS.find(o => o.id === 'watch'), b = document.createElement('button');
@@ -2537,14 +2541,17 @@ function navMove(dir) {
   if (inSeaArea(S.char.y)) { showBubble(...SEA_WALL_MSG); return; }   // 바다에 있을 때는 ◀ ▶ 버튼도 안 됨
   const ns = S.stage + dir;
   if (ns < 0 || ns > 3) return;
-  if (count(S.stage) === 0) { damage(10, '💦 빈손 이동 -10%'); if (!S.running) return; }
+  if (count(S.stage) === 0 && !rpg()) { damage(10, '💦 빈손 이동 -10%'); if (!S.running) return; }
   changeStage(ns, null);
 }
 
+function mapCost() { return rpg() ? 40 : 30; }   // 지도로 이동할 때 줄어드는 체력(%)
+function busCards() { return rpg() ? S.food.bus || 0 : 0; }
 function mapMove(ns, dong) {
   closeModal('mapModal');
   if (!S.running) return;
-  damage(30, '🗺️ 지도 이동 -30%');
+  if (busCards()) { S.food.bus--; heal(0, '💳 버스 카드 사용'); }   // 키우기: 버스 카드가 있으면 체력 대신 1장 사용
+  else damage(mapCost(), `🗺️ 지도 이동 -${mapCost()}%`);
   if (!S.running) return;
   changeStage(ns, dong);
 }
@@ -2685,8 +2692,8 @@ function updateHud() {
   if (S.raincoat) ic += '<span title="비옷: 비바람을 막아 줘요">☔</span>';
   setHTML($('#statusIcons'), ic);
 
-  const p = 1 - S.remaining / S.total;
-  if (rpg()) setHTML($('#timer'), `${dayPart().icon} ${dayCount()}일째 ${dayPart().name}`);
+  const p = 1 - S.remaining / S.total;   // 키우기 모드의 시간은 시계를 사야 보임
+  if (rpg()) setHTML($('#timer'), !S.bought.watch ? '' : `${dayPart().icon} ${dayCount()}일째 ${dayPart().name}`);
   else setHTML($('#timer'), `${p < 0.6 ? '☀️' : p < 0.85 ? '🌇' : '🌙'} ${fmt(S.remaining)}`);
   setHTML($('#progress'), STAGES.slice(0, MAIN).map((st, i) => {
     const n = count(i);
@@ -2705,7 +2712,7 @@ function updateHud() {
     $('#prevBtn').disabled = false;
     $('#nextBtn').disabled = !deepOpen;
   } else {
-    const warn = count(S.stage) === 0 ? '<small>❤️ -10%</small>' : '';
+    const warn = count(S.stage) === 0 && !rpg() ? '<small>❤️ -10%</small>' : '';
     setHTML($('#prevBtn'), '◀ 이전으로' + warn);
     setHTML($('#nextBtn'), '다음으로 ▶' + warn);
     $('#prevBtn').disabled = S.stage === 0;
@@ -2770,7 +2777,8 @@ function renderMap() {
     if (!cur) box.onclick = () => { S.shopFrom = 2; mapMove(SHOP, null); };
     map.appendChild(box);
   }
-  $('#mapWarn').textContent = S.hp <= 30 ? '⚠️ 이동하면 체력이 0%가 되어 무승부로 끝나요' : '';
+  $('#mapNote').innerHTML = busCards() ? `💳 버스 카드 1장 사용 (${busCards()}장 있음)` : `이동할 때마다 ❤️ 체력 -${mapCost()}%`;
+  $('#mapWarn').textContent = !busCards() && S.hp <= mapCost() ? '⚠️ 이동하면 체력이 0%가 되어 무승부로 끝나요' : '';
 }
 $('#mapBtn').onclick = () => { if (!S.running || S.paused || S.inQuiz) return; renderMap(); openModal('mapModal'); };
 $('#mapClose').onclick = () => closeModal('mapModal');
