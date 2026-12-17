@@ -104,6 +104,8 @@
   .char { position:absolute; transform:translate(-50%,-80%); font-size:clamp(34px,5vw,46px); pointer-events:none; z-index:5;
           filter:drop-shadow(0 3px 2px rgba(0,0,0,.25)); line-height:1; }
   .tangerine { position:absolute; z-index:1; width:clamp(42px,7vw,68px); transform:translate(-50%,-96%); pointer-events:none; }   /* 서귀포 감귤나무: 배경 그림 */
+  .item.fruit svg { display:block; width:1.2em; height:auto; }   /* 남원읍 과일나무: 지나갈 수 없음 */
+  .item.fruit.bare .fruits { display:none; }
   .tangerine svg { display:block; width:100%; height:auto; }
   /* 중산간 휴지조각 몬스터 (누르면 땅을 누른 것과 같게 pointer-events 없음) */
   .monster { position:absolute; z-index:4; width:clamp(32px,4.4vw,42px); transform:translate(-50%,-50%); pointer-events:none;
@@ -116,6 +118,7 @@
   .monster.hit .mon-body { animation:monHit .25s; }
   @keyframes monHit { 30% { transform:translateX(-6px) scale(.88); } 70% { transform:translateX(6px); } }
   .monster.dead { opacity:0; }
+  .mon-shot.blue { background:#8fc4ff !important; border-color:#2c5ea8 !important; }
   .mon-shot { position:absolute; z-index:5; width:12px; height:12px; border-radius:45% 55% 40% 60%; background:#fff; border:1.5px solid #8f8b80;
               transform:translate(-50%,-50%); pointer-events:none; }
   .mon-float { position:absolute; z-index:6; font-size:14px; font-weight:800; color:#e04848; text-shadow:0 0 3px #fff,0 0 3px #fff;
@@ -236,6 +239,8 @@
     .nav { gap:6px; }
     .nav button { font-size:13px; padding:8px 10px; }
     #attackBtn { padding:10px 14px; }
+    .nav-mid:has(#downBtn:not([hidden])) { gap:4px; }   /* 서귀포 중산간: 버튼이 2개라 낮게 */
+    .nav-mid:has(#downBtn:not([hidden])) button { padding:6px 12px; }
     .stage-name { font-size:14px; }
     .bubble { font-size:13px; padding:8px 12px; max-width:94%; line-height:1.4; }   /* 작은 화면에서 장면을 덜 가리게 */
     .bubble b { font-size:15px; }
@@ -259,6 +264,7 @@
   .map svg { position:absolute; inset:0; width:100%; height:100%; }
   .region { position:absolute; border:3px solid #555; border-radius:6px; background:#fff; display:flex; flex-direction:column;
             align-items:center; justify-content:center; gap:4px; font-weight:800; padding:6px; font-size:15px; }
+  .map.rpg .region { gap:1px; line-height:1.2; padding-top:2px; padding-bottom:2px; }
   .region.clickable { cursor:pointer; }
   .region.clickable:hover { background:#fff4e6; }
   .region.current { background:#ffe8cc; border-color:var(--accent); }
@@ -335,6 +341,7 @@
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
         • 🌶️ <b>매운맛</b>은 재미와 규칙이 거의 같지만 휴지조각 몬스터가 4마리! 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
         • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 한라산 다음에는 감귤나무가 있는 <b>서귀포 중산간</b>이 있어요. 제주시 중산간 상점에서는 장비와 음식을, 서귀포 중산간 상점에서는 음식을 살 수 있고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
+        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요.<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
         • ⌨️ 키보드로도 할 수 있어요! <b>방향키</b>를 누르고 있으면 걷고, 수집물에 닿았을 때 <b>Z(ㅋ)</b>를 누르면 주워요.<br>
         • ⛰️ 중산간은 돌담으로 2층, 한라산은 절벽으로 3층이에요. <b>계단 등산로</b>로 오르내리거나, 돌담·절벽 앞에서 <b>Alt</b> 키로 뛰어넘어요.<br>
@@ -403,6 +410,7 @@
       <div class="nav-mid">
         <div class="stage-name" id="stageName"></div>
         <button class="btn-primary" id="attackBtn" hidden>🧻 공격 (X)</button>
+        <button id="downBtn" hidden>▼ 중문 입구</button>
       </div>
       <button id="nextBtn">다음으로 ▶</button>
     </div>
@@ -556,6 +564,9 @@ const STAGES = [
   { name:'상점', icon:'🏪', label:'1-1', secret:true, ground:'transparent', art:'shop', decor:[], items:[] },
   // 5스테이지: 키우기 모드에만 있음. 한라산 다음. 번호(8)와 순서가 달라서 순서는 mainStages()로 봄
   { name:'서귀포 중산간', icon:'🍊', label:'5', ground:'transparent', art:'pasture', decor:[], items:[] },
+  // 서귀포 중산간에서 갈라지는 두 지역 (키우기 모드에만): 아래쪽 = 중문 입구, 오른쪽 = 남원읍
+  { name:'중문 입구', icon:'🏡', label:'6', ground:'transparent', art:'country', decor:[], items:[] },
+  { name:'남원읍', icon:'🧺', label:'7', ground:'transparent', art:'orchard', decor:[], items:[] },
 ];
 const SEA2 = 5;                        // 비밀 스테이지 2-1 번호
 const BOAT = { x: 20, y: 38 };         // 김녕 바닷가 배(⛵) 위치
@@ -576,8 +587,16 @@ const HAENYEO_TALK = [
 const MAIN = 4;   // 진행도·도감·지도에 쓰는 정규 스테이지 수 (비밀 스테이지 제외)
 const CABIN = 4;  // 비밀 스테이지 번호
 const SEO = 8;    // 5스테이지 서귀포 중산간 (키우기 모드에만)
+const JUNGMUN = 9, NAMWON = 10;   // 6스테이지 중문 입구, 7스테이지 남원읍 (키우기 모드에만)
 function isMid(s) { return s === 2 || s === SEO; }                          // 제주시·서귀포 중산간: 돌담, 추위, 오두막, 상점이 같음
-function mainStages() { return rpg() ? [0, 1, 2, 3, SEO] : [0, 1, 2, 3]; }  // 비밀이 아닌 지역을 가는 순서대로
+function mainStages() { return rpg() ? [0, 1, 2, 3, SEO, JUNGMUN, NAMWON] : [0, 1, 2, 3]; }  // 비밀이 아닌 지역 모두 (비가 올 수 있는 곳)
+// 이전(-1)·다음(1) 지역. 서귀포 중산간의 다음은 남원읍이고, 중문 입구는 아래쪽 끝으로 따로 감
+function nextStage(s, dir) {
+  if (s === JUNGMUN || s === NAMWON) return dir < 0 ? SEO : undefined;
+  if (s === SEO) return dir < 0 ? 3 : NAMWON;
+  const order = rpg() ? [0, 1, 2, 3, SEO] : [0, 1, 2, 3];
+  return order[order.indexOf(s) + dir];
+}
 function stageName(s) { return rpg() && s === 2 ? '제주시 중산간' : STAGES[s].name; }
 // 상점과 오두막 안은 한 곳을 같이 쓰고, 들어온 지역(S.shopFrom · S.cabinFrom)에 따라 이름과 내용이 달라짐
 const SHOP_NAMES = { 0: '1-1. 상점', 2: '3-2. 제주시 중산간 상점', [SEO]: '5-2. 서귀포 중산간 상점' };
@@ -655,8 +674,9 @@ function nightTick() {   // 밤이 시작되는 순간 한 번 알림
 }
 function rainHeals() { return S.job === 'umbrella' && !STAGES[S.stage].secret && S.stage === S.rain; }
 
-const COLD = [0, 0, 5, 10, 0, 0, 0, 0, 5];   // 30초당 추위 감소량 (비밀 스테이지는 날씨 영향 없음)
+const COLD = [0, 0, 5, 10, 0, 0, 0, 0, 5, 0, 0];   // 30초당 추위 감소량 (비밀 스테이지는 날씨 영향 없음)
 const RAIN = 5;               // 30초당 비바람 감소량
+function rainDmg() { return S.stage === JUNGMUN || S.stage === NAMWON ? RAIN * 2 : RAIN; }   // 중문 입구·남원읍은 비가 많이 와서 2배
 const SPEED = 260;            // 걷는 속도 (px/초)
 const GOALS = [6, 3, 3, 3];   // 스테이지별 목표 개수
 const QUIZ_TRIES = 2;
@@ -873,6 +893,7 @@ function jumpTick(dt) {
 /* ---------------- 지나갈 수 없는 장애물 (1스테이지 건물 · 3스테이지 나무) ---------------- */
 function obstacles() {
   if (S.stage === 2) { const r = treeR(); return S.trees.map(t => ({ x: t.x, y: t.y, r })); }
+  if (S.stage === NAMWON) { const r = treeR(); return FRUIT_TREES.map(t => ({ x: t.x, y: t.y, r })); }
   if (S.stage === 0) { const r = bldR(); return S.buildings.map(b => ({ x: b.x, y: b.y, r })); }
   return [];
 }
@@ -936,12 +957,13 @@ function avoidObstacles(cx, cy, vx, vy, goal, W, H) {
 
 /* ---------------- 3스테이지 휴지조각 몬스터 (무단 투기된 쓰레기 줍기) ---------------- */
 // 스스로 느리게 아무 방향으로나 돌아다님(추격하지 않음). 돌담은 못 넘고 계단 등산로로만 오르내림
-const MON_STAGE = 2;                      // 중산간
+function isMonStage(s) { return isMid(s); }   // 제주시 중산간(흰 휴지), 키우기의 서귀포 중산간(파란 휴지)
 const MON_SPEED = 45;                     // 걷는 속도 (px/초, 아이는 260)
 const MON_HIT = [20, 40];                 // X키 한 번에 줄어드는 몬스터 체력(%)
 const MON_REACH = 70;                     // X키 공격이 닿는 거리(px)
 const MON_RANGE = 110;                    // 몬스터가 휴지 뭉치를 던지는 거리(px)
 const MON_DMG = 5;                        // 휴지 뭉치 한 번에 줄어드는 내 체력(%)
+function monDmg() { return S.stage === SEO ? MON_DMG * 2 : MON_DMG; }   // 서귀포의 파란 휴지는 2배
 const MON_FIRST = 1, MON_EVERY = 2;       // 가까워진 뒤 첫 공격까지, 그다음 공격까지(초)
 const MON_FLY = 0.3;                      // 휴지 뭉치가 날아가는 시간(초)
 const MON_SVG = `<svg viewBox="0 0 48 44"><path d="M7 15 L13 6 L20 9 L27 3 L34 8 L42 10 L41 19 L46 27 L39 33 L37 41 L27 38 L19 42 L13 36 L4 34 L7 25 L2 20 Z"
@@ -950,14 +972,16 @@ const MON_SVG = `<svg viewBox="0 0 48 44"><path d="M7 15 L13 6 L20 9 L27 3 L34 8
   <path d="M13 17 L20 20 M35 17 L28 20" stroke="#4a4756" stroke-width="2" stroke-linecap="round"/>
   <circle cx="18" cy="23" r="2.4" fill="#2b2a33"/><circle cx="30" cy="23" r="2.4" fill="#2b2a33"/>
   <path d="M19 31 Q24 27 29 31" fill="none" stroke="#4a4756" stroke-width="2" stroke-linecap="round"/></svg>`;
+const MON_BLUE_SVG = MON_SVG.replace('#fbfaf5', '#74b4ff').replace('#8f8b80', '#2c5ea8').replace('#c9c5b8', '#3d7ccb');
 
 // 새 게임마다 돌담·나무를 피해 무작위 자리에 생김 (들어오자마자 공격받지 않게 도착 지점 바로 옆도 피함)
-function placeMonsters() {
+function placeMonsters(s) {
+  const trees = s === 2 ? S.trees : [];
   const W = scene.clientWidth, H = scene.clientHeight, R = treeR();
   const arrive = [{ x: 50, y: 88 }, CABIN_DOOR, ...(rpg() ? [MID_DOOR] : [])];
   return placeSpots({ practice: 1, fun: 2, hot: 4, rpg: 2 }[S.diff], () => ({ x0: 5, x1: 95, y0: 36, y1: 94 }), (p, out) => Math.min(
-    ...WALLS[MON_STAGE].map(w => Math.max(w.y0 - p.y, p.y - w.y1) * H / 100 - 24),
-    minOf(S.trees.map(q => pxDist(p, q, W, H) - (R + 20))),
+    ...WALLS[s].map(w => Math.max(w.y0 - p.y, p.y - w.y1) * H / 100 - 24),
+    minOf(trees.map(q => pxDist(p, q, W, H) - (R + 20))),
     minOf(arrive.map(q => pxDist(p, q, W, H) - (MON_RANGE + 20))),
     minOf(out.map(q => pxDist(p, q, W, H) - 80))
   )).map(p => ({ x: p.x, y: p.y, hp: 100, a: rand(0, Math.PI * 2), turn: rand(1.5, 4), cd: MON_FIRST, shot: null }));
@@ -967,7 +991,7 @@ function renderMonsters() {
   S.monsters.filter(m => m.hp > 0).forEach(m => {
     const el = document.createElement('div');
     el.className = 'monster';
-    el.innerHTML = `<div class="mon-hp"><i style="width:${m.hp}%"></i></div><div class="mon-body">${MON_SVG}</div>`;
+    el.innerHTML = `<div class="mon-hp"><i style="width:${m.hp}%"></i></div><div class="mon-body">${S.stage === SEO ? MON_BLUE_SVG : MON_SVG}</div>`;
     el.style.left = m.x + '%'; el.style.top = m.y + '%';
     scene.appendChild(el);
     m.el = el; m.cd = MON_FIRST; m.shot = null;
@@ -1005,7 +1029,7 @@ function monsterNear(m, dist) {
 }
 
 function monsterTick(dt) {
-  if (S.stage !== MON_STAGE || !canPlay()) return;
+  if (!isMonStage(S.stage) || !canPlay()) return;
   for (const m of S.monsters) {
     if (m.hp <= 0) continue;
     moveMonster(m, dt);
@@ -1016,7 +1040,7 @@ function monsterTick(dt) {
       m.shot.el.style.top = m.shot.y + (S.char.y - m.shot.y) * p + '%';
       if (p >= 1) {
         m.shot.el.remove(); m.shot = null;
-        damage(MON_DMG, `🧻 휴지 공격 -${MON_DMG}%`);
+        damage(monDmg(), `🧻 휴지 공격 -${monDmg()}%`);
         if (!S.running) return;
       }
       continue;
@@ -1025,7 +1049,7 @@ function monsterTick(dt) {
     m.cd -= dt;
     if (m.cd <= 0) {
       m.cd = MON_EVERY - MON_FLY;
-      const el = document.createElement('div'); el.className = 'mon-shot';
+      const el = document.createElement('div'); el.className = 'mon-shot' + (S.stage === SEO ? ' blue' : '');
       el.style.left = m.x + '%'; el.style.top = m.y + '%';
       scene.appendChild(el);
       m.shot = { t: 0, x: m.x, y: m.y, el };
@@ -1035,7 +1059,7 @@ function monsterTick(dt) {
 
 // 공격이 닿는 거리 안에서 가장 가까운 몬스터 (없으면 undefined)
 function monsterInReach() {
-  if (S.stage !== MON_STAGE) return;
+  if (!isMonStage(S.stage)) return;
   const W = scene.clientWidth, H = scene.clientHeight;
   return S.monsters.filter(o => o.hp > 0 && monsterNear(o, MON_REACH))
     .sort((a, b) => pxDist(a, S.char, W, H) - pxDist(b, S.char, W, H))[0];
@@ -1054,13 +1078,13 @@ function attackMonster() {
   m.el.classList.remove('hit'); void m.el.offsetWidth; m.el.classList.add('hit');
   if (m.hp > 0) return;
   S.kills++;
-  const coin = rpg() && Math.random() < 0.5;   // 키우기: 절반의 확률로 1코인
-  if (coin) { S.coins++; updateHud(); }
+  const coin = rpg() && Math.random() < 0.5 ? (S.stage === SEO ? 2 : 1) : 0;   // 키우기: 절반의 확률로 1코인 (서귀포는 2코인)
+  if (coin) { S.coins += coin; updateHud(); }
   if (m.shot) { m.shot.el.remove(); m.shot = null; }
   const el = m.el; el.classList.add('dead'); setTimeout(() => el.remove(), 400);
   const left = S.monsters.filter(o => o.hp > 0).length;
-  showBubble('🧻 버려진 휴지를 주웠다!', (coin ? `${COIN_SVG} 휴지 속에서 1코인을 찾았어요!<br>` : '') + (left ? `${stageName(2)}에 쓰레기가 아직 ${left}개 남아 있어요.`
-    : `${stageName(2)}이 깨끗해졌어요! 쓰레기는 꼭 쓰레기통에 버려요.`));
+  showBubble('🧻 버려진 휴지를 주웠다!', (coin ? `${COIN_SVG} 휴지 속에서 ${coin}코인을 찾았어요!<br>` : '') + (left ? `${stageName(S.stage)}에 쓰레기가 아직 ${left}개 남아 있어요.`
+    : `${stageName(S.stage)}이 깨끗해졌어요! 쓰레기는 꼭 쓰레기통에 버려요.`));
 }
 
 const BEE_FLY = 0.5;   // 벌떼가 나무 둘레를 나는 시간(초)
@@ -1233,7 +1257,8 @@ function startGame(dongIdx) {
   S.trees = placeTrees().map((p, i) => ({ x: p.x, y: p.y, bee: bees.includes(i) }));
   S.buildings = placeBuildings();
   S.coinItems = STAGES.map((_, i) => placeCoins(i));
-  S.monsters = placeMonsters();   // 중산간 휴지조각 몬스터: 연습 1마리, 재미 2마리, 매운맛 4마리
+  S.orchard = FRUIT_TREES.map(() => 0);   // 남원읍 감귤나무마다 감귤이 다시 열리는 시각(S.clock). 지나면 딸 수 있음
+  S.monsters = placeMonsters(2);   // 중산간 휴지조각 몬스터: 연습 1마리, 재미 2마리, 매운맛 4마리
   renderStage();
   updateHud();
   if (S.diff === 'hot') announceWeather(`${job().icon} ${job().name} · ${DONGS[dongIdx].name}에서 출발!`, [...job().desc]);   // 무작위로 정해진 직업과 동네 알림
@@ -1404,16 +1429,158 @@ function horseHTML(h) {
 // 서귀포 중산간: 말 3마리와 감귤나무 10그루 (모두 배경 그림이라 부딪히지 않음). x: 가운데, y: 밑동 (장면 기준 %)
 const SEO_HORSES = [0, 3, 4].map((k, i) => ({ ...HORSES[k], x: 34 + i * 14 }));
 const TANGERINES = [[34, 57.5], [48, 57.5], [62, 57.5], [9, 82], [38, 82], [57, 82], [87, 82], [22, 97], [72, 97], [93, 97]];
-function tangerineHTML([x, y], k) {
+function tangerineHTML([x, y], k) { return `<div class="tangerine" style="left:${x}%;top:${y}%">${treeSVG(k, '#ff9420', '#d96d08', '#ffd29a')}</div>`; }
+function treeSVG(k, color, edge, shine) {
   const fruit = [[26, 40], [44, 24], [62, 34], [78, 46], [36, 58], [56, 54], [72, 64], [20, 56], [50, 70]]
     .map(([a, b], i) => [a + prand(k * 20 + i) * 8 - 4, b + prand(k * 20 + i + 10) * 8 - 4]);
-  return `<div class="tangerine" style="left:${x}%;top:${y}%"><svg viewBox="0 0 100 112" aria-hidden="true">
+  return `<svg viewBox="0 0 100 112" aria-hidden="true">
     <ellipse cx="50" cy="107" rx="30" ry="4" fill="#000" opacity=".18"/>
     <path d="M44 76 L42 107 H58 L56 76 Z" fill="#7a5230"/>
     <path d="M12 60 Q2 42 20 32 Q24 12 46 14 Q62 4 76 18 Q96 24 92 46 Q100 66 80 74 Q66 88 48 80 Q22 86 12 60 Z" fill="#2f7d3a"/>
     <path d="M22 44 Q26 22 48 22 Q64 14 74 26 Q60 24 50 32 Q34 32 22 44 Z" fill="#4fa04f"/>
-    ${fruit.map(([a, b]) => `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="6.6" fill="#ff9420" stroke="#d96d08" stroke-width="1"/><circle cx="${(a - 2).toFixed(1)}" cy="${(b - 2.2).toFixed(1)}" r="1.7" fill="#ffd29a"/>`).join('')}
-  </svg></div>`;
+    <g class="fruits">${fruit.map(([a, b]) => `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="6.6" fill="${color}" stroke="${edge}" stroke-width="1"/><circle cx="${(a - 2).toFixed(1)}" cy="${(b - 2.2).toFixed(1)}" r="1.7" fill="${shine}"/>`).join('')}</g>
+  </svg>`;
+}
+
+/* ---------------- 남원읍 과수원: 나무 10그루 (빨강 3 · 주황 4 · 노랑 3). 지나갈 수 없고, 주황색에서만 감귤을 땀 ---------------- */
+const ARRIVE = { [JUNGMUN]: { x: 50, y: 46 }, [NAMWON]: { x: 9, y: 70 } };   // 들어온 쪽에서 시작: 중문 입구는 위, 남원읍은 왼쪽
+const FRUIT_TREES = [
+  { x: 30, y: 46, c: 'red' }, { x: 54, y: 46, c: 'orange' }, { x: 78, y: 46, c: 'yellow' },
+  { x: 22, y: 65, c: 'orange' }, { x: 44, y: 65, c: 'yellow' }, { x: 66, y: 65, c: 'red' }, { x: 88, y: 65, c: 'orange' },
+  { x: 32, y: 84, c: 'yellow' }, { x: 56, y: 84, c: 'red' }, { x: 80, y: 84, c: 'orange' },
+];
+const FRUIT_COLOR = { red: ['#e23b3b', '#a31f24', '#ffb3b3'], orange: ['#ff9420', '#d96d08', '#ffd29a'], yellow: ['#ffdc3a', '#c79a06', '#fff6c2'] };
+// 가방의 감귤: 상점에 없으므로 사고팔 수 없고 점수에도 들어가지 않음
+const TANGERINE = { id: 'tangerine', food: true, max: 30, unit: '개', icon: '🍊', name: '감귤', heal: 10, desc: '먹으면 체력 10% 회복' };
+function fruitRipe(i) { return S.clock >= S.orchard[i]; }
+function showFruit() { scene.querySelectorAll('.item.fruit').forEach((el, i) => el.classList.toggle('bare', !fruitRipe(i))); }   // 딴 나무에는 열매가 안 보임
+// 나무 옆의 설 수 있는 자리: 아이가 있는 쪽부터 찾음
+function besideTree(t) {
+  const W = scene.clientWidth, H = scene.clientHeight, r = treeR() + 8;
+  const a0 = Math.atan2((S.char.y - t.y) * H, (S.char.x - t.x) * W);
+  for (const d of [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]) {
+    const a = a0 + d * Math.PI / 180, p = { x: t.x + Math.cos(a) * r * 100 / W, y: t.y + Math.sin(a) * r * 100 / H };
+    if (p.x > 4 && p.x < 96 && p.y > 34 && p.y < 95 && !hitObstacle(p.x, p.y)) return p;
+  }
+}
+function treeNear(t) { return pxDist(t, S.char, scene.clientWidth, scene.clientHeight) <= treeR() + 26; }
+function clickFruitTree(i) {
+  const t = FRUIT_TREES[i];
+  if (t.c !== 'orange') { showBubble('아무것도 찾지 못했다', ''); return; }
+  if (treeNear(t)) { pickTangerine(i); return; }
+  const p = besideTree(t);
+  if (p) setTarget(p.x, p.y, { action: () => pickTangerine(i) });
+}
+function pickTangerine(i) {
+  const n = foodCount(TANGERINE);
+  if (!fruitRipe(i)) {
+    const day = (S.orchard[i] - DAY_PARTS[0].to) / DAY_CYCLE + 1;   // 다시 열리는 날
+    showBubble('🌳 이 나무의 감귤은 이미 땄어요', `${day === dayCount() ? '오늘' : '내일'} 저녁이 되면 다시 열려요.`);
+    return;
+  }
+  if (n >= TANGERINE.max) { showBubble('🎒 감귤을 더 넣을 수 없어요', `감귤은 ${TANGERINE.max}개까지만 가질 수 있어요.`); return; }
+  S.food.tangerine = n + 1;
+  S.orchard[i] = dayCount() * DAY_CYCLE + DAY_PARTS[0].to;   // 다음 날 저녁이 시작될 때
+  showFruit();
+  showBubble('🍊 감귤 하나를 땄다!', `가방에 ${n + 1}개 있어요. 먹으면 체력이 ${TANGERINE.heal}% 회복돼요.`);
+}
+// Z(ㅋ) 키: 가까운 주황색 나무에서 감귤을 땀 (열매가 있는 나무 먼저)
+function pickNearTree() {
+  const W = scene.clientWidth, H = scene.clientHeight;
+  const near = FRUIT_TREES.map((t, i) => ({ t, i })).filter(o => o.t.c === 'orange' && treeNear(o.t))
+    .sort((a, b) => fruitRipe(b.i) - fruitRipe(a.i) || pxDist(a.t, S.char, W, H) - pxDist(b.t, S.char, W, H))[0];
+  if (near) pickTangerine(near.i);
+}
+
+// 6스테이지 중문 입구: 밭과 돌담, 초가집이 있는 시골. 멀리 도시가 보임
+function artCountry() {
+  let city = '';
+  for (let i = 0, x = 330; x < 985; i++) {   // 멀리 있는 도시: 흐린 건물들
+    const w = 18 + prand(i + 6000) * 24, h = 34 + prand(i + 6050) * 92 * (1 - Math.abs(x - 680) / 480), y = 236 - h;
+    city += `<rect x="${x}" y="${y}" width="${w}" height="${h + 14}" fill="${['#8fa5bb', '#9db1c5', '#8298b0', '#a9bacb'][i % 4]}"/>`;
+    for (let wy = y + 6; wy < 226; wy += 10) for (let wx = x + 4; wx < x + w - 5; wx += 8)
+      city += `<rect x="${wx}" y="${wy}" width="3.5" height="4.5" fill="${prand(wx + wy * 7) < .45 ? '#ffe9a8' : '#d5e2ee'}" opacity=".85"/>`;
+    x += w + 2 + prand(i + 6100) * 7;
+  }
+  let crops = '';
+  const field = (x0, x1, y0, y1, rows, c, leaf) => {
+    crops += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8" fill="${c}"/>`;
+    for (let r = 0; r < rows; r++) {
+      const y = y0 + (r + .62) * (y1 - y0) / rows;
+      crops += `<rect x="${x0 + 8}" y="${y}" width="${x1 - x0 - 16}" height="4" rx="2" fill="#000" opacity=".13"/>`;
+      for (let x = x0 + 18; x < x1 - 12; x += 24) crops += `<path d="M${x} ${y} q-9 -5 -9 -14 q8 2 9 10 q1 -11 9 -13 q1 11 -9 17 Z" fill="${leaf}"/>`;
+    }
+    for (let i = 0, x = x0 - 6; x < x1; i++) {   // 밭을 두른 낮은 돌담
+      const w = 15 + prand(i + x0 + y0) * 11;
+      crops += `<rect x="${x}" y="${y0 - 12}" width="${w - 1.5}" height="14" rx="5" fill="${['#5b5e63', '#4a4d52', '#6b6e73'][i % 3]}"/>`; x += w;
+    }
+  };
+  field(40, 385, 405, 520, 3, '#8a6440', '#5fa63f');
+  field(625, 965, 405, 520, 3, '#95704a', '#7cb84c');
+  field(30, 350, 580, 690, 3, '#95704a', '#88bf52');
+  field(665, 975, 580, 690, 3, '#8a6440', '#4f9640');
+  let tufts = '';
+  for (let i = 0; i < 34; i++) {
+    const left = i % 2, x = (left ? 395 : 560) + prand(i + 6200) * 45, y = 400 + prand(i + 6300) * 310;
+    tufts += `<path d="M${x} ${y} l3 -12 l3 12 l4 -9 l2 9" stroke="#5f8a34" stroke-width="2.2" fill="none"/>`;
+  }
+  const pole = x => `<rect x="${x}" y="196" width="6" height="150" fill="#7d6a58"/><rect x="${x - 16}" y="208" width="38" height="5" fill="#7d6a58"/>`;
+  return `<svg class="art" viewBox="0 0 1000 720" preserveAspectRatio="none">
+    <path d="M-10 250 Q160 110 380 250 Z" fill="#8fb069"/>
+    <g opacity=".9">${city}</g>
+    <path d="M-10 236 Q220 214 500 238 Q770 222 1010 236 L1010 730 L-10 730 Z" fill="#a9cb72"/>
+    <path d="M-10 262 Q260 244 560 266 Q800 252 1010 264 L1010 330 Q600 318 -10 332 Z" fill="#c3dc8c" opacity=".75"/>
+    <path d="M488 236 L512 236 Q520 380 560 470 Q600 590 610 730 L390 730 Q400 590 440 470 Q480 380 488 236 Z" fill="#d9bf8f"/>
+    <path d="M496 250 Q500 400 498 730" stroke="#c2a574" stroke-width="5" stroke-dasharray="34 30" fill="none" opacity=".6"/>
+    <path d="M113 212 Q330 250 553 212 Q760 246 883 212" stroke="#5d5348" stroke-width="2" fill="none" opacity=".7"/>${pole(110)}${pole(880)}
+    <g transform="translate(180 250)">
+      <rect x="6" y="46" width="138" height="58" fill="#7b7671"/>
+      ${Array.from({ length: 21 }, (_, i) => `<rect x="${8 + i % 7 * 19.4}" y="${48 + Math.floor(i / 7) * 18.6}" width="17" height="16" rx="5" fill="${['#5f5b57', '#6d6863', '#555150'][i % 3]}"/>`).join('')}
+      <rect x="60" y="56" width="30" height="48" fill="#7a4e2b"/><path d="M75 56 V104" stroke="#4d2f18" stroke-width="2"/>
+      <rect x="18" y="62" width="26" height="20" fill="#f3e2b3" stroke="#7a4e2b" stroke-width="3"/><rect x="106" y="62" width="26" height="20" fill="#f3e2b3" stroke="#7a4e2b" stroke-width="3"/>
+      <path d="M-12 54 Q0 8 75 2 Q150 8 162 54 Q75 40 -12 54 Z" fill="#c9a24f"/>
+      <path d="M10 47 Q22 17 60 5 M42 43 Q48 16 68 4 M108 43 Q102 16 82 4 M140 47 Q128 17 90 5 M0 34 Q75 14 150 34" stroke="#8f6d2c" stroke-width="2.4" fill="none"/>
+    </g>
+    <g transform="translate(720 262)">
+      <rect x="0" y="32" width="112" height="56" fill="#e9dcc0"/><polygon points="-12,34 18,2 94,2 124,34" fill="#3f7fae"/>
+      <rect x="44" y="48" width="24" height="40" fill="#7a4e2b"/><rect x="12" y="46" width="22" height="18" fill="#bfe3f5" stroke="#fff" stroke-width="3"/><rect x="78" y="46" width="22" height="18" fill="#bfe3f5" stroke="#fff" stroke-width="3"/>
+    </g>
+    <g transform="translate(556 270)">
+      <rect x="24" y="30" width="7" height="56" fill="#7a5230"/><path d="M-14 4 H60 L76 19 L60 34 H-14 Z" fill="#fff6dd" stroke="#7a5230" stroke-width="4"/>
+      <text x="24" y="26" font-size="20" font-weight="800" fill="#5a3a1c" text-anchor="middle">중문</text>
+    </g>
+    ${crops}${tufts}
+  </svg>`;
+}
+
+// 7스테이지 남원읍: 과수원. 뒤쪽에 나무가 줄지어 있고 창고와 귤 상자가 보임
+function artOrchard() {
+  let rows = '';
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 25; i++) {   // 멀리 줄지어 선 나무들 (그림)
+    const x = i * 42 + r * 21 - 6, y = 252 + r * 26, k = 6400 + r * 40 + i;
+    rows += `<ellipse cx="${x}" cy="${y}" rx="${19 + r * 3}" ry="${15 + r * 3}" fill="${r ? '#3f8a3f' : '#57994d'}"/>`;
+    for (let j = 0; j < 4; j++) rows += `<circle cx="${x - 12 + prand(k + j * 91) * 24}" cy="${y - 9 + prand(k + j * 57) * 17}" r="2.6" fill="${['#ff9420', '#ffdc3a', '#e23b3b'][(i + j + r) % 3]}"/>`;
+  }
+  let soil = '', tufts = '', wall = '';
+  for (const y of [395, 530, 668]) soil += `<rect x="130" y="${y}" width="860" height="30" rx="15" fill="#a67c4e" opacity=".6"/>`;
+  for (let i = 0; i < 70; i++) {
+    const x = prand(i + 6500) * 1000, y = 360 + prand(i + 6600) * 350;
+    tufts += `<path d="M${x} ${y} l3 -11 l3 11 l4 -8 l2 8" stroke="#5c8c36" stroke-width="2" fill="none"/>`;
+  }
+  for (let i = 0, x = -8; x < 1005; i++) {
+    const w = 18 + prand(i + 6700) * 14;
+    wall += `<rect x="${x}" y="${300 + prand(i + 6750) * 3}" width="${w - 2}" height="17" rx="6" fill="${['#5b5e63', '#4a4d52', '#6b6e73', '#54575c'][i % 4]}"/>`; x += w;
+  }
+  const box = (x, y) => `<g transform="translate(${x} ${y})">${[6, 18, 30, 42].map(a => `<circle cx="${a}" cy="2" r="7" fill="#ff9420" stroke="#d96d08"/>`).join('')}<rect x="-3" y="4" width="54" height="26" rx="3" fill="#d9a45c" stroke="#8a5a31" stroke-width="2"/><path d="M-3 17 H51" stroke="#8a5a31" stroke-width="2"/></g>`;
+  return `<svg class="art" viewBox="0 0 1000 720" preserveAspectRatio="none">
+    <path d="M-10 250 Q150 70 340 250 Z" fill="#86ab57"/><path d="M260 250 Q480 120 700 250 Z" fill="#7ea34f"/><path d="M620 250 Q820 60 1020 250 Z" fill="#8fb35f"/>
+    <path d="M-10 236 H1010 V730 H-10 Z" fill="#a5cc6b"/>
+    ${rows}
+    <rect x="-10" y="303" width="1020" height="16" fill="#2c2e31"/>${wall}
+    ${soil}${tufts}
+    <g transform="translate(30 262)"><rect x="0" y="30" width="112" height="72" fill="#d8d2c4"/><polygon points="-10,32 56,-6 122,32" fill="#3d8f6a"/><rect x="34" y="50" width="44" height="52" fill="#8a5a31"/><path d="M56 50 V102 M34 76 H78" stroke="#5d3a1c" stroke-width="2"/></g>
+    ${box(26, 372)}${box(92, 380)}${box(58, 352)}
+  </svg>`;
 }
 
 function artHalla() {
@@ -1676,7 +1843,7 @@ function renderStage() {
   if (rpg() && !cloudy) { stars = document.createElement('div'); stars.className = 'stars'; sky.prepend(stars); }
   scene.appendChild(sky);
   if (s === 0) scene.insertAdjacentHTML('beforeend', artSkyline());   // 도시 풍경 (하늘 앞, 땅 뒤)
-  if (st.art) scene.insertAdjacentHTML('beforeend', { pasture: artPasture, halla: artHalla, cabin: artCabin, undersea: artUndersea, deep: artDeep, shop: artShop }[st.art]());
+  if (st.art) scene.insertAdjacentHTML('beforeend', { pasture: artPasture, country: artCountry, orchard: artOrchard, halla: artHalla, cabin: artCabin, undersea: artUndersea, deep: artDeep, shop: artShop }[st.art]());
 
   if (WALLS[s]) scene.insertAdjacentHTML('beforeend', artWalls(s));   // 돌담·절벽과 계단 등산로
 
@@ -1808,6 +1975,15 @@ function renderStage() {
     });
   }
 
+  if (s === NAMWON) FRUIT_TREES.forEach((t, i) => {   // 과수원 나무 (지나갈 수 없음)
+    const el = document.createElement('div');
+    el.className = 'item tree fruit' + (fruitRipe(i) ? '' : ' bare');
+    el.innerHTML = treeSVG(i + 20, ...FRUIT_COLOR[t.c]);
+    el.style.left = t.x + '%'; el.style.top = t.y + '%';
+    el.onclick = e => { e.stopPropagation(); if (S.running && !S.paused && !S.inQuiz) clickFruitTree(i); };
+    scene.appendChild(el);
+  });
+
   const list = [...S.stages[s].items];
   if (s === 0 && !S.coatItem.found) list.push(S.coatItem);
   if (s === CABIN && S.cabinFrom === 2 && !S.raincoatItem.found) list.push(S.raincoatItem);
@@ -1822,7 +1998,7 @@ function renderStage() {
     scene.appendChild(el);
   });
 
-  if (s === MON_STAGE) renderMonsters();
+  if (isMonStage(s)) renderMonsters();
 
   const target = document.createElement('div'); target.className = 'target-dot'; scene.appendChild(target);
   const shadow = document.createElement('div'); shadow.className = 'char-shadow'; scene.appendChild(shadow);
@@ -2027,6 +2203,7 @@ function pickUp() {
              d: Math.hypot((r.left + r.right - c.left - c.right) / 2, (r.top + r.bottom - c.top - c.bottom) / 2) };
   }).filter(n => n.touch).sort((a, b) => a.d - b.d)[0];
   if (near) collect(near.o);
+  else if (S.stage === NAMWON) pickNearTree();
 }
 
 // 막혔을 때 알림: 키를 누르고 있는 동안 매번 새로 뜨지 않게 간격을 둠
@@ -2104,7 +2281,7 @@ function walk(step) {
 
 // 화면 끝까지 걸어가면 스테이지 이동: 왼쪽 끝 = 이전, 오른쪽 끝 = 다음 (버튼과 같은 규칙)
 // 바다 속(2-1)·심해 협곡(2-2)은 맨 위로 올라가면 이전, 2-1의 오른쪽 끝은 해녀와 5번 대화한 뒤 심해 협곡으로
-const EDGE_L = 2.5, EDGE_R = 97.5, EDGE_TOP = 33;
+const EDGE_L = 2.5, EDGE_R = 97.5, EDGE_TOP = 33, EDGE_BOTTOM = 96.5;
 // 김녕 바닷가의 바다 부분은 양 끝에 투명 벽이 있어 옆 지역으로 못 나감 (모래사장에서만 이동)
 const SEA_L = EDGE_L + 0.5, SEA_R = EDGE_R - 0.5;
 const SEA_WALL_MSG = ['🌊 바다로는 옆 지역에 갈 수 없어요', '모래사장으로 나와서 걸어가세요.'];
@@ -2115,6 +2292,8 @@ function edgeNav() {
     else if (S.stage === SEA2 && x >= EDGE_R) navMove(1);
     return;
   }
+  if (S.stage === JUNGMUN) { if (y <= EDGE_TOP) navMove(-1); return; }   // 중문 입구: 위쪽 끝으로 서귀포 중산간에 돌아감
+  if (S.stage === SEO && y >= EDGE_BOTTOM) { goJungmun(); return; }
   if (x <= EDGE_L) navMove(-1);
   else if (x >= EDGE_R) navMove(1);
 }
@@ -2128,7 +2307,7 @@ function stepChar(dt) {
   // 맑은 날 마른 강바닥을 걸을 때는 속도 1/4 (다리 위는 그대로)
   // 재미·매운맛 난이도의 2스테이지 바다에서는 헤엄치느라 속도 1/4
   const dist = Math.hypot(dx, dy), step = SPEED * speedMul() * dt;
-  if ((S.stage === 0 || S.stage === 2) && dist > step) {   // 건물·나무는 통과하지 못하고 둘레로 돌아감
+  if ((S.stage === 0 || S.stage === 2 || S.stage === NAMWON) && dist > step) {   // 건물·나무는 통과하지 못하고 둘레로 돌아감
     const cx = S.char.x * W / 100, cy = S.char.y * H / 100;
     const v = avoidObstacles(cx, cy, dx / dist * step, dy / dist * step, { x: cx + dx, y: cy + dy }, W, H);
     S.char.x += v.vx * 100 / W;
@@ -2209,11 +2388,11 @@ function placeCoins(s) {
   const box = indoor ? { x0: 20, x1: 92, y0: 68, y1: 92 } : s === 0 ? { x0: 4, x1: 96, y0: 44, y1: 90 }
     : s === DEEP ? { x0: 20, x1: 82, y0: 40, y1: 92 } : { x0: 7, x1: 93, y0: 42, y1: 90 };
   const blocked = p => s === 0 ? RIVERS.some(r => Math.abs(p.x - r) < RIVER_HW + 2) : s === 1 ? nearRoad(p, 3) : (isMid(s) || s === 3) && !offWalls(s, p.y);
-  const things = [...S.stages[s].items, s === DEEP ? { x: 50, y: 50 } : s === SEA2 ? { x: 30, y: 80 } : { x: 50, y: 88 }];   // 도착 지점도 피함
+  const things = [...S.stages[s].items, s === DEEP ? { x: 50, y: 50 } : s === SEA2 ? { x: 30, y: 80 } : ARRIVE[s] || { x: 50, y: 88 }];   // 도착 지점도 피함
   if (s === 0) things.push(S.coatItem);
   if (isMid(s)) things.push(CABIN_DOOR, ...(rpg() ? [MID_SHOP, MID_DOOR] : []));
   if (s === CABIN) things.push(S.raincoatItem);
-  const solid = s === 0 ? S.buildings.map(b => ({ ...b, r: bldR() })) : s === 2 ? S.trees.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === SEO ? TANGERINES.map(([x, y]) => ({ x, y: y - 8, r: 14 })) : s === SEA2 ? [{ ...HAENYEO, r: 45 }] : [];
+  const solid = s === 0 ? S.buildings.map(b => ({ ...b, r: bldR() })) : s === 2 ? S.trees.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === NAMWON ? FRUIT_TREES.map(t => ({ x: t.x, y: t.y, r: treeR() })) : s === SEO ? TANGERINES.map(([x, y]) => ({ x, y: y - 8, r: 14 })) : s === SEA2 ? [{ ...HAENYEO, r: 45 }] : [];
   return placeSpots(coinCount(s), () => box, (p, out) => blocked(p) ? -1e6 : Math.min(
     minOf(things.map(q => pxDist(p, q, W, H) - 38)),
     minOf(solid.map(q => pxDist(p, q, W, H) - (q.r + 20))),
@@ -2352,7 +2531,7 @@ function renderBag() {
     list.querySelector('.bag-empty')?.remove();
     list.insertBefore(b, list.querySelectorAll('.bag-title')[1]);
   }
-  SHOP_ITEMS.filter(g => g.food).forEach(g => {
+  [...SHOP_ITEMS.filter(g => g.food), TANGERINE].forEach(g => {
     const n = S.food[g.id] || 0, b = document.createElement('button');
     b.className = 'shop-row eat'; b.disabled = !n;
     b.innerHTML = row(g, `<span class="num">${n}개</span>`);
@@ -2526,7 +2705,7 @@ function rotateRain() {
     showBubble(S.danger.kind === 'flood' ? '🌊 강물이 불어나요!' : '🌊 파도가 거세져요!',
       `${job().icon} ${job().name}의 능력으로 잠깐 버틸 수 있어요. <b style="display:inline;color:#e04848">${S.danger.left}초 안에</b> 빠져나오세요!`);
   } else if (S.stage === next) {
-    const parts = [rainHurts() ? `30초마다 체력 -${RAIN}%` : rainHeals() ? `☂️ 비가 와서 기분 좋아요! 30초마다 체력 +${UMBRELLA_HEAL}%` : '비옷 덕분에 괜찮아요'];
+    const parts = [rainHurts() ? `30초마다 체력 -${rainDmg()}%` : rainHeals() ? `☂️ 비가 와서 기분 좋아요! 30초마다 체력 +${UMBRELLA_HEAL}%` : '비옷 덕분에 괜찮아요'];
     if (S.stage === 0) parts.push(S.job === 'hydro' ? '🌊 건천에 물이 흘러요. 천천히 건널 수 있지만 10초 안에 나와야 해요' : '🌊 건천에 물이 흘러요. 다리로만 건널 수 있어요');
     if (S.stage === 1) parts.push('🌊 파도가 높아서 바다에 들어갈 수 없어요');
     showBubble('🌧️ 비바람이 몰려와요!', parts.join('<br>'));
@@ -2570,12 +2749,15 @@ function navMove(dir) {
   if (S.stage === SEA2) { if (dir < 0) exitSea(); else goDeep(); return; }   // 바다 속: 이전 = 김녕 바닷가, 다음 = 심해 협곡
   if (S.stage === DEEP) { if (dir < 0) exitDeep(); return; }                 // 심해 협곡: 이전 = 바다 속, 다음 없음
   if (inSeaArea(S.char.y)) { showBubble(...SEA_WALL_MSG); return; }   // 바다에 있을 때는 ◀ ▶ 버튼도 안 됨
-  const order = mainStages(), ns = order[order.indexOf(S.stage) + dir];
+  const ns = nextStage(S.stage, dir);
   if (ns === undefined) return;
   if (count(S.stage) === 0 && !rpg()) { damage(10, '💦 빈손 이동 -10%'); if (!S.running) return; }
   changeStage(ns, null);
 }
 
+function goJungmun() {   // 서귀포 중산간의 아래쪽 끝이나 ▼ 버튼
+  if (S.running && !S.paused && !S.inQuiz && S.stage === SEO) changeStage(JUNGMUN, null);
+}
 function mapCost() { return rpg() ? 40 : 30; }   // 지도로 이동할 때 줄어드는 체력(%)
 function busCards() { return rpg() ? S.food.bus || 0 : 0; }
 function mapMove(ns, dong) {
@@ -2595,7 +2777,7 @@ function changeStage(ns, dong) {
   if (changed) { S.stay = 0; S.diveT = 0; S.bees = null; }
   if (changed && rpg()) {   // 키우기: 지역에 들어갈 때마다 코인이 새 자리에, 중산간에는 몬스터도 다시 생김
     S.coinItems[ns] = placeCoins(ns);
-    if (ns === MON_STAGE) S.monsters = placeMonsters();
+    if (isMonStage(ns)) S.monsters = placeMonsters(ns);
   }
   S.target = null; S.pending = null; S.danger = null; S.jump = null;
   held.forEach(k => muted.add(k)); held.clear();   // 방향키를 누른 채 새 지역의 도로로 걸어 들어가지 않게 멈춤
@@ -2610,6 +2792,8 @@ function changeStage(ns, dong) {
     S.char = { x: 30, y: 80 };
   } else if (ns === DEEP) {
     S.char = { x: 50, y: 50 };
+  } else if (ARRIVE[ns]) {
+    S.char = { ...ARRIVE[ns] };
   } else {
     S.char = { x: 50, y: 88 };
   }
@@ -2622,7 +2806,7 @@ function changeStage(ns, dong) {
 function announceWeather(title = '주의', parts = []) {   // parts: 날씨 안내 앞에 먼저 보여 줄 줄
   const c = coldDmg();
   if (c) parts.push(`❄️ 추워요! 30초마다 체력 -${c}%` + (S.job === 'umbrella' ? ' (우산 제작자는 추위 2배)' : ''));
-  if (rainHurts()) parts.push(`${snowing() ? '🌨️ 눈보라가 몰아쳐요' : '🌧️ 비바람이 불어요'}! 30초마다 체력 -${RAIN}%`);
+  if (rainHurts()) parts.push(`${snowing() ? '🌨️ 눈보라가 몰아쳐요' : '🌧️ 비바람이 불어요'}! 30초마다 체력 -${rainDmg()}%`);
   else if (rainHeals()) parts.push(`☂️ 비가 와서 기분 좋아요! 30초마다 체력 +${UMBRELLA_HEAL}%`);
   else if (S.stage === S.rain && !STAGES[S.stage].secret) parts.push('☔ 비바람이 불지만 비옷 덕분에 괜찮아요');
   if (S.stage === 0 && S.rain === 0) parts.push(S.job === 'hydro' ? '🌊 건천에 물이 흘러요. 천천히 건널 수 있지만 10초 안에 나와야 해요' : '🌊 건천에 물이 흘러요. 다리로만 건널 수 있어요');
@@ -2630,7 +2814,8 @@ function announceWeather(title = '주의', parts = []) {   // parts: 날씨 안�
   if (S.stage === 1 && S.bought.bike) parts.push('🚲 자전거로 도로를 달릴 수 있어요. 횡단보도는 빨간불일 때만! (초록불에 들어가면 신호 위반으로 패배) 바다에는 못 들어가요');
   else if (S.stage === 1) parts.push('🚦 해안도로는 초록불일 때 횡단보도로만 건너요! (무단횡단 시 패배)');
   if (S.stage === 1 && S.diff !== 'practice' && !seaFree() && !S.bought.bike) parts.push('🏊 파란 바다에서는 헤엄쳐야 해서 속도가 1/4로 느려져요');
-  if (S.stage === MON_STAGE && S.monsters.some(m => m.hp > 0)) parts.push('🧻 버려진 휴지조각이 돌아다녀요! 가까이 가서 X(ㅌ) 키나 공격 버튼으로 주워요');
+  if (S.stage === NAMWON) parts.push('🍊 주황색 열매 나무를 누르거나 가까이에서 Z(ㅋ) 키를 누르면 감귤을 딸 수 있어요');
+  if (isMonStage(S.stage) && S.monsters.some(m => m.hp > 0)) parts.push((S.stage === SEO ? '🧻 <b style="display:inline;color:#2f6fc4">파란 휴지조각</b>이 돌아다녀요! 공격이 2배 아파요.' : '🧻 버려진 휴지조각이 돌아다녀요!') + ' 가까이 가서 X(ㅌ) 키나 공격 버튼으로 주워요');
   if (parts.length) showBubble(title, parts.join('<br>'));
 }
 
@@ -2639,7 +2824,7 @@ function weatherTick() {
   let d = 0; const parts = [];
   const c = coldDmg();
   if (c) { d += c; parts.push(`❄️ -${c}%`); }
-  if (rainHurts()) { d += RAIN; parts.push(`${snowing() ? '🌨️' : '🌧️'} -${RAIN}%`); }
+  if (rainHurts()) { d += rainDmg(); parts.push(`${snowing() ? '🌨️' : '🌧️'} -${rainDmg()}%`); }
   if (rainHeals()) { d -= UMBRELLA_HEAL; parts.push(`☂️ +${UMBRELLA_HEAL}%`); }   // 우산 제작자: 비 오면 회복
   if (d > 0) damage(d, parts.join(' '));
   else if (d < 0) heal(-d, parts.join(' '));
@@ -2715,7 +2900,7 @@ function updateHud() {
   if (coldDmg()) ic += `<span title="추위: 30초마다 -${coldDmg()}%">❄️</span>`;
   if (S.stage === SEA2 && !seaFree()) ic += `<span title="바다 속: ${DIVE_EVERY}초마다 -${DIVE_DMG}%">🫧</span>`;
   if (S.stage === DEEP && !seaFree()) ic += `<span title="심해 수압: ${DEEP_EVERY}초마다 -${DIVE_DMG}%">🫧💢</span>`;
-  if (rainHurts()) ic += snowing() ? `<span title="눈보라: 30초마다 -${RAIN}%">🌨️</span>` : `<span title="비바람: 30초마다 -${RAIN}%">🌧️</span>`;
+  if (rainHurts()) ic += snowing() ? `<span title="눈보라: 30초마다 -${rainDmg()}%">🌨️</span>` : `<span title="비바람: 30초마다 -${rainDmg()}%">🌧️</span>`;
   if (isNight() && coldDmg()) ic += '<span title="밤이라 추위 2배">🌙</span>';
   if (rainHeals()) ic += `<span title="우산 제작자: 비 오면 30초마다 +${UMBRELLA_HEAL}%">🌂</span>`;
   if (S.danger) ic += `<span title="빠져나오기까지 남은 시간" style="color:#e04848;font-weight:800;font-size:15px">⚠️${Math.ceil(S.danger.left)}</span>`;
@@ -2750,13 +2935,18 @@ function updateHud() {
     setHTML($('#prevBtn'), '◀ 이전으로' + warn);
     setHTML($('#nextBtn'), '다음으로 ▶' + warn);
     $('#prevBtn').disabled = S.stage === 0;
-    $('#nextBtn').disabled = S.stage === mainStages().at(-1);
+    $('#nextBtn').disabled = nextStage(S.stage, 1) === undefined;
+    if (S.stage === SEO) setHTML($('#nextBtn'), '다음으로 ▶<small style="color:#2a9d8f">남원읍</small>');
+    if (S.stage === JUNGMUN) setHTML($('#prevBtn'), '▲ 이전으로');
   }
-  $('#attackBtn').hidden = S.stage !== MON_STAGE;      // 공격 버튼은 중산간에서만
+  $('#attackBtn').hidden = !isMonStage(S.stage);      // 공격 버튼은 중산간에서만
+  $('#downBtn').hidden = S.stage !== SEO;
+  if (S.stage === NAMWON) showFruit();
   $('#attackBtn').disabled = !monsterInReach();         // 몬스터가 닿는 거리에 있을 때만 눌림
   if (els.sky) updateSky();
 }
 $('#attackBtn').onclick = attackMonster;
+$('#downBtn').onclick = goJungmun;
 $('#prevBtn').onclick = () => navMove(-1);
 $('#nextBtn').onclick = () => navMove(1);
 
@@ -2769,27 +2959,30 @@ const REGIONS = [
 ];
 // 키우기: 위가 북쪽. 북쪽 바다(낮음) → 한라산(높음) → 남쪽 서귀포(낮음) 순서로 내려감
 const RPG_REGIONS = [
-  { stage: 0, style: 'left:12%;top:3%;width:55%;height:24%' },
-  { stage: 1, style: 'left:72%;top:13%;width:26%;height:15%' },
-  { stage: 2, style: 'left:24%;top:34%;width:37%;height:17%' },
-  { stage: 3, style: 'left:24%;top:56%;width:37%;height:13%' },
-  { stage: SEO, style: 'left:24%;top:75%;width:37%;height:18%' },
+  { stage: 0, style: 'left:12%;top:2%;width:55%;height:23%' },
+  { stage: 1, style: 'left:72%;top:10%;width:26%;height:15%' },
+  { stage: 2, style: 'left:24%;top:29.5%;width:37%;height:16.5%' },
+  { stage: 3, style: 'left:24%;top:49%;width:37%;height:11%' },
+  { stage: SEO, style: 'left:24%;top:63%;width:37%;height:17%' },
+  { stage: JUNGMUN, style: 'left:24%;top:84%;width:37%;height:14%' },
+  { stage: NAMWON, style: 'left:68%;top:62%;width:30%;height:14%' },
 ];
 const RPG_SHOPS = [
-  { from: 2, name: '제주시 상점', style: 'left:68%;top:36%;width:30%;height:13%' },
-  { from: SEO, name: '서귀포 상점', style: 'left:68%;top:77.5%;width:30%;height:13%' },
+  { from: 2, name: '제주시 상점', style: 'left:68%;top:31.5%;width:30%;height:12%' },
+  { from: SEO, name: '서귀포 상점', style: 'left:68%;top:85%;width:30%;height:12%' },
 ];
 function renderMap() {
   const map = $('#map');
+  map.classList.toggle('rpg', rpg());
   map.innerHTML = `
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
       <g fill="none" stroke="#555" stroke-width="3" vector-effect="non-scaling-stroke">
-        ${(rpg() ? ['67,8 85,8 85,13', '85,28 85,31 42.5,31 42.5,34', '42.5,51 42.5,56', '42.5,69 42.5,75', '61,42.5 68,42.5', '61,84 68,84']
+        ${(rpg() ? ['67,6 85,6 85,10', '85,25 85,27.5 42.5,27.5 42.5,29.5', '42.5,46 42.5,49', '42.5,60 42.5,63', '42.5,80 42.5,84', '61,37.5 68,37.5', '61,69 68,69', '61,75 64.5,75 64.5,91 68,91']
                  : ['67,17 85,17 85,24', '85,39 85,57.5 66,57.5', '50.5,65 50.5,80']).map(p => `<polyline points="${p}" vector-effect="non-scaling-stroke"/>`).join('')}
       </g>
     </svg>
     ${rpg()   // 키우기: 가운데(한라산)가 높고 위아래로 갈수록 낮음
-      ? '<div class="alt"><span>해발<wbr>고도<br>낮음</span><div class="line" style="flex:2.1"></div><span>해발<wbr>고도<br>높음</span><div class="line up"></div><span>해발<wbr>고도<br>낮음</span></div>'
+      ? '<div class="alt"><span>해발<wbr>고도<br>낮음</span><div class="line" style="flex:1.2"></div><span>해발<wbr>고도<br>높음</span><div class="line up"></div><span>해발<wbr>고도<br>낮음</span></div>'
       : '<div class="alt"><span>해발<wbr>고도<br>낮음 ▲</span><div class="line"></div><span>▼ 높음</span></div>'}`;
   const curDong = S.stage === 0 ? zoneOf(S.char.x) : -1;
   (rpg() ? RPG_REGIONS : REGIONS).forEach(r => {
