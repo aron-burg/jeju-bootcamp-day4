@@ -264,7 +264,7 @@
   .map svg { position:absolute; inset:0; width:100%; height:100%; }
   .region { position:absolute; border:3px solid #555; border-radius:6px; background:#fff; display:flex; flex-direction:column;
             align-items:center; justify-content:center; gap:4px; font-weight:800; padding:6px; font-size:15px; }
-  .map.rpg .region { gap:1px; line-height:1.2; padding-top:2px; padding-bottom:2px; }
+  .map.rpg .region { gap:1px; line-height:1.2; text-align:center; padding-left:2px; padding-right:2px; padding-top:2px; padding-bottom:2px; }
   .region.clickable { cursor:pointer; }
   .region.clickable:hover { background:#fff4e6; }
   .region.current { background:#ffe8cc; border-color:var(--accent); }
@@ -344,7 +344,7 @@
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
         • 🌶️ <b>매운맛</b>은 재미와 규칙이 거의 같지만 휴지조각 몬스터가 4마리! 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
         • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 한라산 다음에는 감귤나무가 있는 <b>서귀포 중산간</b>이 있어요. 제주시 중산간 상점에서는 장비와 음식을, 서귀포 중산간 상점에서는 음식을 살 수 있고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
-        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. (우산 제작자는 세 곳에서 2배로 회복해요)<br>
+        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. 중문 입구의 오른쪽 끝으로 가면 <b>서귀포 시내</b>예요. 이곳도 비가 오면 체력이 2배로 줄어요. (우산 제작자는 이 네 곳에서 2배로 회복해요)<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
         • ⌨️ 키보드로도 할 수 있어요! <b>방향키</b>를 누르고 있으면 걷고, 수집물에 닿았을 때 <b>Z(ㅋ)</b>를 누르면 주워요.<br>
         • ⛰️ 중산간은 돌담으로 2층, 한라산은 절벽으로 3층이에요. <b>계단 등산로</b>로 오르내리거나, 돌담·절벽 앞에서 <b>Alt</b> 키로 뛰어넘어요.<br>
@@ -572,7 +572,9 @@ const STAGES = [
   { name:'남원읍', icon:'🧺', label:'7', ground:'transparent', art:'orchard', decor:[], items:[] },
   // 남원읍 오른쪽의 해안 (키우기 모드에만): 규칙은 김녕 바닷가와 같고 수집물·비밀 바다는 없음
   { name:'성산 일출봉', icon:'🌄', label:'8', ground:'linear-gradient(#3f9ad2 0%, #74c0e6 45%, #f3e2b3 46%, #ead39a 100%)',
-    decor:[['🌊',22,47],['🌊',70,52],['🦀',88,92]], items:[] },
+    decor:[['⛵',20,38],['🌊',36,50],['🌊',75,48],['🦀',88,92]], items:[] },   // 배는 그림일 뿐 (비밀 바다로 가지 않음)
+  // 중문 입구 오른쪽 (키우기 모드에만): 도시와 시골이 섞인 곳
+  { name:'서귀포 시내', icon:'🏙️', label:'9', ground:'transparent', art:'seogwipo', decor:[], items:[] },
 ];
 const SEA2 = 5;                        // 비밀 스테이지 2-1 번호
 const BOAT = { x: 20, y: 38 };         // 김녕 바닷가 배(⛵) 위치
@@ -593,13 +595,14 @@ const HAENYEO_TALK = [
 const MAIN = 4;   // 진행도·도감·지도에 쓰는 정규 스테이지 수 (비밀 스테이지 제외)
 const CABIN = 4;  // 비밀 스테이지 번호
 const SEO = 8;    // 5스테이지 서귀포 중산간 (키우기 모드에만)
-const JUNGMUN = 9, NAMWON = 10, SEONGSAN = 11;   // 6스테이지 중문 입구, 7스테이지 남원읍, 8스테이지 성산 일출봉 (키우기 모드에만)
+const JUNGMUN = 9, NAMWON = 10, SEONGSAN = 11, SEOGWIPO = 12;   // 6스테이지 중문 입구, 7스테이지 남원읍, 8스테이지 성산 일출봉, 9스테이지 서귀포 시내 (키우기 모드에만)
 function isCoast(s) { return s === 1 || s === SEONGSAN; }   // 바다·해안도로 규칙이 있는 곳
 function isMid(s) { return s === 2 || s === SEO; }                          // 제주시·서귀포 중산간: 돌담, 추위, 오두막, 상점이 같음
-function mainStages() { return rpg() ? [0, 1, 2, 3, SEO, JUNGMUN, NAMWON, SEONGSAN] : [0, 1, 2, 3]; }  // 비밀이 아닌 지역 모두 (비가 올 수 있는 곳)
+function mainStages() { return rpg() ? [0, 1, 2, 3, SEO, JUNGMUN, NAMWON, SEONGSAN, SEOGWIPO] : [0, 1, 2, 3]; }  // 비밀이 아닌 지역 모두 (비가 올 수 있는 곳)
 // 이전(-1)·다음(1) 지역. 서귀포 중산간의 다음은 남원읍이고, 중문 입구는 아래쪽 끝으로 따로 감
 function nextStage(s, dir) {
-  if (s === JUNGMUN) return dir < 0 ? SEO : undefined;
+  if (s === JUNGMUN) return dir < 0 ? SEO : SEOGWIPO;
+  if (s === SEOGWIPO) return dir < 0 ? JUNGMUN : undefined;
   if (s === NAMWON) return dir < 0 ? SEO : SEONGSAN;
   if (s === SEONGSAN) return dir < 0 ? NAMWON : undefined;
   if (s === SEO) return dir < 0 ? 3 : NAMWON;
@@ -683,9 +686,9 @@ function nightTick() {   // 밤이 시작되는 순간 한 번 알림
 }
 function rainHeals() { return S.job === 'umbrella' && !STAGES[S.stage].secret && S.stage === S.rain; }
 
-const COLD = [0, 0, 5, 10, 0, 0, 0, 0, 5, 0, 0, 0];   // 30초당 추위 감소량 (비밀 스테이지는 날씨 영향 없음)
+const COLD = [0, 0, 5, 10, 0, 0, 0, 0, 5, 0, 0, 0, 0];   // 30초당 추위 감소량 (비밀 스테이지는 날씨 영향 없음)
 const RAIN = 5;               // 30초당 비바람 감소량
-function rainMul() { return [JUNGMUN, NAMWON, SEONGSAN].includes(S.stage) ? 2 : 1; }   // 중문 입구·남원읍·성산 일출봉은 비가 많이 와서 2배
+function rainMul() { return [JUNGMUN, NAMWON, SEONGSAN, SEOGWIPO].includes(S.stage) ? 2 : 1; }   // 중문 입구·남원읍·성산 일출봉·서귀포 시내는 비가 많이 와서 2배
 function rainDmg() { return RAIN * rainMul(); }
 function rainHeal() { return UMBRELLA_HEAL * rainMul(); }   // 우산 제작자의 회복도 겹쳐서 2배
 const SPEED = 260;            // 걷는 속도 (px/초)
@@ -1454,7 +1457,7 @@ function treeSVG(k, color, edge, shine) {
 }
 
 /* ---------------- 남원읍 과수원: 나무 10그루 (빨강 3 · 주황 4 · 노랑 3). 지나갈 수 없고, 주황색에서만 감귤을 땀 ---------------- */
-const ARRIVE = { [JUNGMUN]: { x: 50, y: 46 }, [NAMWON]: { x: 9, y: 70 } };   // 들어온 쪽에서 시작: 중문 입구는 위, 남원읍은 왼쪽
+const ARRIVE = { [JUNGMUN]: { x: 50, y: 46 }, [NAMWON]: { x: 9, y: 70 }, [SEOGWIPO]: { x: 9, y: 70 } };   // 들어온 쪽에서 시작: 중문 입구는 위, 남원읍·서귀포 시내는 왼쪽
 const FRUIT_TREES = [
   { x: 30, y: 46, c: 'red' }, { x: 54, y: 46, c: 'orange' }, { x: 78, y: 46, c: 'yellow' },
   { x: 22, y: 65, c: 'orange' }, { x: 44, y: 65, c: 'yellow' }, { x: 66, y: 65, c: 'red' }, { x: 88, y: 65, c: 'orange' },
@@ -1503,6 +1506,22 @@ function pickNearTree() {
   if (near) pickTangerine(near.i);
 }
 
+// 낮은 돌담을 두른 밭 (중문 입구와 서귀포 시내에서 씀)
+function fieldSVG(x0, x1, y0, y1, rows, c, leaf) {
+  let crops = '';
+  crops += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8" fill="${c}"/>`;
+  for (let r = 0; r < rows; r++) {
+    const y = y0 + (r + .62) * (y1 - y0) / rows;
+    crops += `<rect x="${x0 + 8}" y="${y}" width="${x1 - x0 - 16}" height="4" rx="2" fill="#000" opacity=".13"/>`;
+    for (let x = x0 + 18; x < x1 - 12; x += 24) crops += `<path d="M${x} ${y} q-9 -5 -9 -14 q8 2 9 10 q1 -11 9 -13 q1 11 -9 17 Z" fill="${leaf}"/>`;
+  }
+  for (let i = 0, x = x0 - 6; x < x1; i++) {   // 밭을 두른 낮은 돌담
+    const w = 15 + prand(i + x0 + y0) * 11;
+    crops += `<rect x="${x}" y="${y0 - 12}" width="${w - 1.5}" height="14" rx="5" fill="${['#5b5e63', '#4a4d52', '#6b6e73'][i % 3]}"/>`; x += w;
+  }
+  return crops;
+}
+
 // 6스테이지 중문 입구: 밭과 돌담, 초가집이 있는 시골. 멀리 도시가 보임
 function artCountry() {
   let city = '';
@@ -1514,18 +1533,7 @@ function artCountry() {
     x += w + 2 + prand(i + 6100) * 7;
   }
   let crops = '';
-  const field = (x0, x1, y0, y1, rows, c, leaf) => {
-    crops += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8" fill="${c}"/>`;
-    for (let r = 0; r < rows; r++) {
-      const y = y0 + (r + .62) * (y1 - y0) / rows;
-      crops += `<rect x="${x0 + 8}" y="${y}" width="${x1 - x0 - 16}" height="4" rx="2" fill="#000" opacity=".13"/>`;
-      for (let x = x0 + 18; x < x1 - 12; x += 24) crops += `<path d="M${x} ${y} q-9 -5 -9 -14 q8 2 9 10 q1 -11 9 -13 q1 11 -9 17 Z" fill="${leaf}"/>`;
-    }
-    for (let i = 0, x = x0 - 6; x < x1; i++) {   // 밭을 두른 낮은 돌담
-      const w = 15 + prand(i + x0 + y0) * 11;
-      crops += `<rect x="${x}" y="${y0 - 12}" width="${w - 1.5}" height="14" rx="5" fill="${['#5b5e63', '#4a4d52', '#6b6e73'][i % 3]}"/>`; x += w;
-    }
-  };
+  const field = (...a) => { crops += fieldSVG(...a); };
   field(40, 385, 405, 520, 3, '#8a6440', '#5fa63f');
   field(625, 965, 405, 520, 3, '#95704a', '#7cb84c');
   field(30, 350, 580, 690, 3, '#95704a', '#88bf52');
@@ -1561,6 +1569,56 @@ function artCountry() {
       <text x="24" y="26" font-size="20" font-weight="800" fill="#5a3a1c" text-anchor="middle">중문</text>
     </g>
     ${crops}${tufts}
+  </svg>`;
+}
+
+// 9스테이지 서귀포 시내: 왼쪽은 건물과 보도가 있는 도시, 오른쪽은 집과 밭이 있는 시골. 뒤로 한라산이 보임
+function artSeogwipo() {
+  let far = '', near = '';
+  for (let i = 0, x = -8; x < 600; i++) {
+    const w = 30 + prand(i + 7400) * 26, h = 70 + prand(i + 7450) * 70 * (1 - x / 900);
+    far += `<rect x="${x}" y="${258 - h}" width="${w + 1}" height="${h}" fill="${i % 2 ? '#a3b7ca' : '#b4c5d5'}"/>`; x += w;
+  }
+  const walls = ['#e9d8c0', '#c98f78', '#8fa6bd', '#dfe3e6', '#d2b48a', '#7f95a8', '#e6c98f'];
+  const signs = ['#e0564a', '#2f9e8f', '#f0a02e', '#4b7fd1'];
+  for (let i = 0, x = 6; x < 560; i++) {   // 길가의 건물: 위층 창문과 1층 가게
+    const w = 62 + prand(i + 7500) * 30, h = (118 + prand(i + 7550) * 62) * (1 - x / 1300), y = 330 - h;
+    near += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${walls[i % 7]}"/><rect x="${x - 2}" y="${y - 5}" width="${w + 4}" height="7" fill="#5f6770"/><rect x="${x + w * .86}" y="${y}" width="${w * .14}" height="${h}" fill="#000" opacity=".12"/>`;
+    for (let wy = y + 12; wy < 284; wy += 21) for (let wx = x + 8; wx < x + w * .86 - 11; wx += 17)
+      near += `<rect x="${wx}" y="${wy}" width="10" height="12" fill="${prand(wx * 3 + wy) < .4 ? '#ffe7a0' : '#d8ecf8'}" stroke="#5f6770" stroke-width="1"/>`;
+    near += `<rect x="${x + 5}" y="302" width="${w * .5}" height="28" fill="#bfe3f5" stroke="#5f6770" stroke-width="1.5"/><rect x="${x + w * .64}" y="304" width="14" height="26" fill="#6b4a30"/><rect x="${x + 2}" y="293" width="${w * .82}" height="9" rx="2" fill="${signs[i % 4]}"/>`;
+    x += w + 6;
+  }
+  const house = (x, y, roof) => `<g transform="translate(${x} ${y})"><rect x="0" y="32" width="100" height="52" fill="#efe3c8"/><polygon points="-11,34 16,4 84,4 111,34" fill="${roof}"/><rect x="40" y="46" width="22" height="38" fill="#7a4e2b"/><rect x="10" y="46" width="20" height="17" fill="#bfe3f5" stroke="#fff" stroke-width="3"/><rect x="72" y="46" width="18" height="17" fill="#bfe3f5" stroke="#fff" stroke-width="3"/></g>`;
+  const tree = (x, y, fruit, r = 24) => `<rect x="${x - 4}" y="${y - 20}" width="8" height="22" fill="#7a5230"/><ellipse cx="${x}" cy="${y - 34}" rx="${r}" ry="${r * .95}" fill="#3f8a3f"/><ellipse cx="${x - 6}" cy="${y - 41}" rx="${r * .5}" ry="${r * .4}" fill="#62ab55"/>` +
+    (fruit ? [[-12, -30], [0, -42], [11, -33], [2, -24]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="4" fill="#ff9420"/>`).join('') : '');
+  const lamp = x => `<rect x="${x}" y="292" width="5" height="78" fill="#4d545c"/><path d="M${x + 2} 294 q2 -14 22 -13" stroke="#4d545c" stroke-width="4" fill="none"/><ellipse cx="${x + 26}" cy="283" rx="9" ry="4.5" fill="#ffe9a8"/>`;
+  let tiles = '', tufts = '';
+  for (let y = 474; y < 720; y += 34) tiles += `<path d="M-10 ${y} H${448 - (y - 450) * .16}" stroke="#b3aa9b" stroke-width="2"/>`;
+  for (let x = 30; x < 440; x += 48) tiles += `<path d="M${x} 450 V730" stroke="#b3aa9b" stroke-width="2" opacity=".7"/>`;
+  for (let i = 0; i < 40; i++) {
+    const x = 470 + prand(i + 7600) * 520, y = 468 + prand(i + 7650) * 250;
+    tufts += `<path d="M${x} ${y} l3 -11 l3 11 l4 -8 l2 8" stroke="#5c8c36" stroke-width="2" fill="none"/>`;
+  }
+  return `<svg class="art" viewBox="0 0 1000 720" preserveAspectRatio="none">
+    <path d="M120 250 Q330 190 470 122 Q505 98 540 100 Q566 112 592 100 Q630 104 668 130 Q800 200 1010 246 Z" fill="#8aa7b5" opacity=".75"/>
+    <path d="M470 122 Q505 98 540 100 Q566 112 592 100 Q630 104 668 130 Q640 128 618 138 Q590 124 560 138 Q520 122 470 122 Z" fill="#fff" opacity=".7"/>
+    ${far}
+    <path d="M540 262 Q650 190 770 246 Q880 180 1010 236 L1010 340 L540 340 Z" fill="#86ab57"/>
+    <path d="M-10 254 H560 Q700 262 1010 258 V730 H-10 Z" fill="#a9cb72"/>
+    ${near}
+    ${tree(628, 330, true)}${tree(684, 322, true)}${house(730, 246, '#d0693f')}${tree(872, 326, true)}${house(892, 250, '#3f7fae')}
+    <rect x="-10" y="330" width="1020" height="42" fill="#cfc7b8"/><path d="M560 330 H1010 V372 H600 Z" fill="#b9d37f"/>
+    ${[70, 230, 390].map(lamp).join('')}
+    <rect x="-10" y="372" width="1020" height="66" fill="#565b62"/><rect x="-10" y="370" width="1020" height="4" fill="#e6e1d6"/><rect x="-10" y="436" width="1020" height="5" fill="#e6e1d6"/>
+    <path d="M-10 405 H1010" stroke="#f4d35e" stroke-width="4" stroke-dasharray="36 24"/>
+    ${Array.from({ length: 6 }, (_, i) => `<rect x="${466 + i * 17}" y="376" width="9" height="58" fill="#fff" opacity=".9"/>`).join('')}
+    <path d="M-10 441 H450 Q440 590 400 730 H-10 Z" fill="#d6cdbd"/>${tiles}
+    <path d="M450 441 Q440 590 400 730" stroke="#8f8779" stroke-width="7" fill="none"/>
+    ${tree(60, 520, false, 27)}${tree(200, 520, false, 27)}${tree(340, 520, false, 27)}
+    <g fill="#9a6a3c"><rect x="105" y="500" width="54" height="7" rx="3"/><rect x="105" y="488" width="54" height="6" rx="3"/><rect x="111" y="506" width="5" height="13"/><rect x="148" y="506" width="5" height="13"/><rect x="245" y="500" width="54" height="7" rx="3"/><rect x="245" y="488" width="54" height="6" rx="3"/><rect x="251" y="506" width="5" height="13"/><rect x="288" y="506" width="5" height="13"/></g>
+    ${tufts}
+    ${fieldSVG(540, 960, 490, 575, 2, '#8a6440', '#5fa63f')}${fieldSVG(520, 940, 625, 705, 2, '#95704a', '#7cb84c')}
   </svg>`;
 }
 
@@ -1875,7 +1933,7 @@ function renderStage() {
   if (rpg() && !cloudy) { stars = document.createElement('div'); stars.className = 'stars'; sky.prepend(stars); }
   scene.appendChild(sky);
   if (s === 0) scene.insertAdjacentHTML('beforeend', artSkyline());   // 도시 풍경 (하늘 앞, 땅 뒤)
-  if (st.art) scene.insertAdjacentHTML('beforeend', { pasture: artPasture, country: artCountry, orchard: artOrchard, halla: artHalla, cabin: artCabin, undersea: artUndersea, deep: artDeep, shop: artShop }[st.art]());
+  if (st.art) scene.insertAdjacentHTML('beforeend', { pasture: artPasture, country: artCountry, orchard: artOrchard, seogwipo: artSeogwipo, halla: artHalla, cabin: artCabin, undersea: artUndersea, deep: artDeep, shop: artShop }[st.art]());
 
   if (WALLS[s]) scene.insertAdjacentHTML('beforeend', artWalls(s));   // 돌담·절벽과 계단 등산로
 
@@ -2325,7 +2383,7 @@ function edgeNav() {
     else if (S.stage === SEA2 && x >= EDGE_R) navMove(1);
     return;
   }
-  if (S.stage === JUNGMUN) { if (y <= EDGE_TOP) navMove(-1); return; }   // 중문 입구: 위쪽 끝으로 서귀포 중산간에 돌아감
+  if (S.stage === JUNGMUN) { if (y <= EDGE_TOP) navMove(-1); else if (x >= EDGE_R) navMove(1); return; }   // 중문 입구: 위쪽 끝 = 서귀포 중산간, 오른쪽 끝 = 서귀포 시내
   if (S.stage === SEO && y >= EDGE_BOTTOM) { goJungmun(); return; }
   if (x <= EDGE_L) navMove(-1);
   else if (x >= EDGE_R) navMove(1);
@@ -2994,16 +3052,17 @@ const REGIONS = [
 const RPG_REGIONS = [
   { stage: 0, style: 'left:12%;top:2%;width:55%;height:23%' },
   { stage: 1, style: 'left:72%;top:10%;width:26%;height:15%' },
-  { stage: 2, style: 'left:24%;top:29.5%;width:37%;height:16.5%' },
-  { stage: 3, style: 'left:24%;top:49%;width:37%;height:11%' },
-  { stage: SEO, style: 'left:24%;top:63%;width:37%;height:17%' },
-  { stage: JUNGMUN, style: 'left:24%;top:84%;width:37%;height:14%' },
-  { stage: NAMWON, style: 'left:67%;top:62%;width:31%;height:16%' },
-  { stage: SEONGSAN, style: 'left:67%;top:82%;width:31%;height:16%' },
+  { stage: 2, style: 'left:13%;top:28.5%;width:42%;height:11.5%' },
+  { stage: 3, style: 'left:13%;top:43%;width:42%;height:10.5%' },
+  { stage: SEO, style: 'left:13%;top:56.5%;width:30%;height:14.5%' },
+  { stage: NAMWON, style: 'left:45%;top:56.5%;width:26%;height:14.5%' },
+  { stage: SEONGSAN, style: 'left:73%;top:56.5%;width:25%;height:14.5%' },
+  { stage: JUNGMUN, style: 'left:13%;top:74%;width:42%;height:10.5%' },
+  { stage: SEOGWIPO, style: 'left:13%;top:87.5%;width:42%;height:10.5%' },
 ];
 const RPG_SHOPS = [
-  { from: 2, name: '제주시 상점', style: 'left:67%;top:31.5%;width:31%;height:12%' },
-  { from: SEO, name: '서귀포 상점', style: 'left:67%;top:47.5%;width:31%;height:11.5%' },
+  { from: 2, name: '제주시 상점', style: 'left:67%;top:28.5%;width:31%;height:11.5%' },
+  { from: SEO, name: '서귀포 상점', style: 'left:67%;top:42.5%;width:31%;height:11%' },
 ];
 function renderMap() {
   const map = $('#map');
@@ -3011,12 +3070,12 @@ function renderMap() {
   map.innerHTML = `
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
       <g fill="none" stroke="#555" stroke-width="3" vector-effect="non-scaling-stroke">
-        ${(rpg() ? ['67,6 85,6 85,10', '85,25 85,27.5 42.5,27.5 42.5,29.5', '42.5,46 42.5,49', '42.5,60 42.5,63', '42.5,80 42.5,84', '61,37.5 67,37.5', '61,72 67,72', '61,66.5 64,66.5 64,53 67,53', '82.5,78 82.5,82']
+        ${(rpg() ? ['67,6 85,6 85,10', '85,25 85,26.8 28,26.8 28,28.5', '28,40 28,43', '28,53.5 28,56.5', '28,71 28,74', '28,84.5 28,87.5', '43,64 45,64', '71,64 73,64', '55,34 67,34', '38,56.5 38,55 61,55 61,48 67,48']
                  : ['67,17 85,17 85,24', '85,39 85,57.5 66,57.5', '50.5,65 50.5,80']).map(p => `<polyline points="${p}" vector-effect="non-scaling-stroke"/>`).join('')}
       </g>
     </svg>
     ${rpg()   // 키우기: 가운데(한라산)가 높고 위아래로 갈수록 낮음
-      ? '<div class="alt"><span>해발<wbr>고도<br>낮음</span><div class="line" style="flex:1.2"></div><span>해발<wbr>고도<br>높음</span><div class="line up"></div><span>해발<wbr>고도<br>낮음</span></div>'
+      ? '<div class="alt"><span>해발<wbr>고도<br>낮음</span><div class="line" style="flex:.93"></div><span>해발<wbr>고도<br>높음</span><div class="line up"></div><span>해발<wbr>고도<br>낮음</span></div>'
       : '<div class="alt"><span>해발<wbr>고도<br>낮음 ▲</span><div class="line"></div><span>▼ 높음</span></div>'}`;
   const curDong = S.stage === 0 ? zoneOf(S.char.x) : -1;
   (rpg() ? RPG_REGIONS : REGIONS).forEach(r => {
