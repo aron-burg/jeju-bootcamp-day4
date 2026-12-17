@@ -40,7 +40,7 @@
   .hp-wrap { display:flex; align-items:center; gap:6px; position:relative; flex-wrap:wrap; }
   .hp-bar { width:clamp(80px,16vw,150px); height:16px; background:#e9e4dc; border-radius:9px; overflow:hidden;
             border:2px solid #fff; box-shadow:0 1px 0 rgba(0,0,0,.15); }
-  .hp-fill { height:100%; background:linear-gradient(90deg,#ff6b6b,#ff9f43); transition:width .3s; }
+  .hp-fill { height:100%; background:#35b35a; transition:width .3s, background-color .3s; }
   .hp-text { font-weight:800; min-width:44px; }
   .status-icons { font-size:20px; letter-spacing:2px; }
   .hp-float { position:absolute; left:0; top:24px; color:var(--danger); font-weight:800; font-size:14px;
@@ -2130,6 +2130,7 @@ function answerQuiz(btn, opt) {
 /* ---------------- HUD ---------------- */
 function updateHud() {
   $('#hpFill').style.width = S.hp + '%';
+  $('#hpFill').style.backgroundColor = S.hp <= 33 ? '#e04848' : S.hp <= 66 ? '#f5c518' : '#35b35a';   // 33% 이하 빨강 · 66% 이하 노랑 · 그 위 초록
   setHTML($('#hpText'), S.hp + '%');
   let ic = '';
   // 오두막 안에서는 추위·비바람 아이콘 없음 (비바람은 rainHurts()가 오두막을 제외)
