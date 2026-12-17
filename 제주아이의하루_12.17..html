@@ -290,6 +290,9 @@
     #shopModal .modal-actions, #bagModal .modal-actions { padding:6px 0 10px; }
     .map { height:360px; }
     .region { font-size:12px; padding:3px; text-align:center; }
+    .map.rpg .region { font-size:11px; }
+    .map.rpg .region.shop { font-size:10.5px; padding:2px 0; white-space:nowrap; letter-spacing:-.4px; }
+    .map.rpg .here { font-size:10px; white-space:nowrap; }
     .dongs button { font-size:11px; padding:3px 5px; }
     .alt { width:30px; left:2px; font-size:10px; }
   }
@@ -341,7 +344,7 @@
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
         • 🌶️ <b>매운맛</b>은 재미와 규칙이 거의 같지만 휴지조각 몬스터가 4마리! 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
         • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 한라산 다음에는 감귤나무가 있는 <b>서귀포 중산간</b>이 있어요. 제주시 중산간 상점에서는 장비와 음식을, 서귀포 중산간 상점에서는 음식을 살 수 있고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
-        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요.<br>
+        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. (우산 제작자는 세 곳에서 2배로 회복해요)<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
         • ⌨️ 키보드로도 할 수 있어요! <b>방향키</b>를 누르고 있으면 걷고, 수집물에 닿았을 때 <b>Z(ㅋ)</b>를 누르면 주워요.<br>
         • ⛰️ 중산간은 돌담으로 2층, 한라산은 절벽으로 3층이에요. <b>계단 등산로</b>로 오르내리거나, 돌담·절벽 앞에서 <b>Alt</b> 키로 뛰어넘어요.<br>
@@ -567,6 +570,9 @@ const STAGES = [
   // 서귀포 중산간에서 갈라지는 두 지역 (키우기 모드에만): 아래쪽 = 중문 입구, 오른쪽 = 남원읍
   { name:'중문 입구', icon:'🏡', label:'6', ground:'transparent', art:'country', decor:[], items:[] },
   { name:'남원읍', icon:'🧺', label:'7', ground:'transparent', art:'orchard', decor:[], items:[] },
+  // 남원읍 오른쪽의 해안 (키우기 모드에만): 규칙은 김녕 바닷가와 같고 수집물·비밀 바다는 없음
+  { name:'성산 일출봉', icon:'🌄', label:'8', ground:'linear-gradient(#3f9ad2 0%, #74c0e6 45%, #f3e2b3 46%, #ead39a 100%)',
+    decor:[['🌊',22,47],['🌊',70,52],['🦀',88,92]], items:[] },
 ];
 const SEA2 = 5;                        // 비밀 스테이지 2-1 번호
 const BOAT = { x: 20, y: 38 };         // 김녕 바닷가 배(⛵) 위치
@@ -587,12 +593,15 @@ const HAENYEO_TALK = [
 const MAIN = 4;   // 진행도·도감·지도에 쓰는 정규 스테이지 수 (비밀 스테이지 제외)
 const CABIN = 4;  // 비밀 스테이지 번호
 const SEO = 8;    // 5스테이지 서귀포 중산간 (키우기 모드에만)
-const JUNGMUN = 9, NAMWON = 10;   // 6스테이지 중문 입구, 7스테이지 남원읍 (키우기 모드에만)
+const JUNGMUN = 9, NAMWON = 10, SEONGSAN = 11;   // 6스테이지 중문 입구, 7스테이지 남원읍, 8스테이지 성산 일출봉 (키우기 모드에만)
+function isCoast(s) { return s === 1 || s === SEONGSAN; }   // 바다·해안도로 규칙이 있는 곳
 function isMid(s) { return s === 2 || s === SEO; }                          // 제주시·서귀포 중산간: 돌담, 추위, 오두막, 상점이 같음
-function mainStages() { return rpg() ? [0, 1, 2, 3, SEO, JUNGMUN, NAMWON] : [0, 1, 2, 3]; }  // 비밀이 아닌 지역 모두 (비가 올 수 있는 곳)
+function mainStages() { return rpg() ? [0, 1, 2, 3, SEO, JUNGMUN, NAMWON, SEONGSAN] : [0, 1, 2, 3]; }  // 비밀이 아닌 지역 모두 (비가 올 수 있는 곳)
 // 이전(-1)·다음(1) 지역. 서귀포 중산간의 다음은 남원읍이고, 중문 입구는 아래쪽 끝으로 따로 감
 function nextStage(s, dir) {
-  if (s === JUNGMUN || s === NAMWON) return dir < 0 ? SEO : undefined;
+  if (s === JUNGMUN) return dir < 0 ? SEO : undefined;
+  if (s === NAMWON) return dir < 0 ? SEO : SEONGSAN;
+  if (s === SEONGSAN) return dir < 0 ? NAMWON : undefined;
   if (s === SEO) return dir < 0 ? 3 : NAMWON;
   const order = rpg() ? [0, 1, 2, 3, SEO] : [0, 1, 2, 3];
   return order[order.indexOf(s) + dir];
@@ -674,9 +683,11 @@ function nightTick() {   // 밤이 시작되는 순간 한 번 알림
 }
 function rainHeals() { return S.job === 'umbrella' && !STAGES[S.stage].secret && S.stage === S.rain; }
 
-const COLD = [0, 0, 5, 10, 0, 0, 0, 0, 5, 0, 0];   // 30초당 추위 감소량 (비밀 스테이지는 날씨 영향 없음)
+const COLD = [0, 0, 5, 10, 0, 0, 0, 0, 5, 0, 0, 0];   // 30초당 추위 감소량 (비밀 스테이지는 날씨 영향 없음)
 const RAIN = 5;               // 30초당 비바람 감소량
-function rainDmg() { return S.stage === JUNGMUN || S.stage === NAMWON ? RAIN * 2 : RAIN; }   // 중문 입구·남원읍은 비가 많이 와서 2배
+function rainMul() { return [JUNGMUN, NAMWON, SEONGSAN].includes(S.stage) ? 2 : 1; }   // 중문 입구·남원읍·성산 일출봉은 비가 많이 와서 2배
+function rainDmg() { return RAIN * rainMul(); }
+function rainHeal() { return UMBRELLA_HEAL * rainMul(); }   // 우산 제작자의 회복도 겹쳐서 2배
 const SPEED = 260;            // 걷는 속도 (px/초)
 const GOALS = [6, 3, 3, 3];   // 스테이지별 목표 개수
 const QUIZ_TRIES = 2;
@@ -745,11 +756,11 @@ function planPath(p, t) {
 /* ---------------- 2스테이지 바다 수영 (재미·매운맛 난이도) ---------------- */
 // 땅(top 28%, 높이 72%)의 위쪽 45.5%가 파란 바다 → 장면 기준 y < 약 60.8%
 const SEA_Y = 28 + 72 * 0.455;
-function inSea(x, y) { return S.stage === 1 && S.diff !== 'practice' && y < SEA_Y; }   // 수영 감속 대상
+function inSea(x, y) { return isCoast(S.stage) && S.diff !== 'practice' && y < SEA_Y; }   // 수영 감속 대상
 function seaFree() { return S.job === 'swimmer' || !!S.bought.suit; }              // 바다에서 느려지지도 숨이 차지도 않음 (수영선수·잠수복)
-function inSeaArea(y) { return S.stage === 1 && y < SEA_Y; }                     // 난이도와 상관없이 바다 부분
+function inSeaArea(y) { return isCoast(S.stage) && y < SEA_Y; }                     // 난이도와 상관없이 바다 부분
 const BIKE_SEA_MSG = ['🚲 자전거로는 바다에 들어갈 수 없어요', '상점에서 자전거를 팔면 다시 들어갈 수 있어요.'];
-function seaRough() { return S.stage === 1 && S.rain === 1; }                    // 비가 오면 파도가 거셈 → 바다 금지
+function seaRough() { return isCoast(S.stage) && S.rain === S.stage; }                    // 비가 오면 파도가 거셈 → 바다 금지
 
 /* ---------------- 2스테이지 해안도로 · 횡단보도 · 보행자 신호 ---------------- */
 // 모래사장(y 약 61~97%) 가운데를 가로지르는 도로 2개. cws: 도로마다 횡단보도 3개의 가운데 x(%)
@@ -767,7 +778,7 @@ function nearRoad(p, m) {   // 도로(위아래 m% 여유)나 신호등 상자 �
 
 // 이번 걸음(이전 위치 → 지금 위치)이 도로를 지났다면 규칙 검사
 function checkCrossing(px, py) {
-  if (S.stage !== 1 || !S.running) return;
+  if (!isCoast(S.stage) || !S.running) return;
   const cx = S.char.x, cy = S.char.y, lo = Math.min(py, cy), hi = Math.max(py, cy);
   for (const r of roads()) {
     if (hi < r.y0 || lo > r.y1) continue;
@@ -1553,6 +1564,27 @@ function artCountry() {
   </svg>`;
 }
 
+// 8스테이지 성산 일출봉: 바다 위에 솟은 봉우리. 꼭대기가 왕관처럼 들쭉날쭉하고 옆은 가파른 절벽
+function artSeongsan() {
+  let lines = '', bush = '';
+  for (let i = 0; i < 26; i++) {   // 절벽의 세로 결
+    const x = 500 + i * 15.5 + prand(i + 7000) * 8, y = 118 + prand(i + 7050) * 34;
+    lines += `<path d="M${x} ${y} q${prand(i + 7100) * 10 - 5} 45 ${(x - 690) * .07} ${72 + prand(i + 7150) * 38}" stroke="${i % 3 ? '#6b5f4c' : '#cdbb94'}" stroke-width="${2 + prand(i + 7200) * 3}" fill="none" opacity=".5"/>`;
+  }
+  for (let i = 0; i < 22; i++) bush += `<ellipse cx="${430 + i * 26}" cy="${240 - Math.sin(i / 21 * Math.PI) * 14 + prand(i + 7250) * 8}" rx="${16 + prand(i + 7300) * 9}" ry="9" fill="${i % 2 ? '#5f9646' : '#4d8239'}"/>`;
+  return `<svg class="art" viewBox="0 0 1000 720" preserveAspectRatio="none">
+    <ellipse cx="700" cy="268" rx="345" ry="17" fill="#1f5f86" opacity=".35"/>
+    <path d="M330 262 Q400 228 466 218 L930 222 Q1000 236 1040 262 Z" fill="#7fb257"/>
+    <path d="M440 254 Q478 170 500 112 L514 98 L528 108 L546 86 L562 99 L584 80 L602 94 L626 78 L650 92 L676 80 L700 94 L728 78 L752 92 L778 80 L800 95 L824 84 L842 101 L862 93 L882 116 Q908 180 958 254 Z" fill="#9c8a68"/>
+    <path d="M500 112 L514 98 L528 108 L546 86 L562 99 L584 80 L602 94 L626 78 L650 92 L676 80 L700 94 L728 78 L752 92 L778 80 L800 95 L824 84 L842 101 L862 93 L882 116 Q840 122 806 114 Q760 130 700 116 Q640 130 590 115 Q540 128 500 112 Z" fill="#6fa64c"/>
+    <path d="M806 114 Q840 122 882 116 Q908 180 958 254 L838 254 Q832 170 806 114 Z" fill="#000" opacity=".14"/>
+    ${lines}
+    ${bush}
+    <path d="M350 262 Q420 254 480 261 T620 261 T760 261 T900 261 T1030 260" stroke="#fff" stroke-width="5" fill="none" opacity=".8" stroke-linecap="round"/>
+    <path d="M400 276 Q470 270 540 276 T700 276 T860 276 T980 275" stroke="#fff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>
+  </svg>`;
+}
+
 // 7스테이지 남원읍: 과수원. 뒤쪽에 나무가 줄지어 있고 창고와 귤 상자가 보임
 function artOrchard() {
   let rows = '';
@@ -1923,7 +1955,8 @@ function renderStage() {
   }
 
   let signals = null;
-  if (s === 1) {   // 해안도로 2개 + 횡단보도 + 보행자 신호등
+  if (s === SEONGSAN) scene.insertAdjacentHTML('beforeend', artSeongsan());   // 바다 쪽에 솟은 봉우리
+  if (isCoast(s)) {   // 해안도로 2개 + 횡단보도 + 보행자 신호등
     signals = [];
     roads().forEach(r => {
       const rd = document.createElement('div'); rd.className = 'road';
@@ -2019,7 +2052,7 @@ function positionChar() {
   els.ch.style.transform = up ? `translate(-50%, calc(-80% - ${up.toFixed(1)}px))` : '';
   els.shadow.style.display = up ? 'block' : 'none';
   els.shadow.style.left = S.char.x + '%'; els.shadow.style.top = S.char.y + '%';
-  setHTML(els.ch, inSea(S.char.x, S.char.y) || S.stage === SEA2 || S.stage === DEEP ? '🏊' : S.bought.bike && S.stage <= 1 ? '🚴' : '🧒');
+  setHTML(els.ch, inSea(S.char.x, S.char.y) || S.stage === SEA2 || S.stage === DEEP ? '🏊' : S.bought.bike && (S.stage === 0 || isCoast(S.stage)) ? '🚴' : '🧒');
 }
 
 const SKY = [[0, [191, 232, 255]], [0.55, [124, 198, 255]], [0.8, [255, 170, 110]], [1, [40, 44, 96]]];
@@ -2387,7 +2420,7 @@ function placeCoins(s) {
   const W = scene.clientWidth, H = scene.clientHeight, indoor = s === CABIN || s === SHOP;
   const box = indoor ? { x0: 20, x1: 92, y0: 68, y1: 92 } : s === 0 ? { x0: 4, x1: 96, y0: 44, y1: 90 }
     : s === DEEP ? { x0: 20, x1: 82, y0: 40, y1: 92 } : { x0: 7, x1: 93, y0: 42, y1: 90 };
-  const blocked = p => s === 0 ? RIVERS.some(r => Math.abs(p.x - r) < RIVER_HW + 2) : s === 1 ? nearRoad(p, 3) : (isMid(s) || s === 3) && !offWalls(s, p.y);
+  const blocked = p => s === 0 ? RIVERS.some(r => Math.abs(p.x - r) < RIVER_HW + 2) : isCoast(s) ? nearRoad(p, 3) : (isMid(s) || s === 3) && !offWalls(s, p.y);
   const things = [...S.stages[s].items, s === DEEP ? { x: 50, y: 50 } : s === SEA2 ? { x: 30, y: 80 } : ARRIVE[s] || { x: 50, y: 88 }];   // 도착 지점도 피함
   if (s === 0) things.push(S.coatItem);
   if (isMid(s)) things.push(CABIN_DOOR, ...(rpg() ? [MID_SHOP, MID_DOOR] : []));
@@ -2705,9 +2738,9 @@ function rotateRain() {
     showBubble(S.danger.kind === 'flood' ? '🌊 강물이 불어나요!' : '🌊 파도가 거세져요!',
       `${job().icon} ${job().name}의 능력으로 잠깐 버틸 수 있어요. <b style="display:inline;color:#e04848">${S.danger.left}초 안에</b> 빠져나오세요!`);
   } else if (S.stage === next) {
-    const parts = [rainHurts() ? `30초마다 체력 -${rainDmg()}%` : rainHeals() ? `☂️ 비가 와서 기분 좋아요! 30초마다 체력 +${UMBRELLA_HEAL}%` : '비옷 덕분에 괜찮아요'];
+    const parts = [rainHurts() ? `30초마다 체력 -${rainDmg()}%` : rainHeals() ? `☂️ 비가 와서 기분 좋아요! 30초마다 체력 +${rainHeal()}%` : '비옷 덕분에 괜찮아요'];
     if (S.stage === 0) parts.push(S.job === 'hydro' ? '🌊 건천에 물이 흘러요. 천천히 건널 수 있지만 10초 안에 나와야 해요' : '🌊 건천에 물이 흘러요. 다리로만 건널 수 있어요');
-    if (S.stage === 1) parts.push('🌊 파도가 높아서 바다에 들어갈 수 없어요');
+    if (isCoast(S.stage)) parts.push('🌊 파도가 높아서 바다에 들어갈 수 없어요');
     showBubble('🌧️ 비바람이 몰려와요!', parts.join('<br>'));
   } else {
     showBubble('🌤️ 비가 그쳤어요', (S.stage === 0 ? '건천의 물이 빠졌어요. ' : '') +
@@ -2807,13 +2840,13 @@ function announceWeather(title = '주의', parts = []) {   // parts: 날씨 안�
   const c = coldDmg();
   if (c) parts.push(`❄️ 추워요! 30초마다 체력 -${c}%` + (S.job === 'umbrella' ? ' (우산 제작자는 추위 2배)' : ''));
   if (rainHurts()) parts.push(`${snowing() ? '🌨️ 눈보라가 몰아쳐요' : '🌧️ 비바람이 불어요'}! 30초마다 체력 -${rainDmg()}%`);
-  else if (rainHeals()) parts.push(`☂️ 비가 와서 기분 좋아요! 30초마다 체력 +${UMBRELLA_HEAL}%`);
+  else if (rainHeals()) parts.push(`☂️ 비가 와서 기분 좋아요! 30초마다 체력 +${rainHeal()}%`);
   else if (S.stage === S.rain && !STAGES[S.stage].secret) parts.push('☔ 비바람이 불지만 비옷 덕분에 괜찮아요');
   if (S.stage === 0 && S.rain === 0) parts.push(S.job === 'hydro' ? '🌊 건천에 물이 흘러요. 천천히 건널 수 있지만 10초 안에 나와야 해요' : '🌊 건천에 물이 흘러요. 다리로만 건널 수 있어요');
   if (walls().length) parts.push(`${wallIcon()} ${wallName()}은 계단 등산로로 오르내리거나 앞에서 Alt 키로 뛰어넘어요`);
-  if (S.stage === 1 && S.bought.bike) parts.push('🚲 자전거로 도로를 달릴 수 있어요. 횡단보도는 빨간불일 때만! (초록불에 들어가면 신호 위반으로 패배) 바다에는 못 들어가요');
-  else if (S.stage === 1) parts.push('🚦 해안도로는 초록불일 때 횡단보도로만 건너요! (무단횡단 시 패배)');
-  if (S.stage === 1 && S.diff !== 'practice' && !seaFree() && !S.bought.bike) parts.push('🏊 파란 바다에서는 헤엄쳐야 해서 속도가 1/4로 느려져요');
+  if (isCoast(S.stage) && S.bought.bike) parts.push('🚲 자전거로 도로를 달릴 수 있어요. 횡단보도는 빨간불일 때만! (초록불에 들어가면 신호 위반으로 패배) 바다에는 못 들어가요');
+  else if (isCoast(S.stage)) parts.push('🚦 해안도로는 초록불일 때 횡단보도로만 건너요! (무단횡단 시 패배)');
+  if (isCoast(S.stage) && S.diff !== 'practice' && !seaFree() && !S.bought.bike) parts.push('🏊 파란 바다에서는 헤엄쳐야 해서 속도가 1/4로 느려져요');
   if (S.stage === NAMWON) parts.push('🍊 주황색 열매 나무를 누르거나 가까이에서 Z(ㅋ) 키를 누르면 감귤을 딸 수 있어요');
   if (isMonStage(S.stage) && S.monsters.some(m => m.hp > 0)) parts.push((S.stage === SEO ? '🧻 <b style="display:inline;color:#2f6fc4">파란 휴지조각</b>이 돌아다녀요! 공격이 2배 아파요.' : '🧻 버려진 휴지조각이 돌아다녀요!') + ' 가까이 가서 X(ㅌ) 키나 공격 버튼으로 주워요');
   if (parts.length) showBubble(title, parts.join('<br>'));
@@ -2825,7 +2858,7 @@ function weatherTick() {
   const c = coldDmg();
   if (c) { d += c; parts.push(`❄️ -${c}%`); }
   if (rainHurts()) { d += rainDmg(); parts.push(`${snowing() ? '🌨️' : '🌧️'} -${rainDmg()}%`); }
-  if (rainHeals()) { d -= UMBRELLA_HEAL; parts.push(`☂️ +${UMBRELLA_HEAL}%`); }   // 우산 제작자: 비 오면 회복
+  if (rainHeals()) { d -= rainHeal(); parts.push(`☂️ +${rainHeal()}%`); }   // 우산 제작자: 비 오면 회복
   if (d > 0) damage(d, parts.join(' '));
   else if (d < 0) heal(-d, parts.join(' '));
 }
@@ -2902,7 +2935,7 @@ function updateHud() {
   if (S.stage === DEEP && !seaFree()) ic += `<span title="심해 수압: ${DEEP_EVERY}초마다 -${DIVE_DMG}%">🫧💢</span>`;
   if (rainHurts()) ic += snowing() ? `<span title="눈보라: 30초마다 -${rainDmg()}%">🌨️</span>` : `<span title="비바람: 30초마다 -${rainDmg()}%">🌧️</span>`;
   if (isNight() && coldDmg()) ic += '<span title="밤이라 추위 2배">🌙</span>';
-  if (rainHeals()) ic += `<span title="우산 제작자: 비 오면 30초마다 +${UMBRELLA_HEAL}%">🌂</span>`;
+  if (rainHeals()) ic += `<span title="우산 제작자: 비 오면 30초마다 +${rainHeal()}%">🌂</span>`;
   if (S.danger) ic += `<span title="빠져나오기까지 남은 시간" style="color:#e04848;font-weight:800;font-size:15px">⚠️${Math.ceil(S.danger.left)}</span>`;
   if (S.coat) ic += '<span title="등산복: 추위를 막아 줘요">🧥</span>';
   SHOP_ITEMS.forEach(g => { if (S.bought[g.id] && g.id !== 'watch') ic += `<span title="${g.name}: ${g.desc}">${g.icon}</span>`; });
@@ -2965,11 +2998,12 @@ const RPG_REGIONS = [
   { stage: 3, style: 'left:24%;top:49%;width:37%;height:11%' },
   { stage: SEO, style: 'left:24%;top:63%;width:37%;height:17%' },
   { stage: JUNGMUN, style: 'left:24%;top:84%;width:37%;height:14%' },
-  { stage: NAMWON, style: 'left:68%;top:62%;width:30%;height:14%' },
+  { stage: NAMWON, style: 'left:67%;top:62%;width:31%;height:16%' },
+  { stage: SEONGSAN, style: 'left:67%;top:82%;width:31%;height:16%' },
 ];
 const RPG_SHOPS = [
-  { from: 2, name: '제주시 상점', style: 'left:68%;top:31.5%;width:30%;height:12%' },
-  { from: SEO, name: '서귀포 상점', style: 'left:68%;top:85%;width:30%;height:12%' },
+  { from: 2, name: '제주시 상점', style: 'left:67%;top:31.5%;width:31%;height:12%' },
+  { from: SEO, name: '서귀포 상점', style: 'left:67%;top:47.5%;width:31%;height:11.5%' },
 ];
 function renderMap() {
   const map = $('#map');
@@ -2977,7 +3011,7 @@ function renderMap() {
   map.innerHTML = `
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
       <g fill="none" stroke="#555" stroke-width="3" vector-effect="non-scaling-stroke">
-        ${(rpg() ? ['67,6 85,6 85,10', '85,25 85,27.5 42.5,27.5 42.5,29.5', '42.5,46 42.5,49', '42.5,60 42.5,63', '42.5,80 42.5,84', '61,37.5 68,37.5', '61,69 68,69', '61,75 64.5,75 64.5,91 68,91']
+        ${(rpg() ? ['67,6 85,6 85,10', '85,25 85,27.5 42.5,27.5 42.5,29.5', '42.5,46 42.5,49', '42.5,60 42.5,63', '42.5,80 42.5,84', '61,37.5 67,37.5', '61,72 67,72', '61,66.5 64,66.5 64,53 67,53', '82.5,78 82.5,82']
                  : ['67,17 85,17 85,24', '85,39 85,57.5 66,57.5', '50.5,65 50.5,80']).map(p => `<polyline points="${p}" vector-effect="non-scaling-stroke"/>`).join('')}
       </g>
     </svg>
@@ -3010,7 +3044,7 @@ function renderMap() {
   });
   if (rpg()) RPG_SHOPS.forEach(r => {   // 키우기: 중산간 상점 두 곳도 표시
     const cur = S.stage === SHOP && S.shopFrom === r.from, box = document.createElement('div');
-    box.className = 'region' + (cur ? ' current' : ' clickable');
+    box.className = 'region shop' + (cur ? ' current' : ' clickable');
     box.style.cssText = r.style;
     box.innerHTML = `<div>🏪 ${r.name}</div>` + (cur ? '<div class="here">📍 현재 위치</div>' : '');
     if (!cur) box.onclick = () => mapMove(SHOP, r.from);
@@ -3127,7 +3161,7 @@ function loop(t) {
     if (S.running && !S.clearSky) rainWarning();
     if (S.running) nightTick();
     if (els.rain) [els.rain, els.sky].forEach(e => e.classList.toggle('snow', snowing()));   // 밤의 한라산 비바람 → 눈
-    if (S.stage === 1) updateSignals();
+    if (isCoast(S.stage)) updateSignals();
     moveChar(dt);
     if (S.running) dangerTick(dt);
     if (S.running) monsterTick(dt);
