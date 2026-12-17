@@ -82,6 +82,8 @@
            cursor:pointer; user-select:none; -webkit-user-select:none; box-shadow:0 4px 14px rgba(0,0,0,.12); }
   .scene, button { touch-action:manipulation; }   /* 휴대전화에서 연달아 눌러도 화면이 확대되지 않게 */
   .sky { position:absolute; left:0; top:0; right:0; height:28%; overflow:hidden; }
+  .key-note, #clockModal.by-key #clockClose { display:none; }   /* T키로 연 시계는 닫기 버튼 대신 안내만 보임 */
+  #clockModal.by-key .key-note { display:inline; padding:8px; font-weight:700; color:#6b5a48; }
   .orbit { position:absolute; left:0; top:0; right:0; height:28%; pointer-events:none; }
   .sun { position:absolute; width:0; height:0; --low:0; }   /* --low: 0 = 하늘 높이 뜬 흰 해, 1 = 지평선 가까이의 붉은 해 */
   .sun > * { position:absolute; left:0; top:0; transform:translate(-50%,-50%); border-radius:50%; }
@@ -525,7 +527,7 @@
     <h2 id="clockNow"></h2>
     <div class="clock-face" id="clockFace"></div>
     <div class="stats"><small>하루는 10분 · 낮 5분, 저녁 1분, 밤 3분, 아침 1분</small></div>
-    <div class="modal-actions"><button id="clockClose">닫기(Esc)</button></div>
+    <div class="modal-actions"><button id="clockClose">닫기(Esc)</button><span class="key-note">T(ㅅ) 키를 다시 누르면 닫혀요</span></div>
   </div>
 </div>
 <div class="modal-bg" id="eatModal">
@@ -2993,6 +2995,12 @@ const held = new Set();   // 지금 누르고 있는 방향키
 const muted = new Set();  // 지역이 바뀔 때 누르고 있던 방향키: 손을 뗐다가 다시 눌러야 걸음
 function canPlay() { return S.running && !S.paused && !S.inQuiz && !['mapModal', 'shopModal'].some(id => $('#' + id).classList.contains('show')); }
 document.addEventListener('keydown', e => {
+  const combo = e.ctrlKey || e.metaKey || e.altKey;
+  if (e.code === 'KeyT' && !combo) { if (!e.repeat) toggleClock(); return; }   // 숨은 키(ㅅ): 키우기에서만 시계 켜기 ↔ 끄기
+  if (keyClockOpen()) {   // T키로 연 시계는 T키로만 닫힘 (Esc도 안 됨). 뒤의 버튼도 건드리지 못하게
+    if (['Tab', 'Enter', ' ', 'Escape'].includes(e.key) || isAlt(e)) e.preventDefault();
+    return;
+  }
   if (e.key === 'Escape') {   // 열려 있는 창 닫기: 끝내기 확인은 '계속 관광하기', 지도는 '닫기'와 같음
     const open = id => $('#' + id).classList.contains('show');
     if (open('quitModal')) $('#keepBtn').click();
@@ -3004,7 +3012,6 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (isAlt(e) && S.running) e.preventDefault();   // 브라우저 메뉴가 열려 방향키를 빼앗기지 않게 (모든 지역)
-  if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { toggleClock(); return; }   // 숨은 키(ㅅ): 키우기에서만 시계 켜기 ↔ 끄기
   if (!canPlay() || e.ctrlKey || e.metaKey) return;
   if (isAlt(e)) {
     if (!e.repeat) jump();               // 점프는 중산간·한라산에서만 (jump 안에서 검사)
@@ -3416,7 +3423,7 @@ function renderBag() {
     const g = SHOP_ITEMS.find(o => o.id === 'watch'), b = document.createElement('button');
     b.className = 'shop-row eat';
     b.innerHTML = row({ ...g, desc: '누르면 시계를 볼 수 있어요' }, '<span class="num">시계 보기</span>');
-    b.onclick = () => { drawClock(); openModal('clockModal'); };
+    b.onclick = () => { $('#clockModal').classList.remove('by-key'); drawClock(); openModal('clockModal'); };
     list.querySelector('.bag-empty')?.remove();
     list.insertBefore(b, list.querySelectorAll('.bag-title')[1]);
   }
@@ -3449,18 +3456,21 @@ function drawClock() {
     <circle cx="120" cy="120" r="9" fill="#d62f2f" stroke="#fff" stroke-width="2.5"/></svg>`;
   $('#clockNow').textContent = `${dayPart().icon} ${dayCount()}일째 ${dayPart().name}`;
 }
-function closeClock() {
-  closeModal('clockModal');
-  if (!$('#bagModal').classList.contains('show')) S.paused = false;   // T키로 바로 연 시계: 닫으면 게임이 이어짐 (가방에서 열었으면 가방으로 돌아감)
-}
-$('#clockClose').onclick = closeClock;
-// T(ㅅ)키 치트: 시계를 사지 않아도 볼 수 있음. 가방에서 볼 때처럼 보는 동안 게임이 멈춤
+$('#clockClose').onclick = () => closeModal('clockModal');
+// T(ㅅ)키 치트: 시계를 사지 않아도 볼 수 있고, T키를 다시 눌러야만 닫힘. 가방에서 볼 때처럼 보는 동안 게임이 멈춤
+function keyClockOpen() { return $('#clockModal').classList.contains('show') && $('#clockModal').classList.contains('by-key'); }
 function toggleClock() {
   const open = id => $('#' + id).classList.contains('show');
   if (!rpg() || !S.running) return;
-  if (open('clockModal')) { closeClock(); return; }
-  if (!canPlay() && !(open('bagModal') && !open('eatModal') && !open('quitModal'))) return;
+  if (open('clockModal')) {
+    closeModal('clockModal');
+    if (!open('bagModal')) S.paused = false;   // 가방 위에 열었으면 가방으로 돌아감
+    return;
+  }
+  if (!canPlay() && !(open('bagModal') && !open('eatModal'))) return;
   S.paused = true;
+  if (document.activeElement) document.activeElement.blur();   // 시계 뒤의 버튼이 스페이스·엔터로 눌리지 않게
+  $('#clockModal').classList.add('by-key');
   drawClock(); openModal('clockModal');
 }
 let eating = null;   // 먹을지 묻고 있는 음식
