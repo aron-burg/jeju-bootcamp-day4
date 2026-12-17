@@ -168,14 +168,22 @@
   .signal.go i.g { background:#2ecc71; box-shadow:0 0 6px #2ecc71; }
   .signal.stop i.r { background:#e74c3c; box-shadow:0 0 6px #e74c3c; }
   .signal i.g, .signal i.r { background:#444; }
-  .cloud { position:absolute; transform:translate(-50%,-50%); line-height:1; filter:grayscale(1) brightness(.78); opacity:.95; }
+  .cloud { position:absolute; transform:translate(-50%,-50%); line-height:1;
+           animation:cloudDrift 90s linear infinite; }   /* 먹구름: 왼쪽에서 오른쪽으로 천천히 흘러감 */
+  .cloud span { display:block; filter:grayscale(1) brightness(.42); opacity:.95; }
+  .cloud i { position:absolute; top:86%; width:.15em; height:.15em; margin-left:-.075em; background:#a9dcff; border-radius:0 50% 50% 50%;
+             opacity:0; animation:dropFall 1.1s linear infinite; }   /* 구름에 매달려 함께 움직이는 빗방울 3개 */
+  .cloud i:nth-of-type(1) { left:28%; }
+  .cloud i:nth-of-type(2) { left:52%; animation-delay:-.4s; }
+  .cloud i:nth-of-type(3) { left:76%; animation-delay:-.75s; }
+  @keyframes dropFall { 0% { transform:translateY(0) rotate(45deg); opacity:0; } 15%, 75% { opacity:1; }
+                        100% { transform:translateY(.55em) rotate(45deg); opacity:0; } }
+  .sky.snow .cloud i { display:none; }   /* 눈이 올 때는 빗방울 없음 */
+  @keyframes cloudDrift { from { left:-12%; } to { left:112%; } }
   .gloom { position:absolute; inset:0; background:rgba(70,80,95,.28); pointer-events:none; z-index:6; }
   .night { position:absolute; inset:0; background:#0b1030; pointer-events:none; z-index:6; opacity:0; }
-  .rain { position:absolute; inset:0; pointer-events:none; z-index:7; display:none;
-          background-image:repeating-linear-gradient(105deg, rgba(255,255,255,0) 0 14px, rgba(200,220,255,.6) 14px 15px);
-          background-size:60px 60px; animation:rain .35s linear infinite; }
-  @keyframes rain { to { background-position:-14px 60px; } }
-  /* 밤의 한라산: 빗줄기 대신 눈송이 */
+  .rain { position:absolute; inset:0; pointer-events:none; z-index:7; display:none; }
+  /* 밤의 한라산에만 눈송이가 내림 (비는 먹구름과 그 아래 빗방울로 표현) */
   .rain.snow { background-image:
                  radial-gradient(circle, #fff 0 2.5px, transparent 3.5px),
                  radial-gradient(circle, rgba(255,255,255,.85) 0 1.5px, transparent 2.5px);
@@ -1478,9 +1486,10 @@ function renderStage() {
   if (cloudy) sun.style.display = 'none';
   sky.appendChild(sun);
   if (cloudy) {
-    [[6, 30, 54], [24, 58, 44], [43, 26, 60], [63, 55, 48], [82, 32, 56], [96, 62, 42]].forEach(([x, y, size]) => {
-      const c = document.createElement('div'); c.className = 'cloud'; c.textContent = '☁️';
-      c.style.left = x + '%'; c.style.top = y + '%'; c.style.fontSize = size + 'px';
+    [[30, 54], [58, 44], [26, 60], [55, 48], [32, 56], [62, 42]].forEach(([y, size], i) => {
+      const c = document.createElement('div'); c.className = 'cloud'; c.innerHTML = '<span>☁️</span><i></i><i></i><i></i>';
+      c.style.top = y + '%'; c.style.fontSize = size + 'px';
+      c.style.animationDelay = -(i * 15 + 7 + performance.now() / 1000 % 90) + 's';   // 고르게 띄우고, 화면을 다시 그려도 흐름이 이어지게
       sky.appendChild(c);
     });
   }
@@ -2413,7 +2422,7 @@ function loop(t) {
     if (S.running && S.rainT >= RAIN_EVERY) { S.rainT -= RAIN_EVERY; rotateRain(); }
     if (S.running && !S.clearSky) rainWarning();
     if (S.running) nightTick();
-    if (els.rain) els.rain.classList.toggle('snow', snowing());   // 밤의 한라산 비바람 → 눈
+    if (els.rain) [els.rain, els.sky].forEach(e => e.classList.toggle('snow', snowing()));   // 밤의 한라산 비바람 → 눈
     if (S.stage === 1) updateSignals();
     moveChar(dt);
     if (S.running) dangerTick(dt);
