@@ -240,7 +240,7 @@
     .nav button { font-size:13px; padding:8px 10px; }
     #attackBtn { padding:10px 14px; }
     .nav-mid:has(#downBtn:not([hidden])) { gap:4px; }   /* 서귀포 중산간: 버튼이 2개라 낮게 */
-    .nav-mid:has(#downBtn:not([hidden])) button { padding:6px 12px; }
+    .nav-mid:has(#downBtn:not([hidden])) button { padding:6px 12px; min-height:34px; }
     .stage-name { font-size:14px; }
     .bubble { font-size:13px; padding:8px 12px; max-width:94%; line-height:1.4; }   /* 작은 화면에서 장면을 덜 가리게 */
     .bubble b { font-size:15px; }
@@ -296,6 +296,10 @@
     .dongs button { font-size:11px; padding:3px 5px; }
     .alt { width:30px; left:2px; font-size:10px; }
   }
+  @media (max-height:480px) {   /* 가로로 눕힌 휴대전화: 닫기 버튼이 늘 보이게 */
+    #mapModal .modal, #clockModal .modal { padding-bottom:0; }
+    #mapModal .modal-actions, #clockModal .modal-actions { position:sticky; bottom:0; z-index:5; margin:0; padding:8px 0; background:#fff; }
+  }
   .map-warn { color:var(--danger); font-weight:800; margin-top:6px; }
 
   /* 퀴즈 */
@@ -344,7 +348,7 @@
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
         • 🌶️ <b>매운맛</b>은 재미와 규칙이 거의 같지만 휴지조각 몬스터가 4마리! 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
         • 🌱 <b>키우기(RPG)</b>는 재미와 비슷하지만 <b>시간 제한도 퀴즈도 없어요</b>. 하루 10분(낮 5분 · 저녁 1분 · 밤 3분 · 아침 1분)이 되풀이되고, 지역을 옮겨 다니면 코인과 휴지조각 몬스터가 다시 생겨요. 몬스터를 주우면 절반의 확률로 1코인! 수집물을 못 찾고 지역을 옮겨도 체력이 줄지 않지만, 관광안내지도로 이동하면 ❤️ -40%! (💳 버스 카드가 있으면 1장을 쓰고 체력은 그대로) 한라산 다음에는 감귤나무가 있는 <b>서귀포 중산간</b>이 있어요. 제주시 중산간 상점에서는 장비와 음식을, 서귀포 중산간 상점에서는 음식을 살 수 있고, <b>🎒 가방</b>에서 음식을 먹어요. 🚪 관광 끝내기를 누르면 승리로 점수가 나와요.<br>
-        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. 중문 입구의 오른쪽 끝으로 가면 <b>서귀포 시내</b>예요. 이곳도 비가 오면 체력이 2배로 줄어요. (우산 제작자는 이 네 곳에서 2배로 회복해요)<br>
+        • 🌱 키우기의 <b>서귀포 중산간</b>에는 공격이 2배 아픈 파란 휴지조각 몬스터가 있어요. (주우면 절반의 확률로 2코인) 아래쪽 끝으로 가면 <b>중문 입구</b>, 오른쪽 끝으로 가면 <b>남원읍</b>이에요. 두 곳은 춥지 않지만 비가 오면 체력이 2배로 줄어요. 남원읍의 주황색 열매 나무에서는 체력을 10% 회복하는 🍊 감귤을 딸 수 있고, 딴 나무에는 다음 날 저녁에 다시 열려요. 남원읍의 오른쪽 끝으로 가면 <b>성산 일출봉</b> 바닷가예요. 바다와 해안도로 규칙은 김녕 바닷가와 같고, 여기도 비가 오면 체력이 2배로 줄어요. 중문 입구의 오른쪽 끝이나 성산 일출봉의 아래쪽 끝으로 가면 <b>서귀포 시내</b>예요. 이곳도 비가 오면 체력이 2배로 줄어요. (우산 제작자는 이 네 곳에서 2배로 회복해요)<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
         • ⌨️ 키보드로도 할 수 있어요! <b>방향키</b>를 누르고 있으면 걷고, 수집물에 닿았을 때 <b>Z(ㅋ)</b>를 누르면 주워요.<br>
         • ⛰️ 중산간은 돌담으로 2층, 한라산은 절벽으로 3층이에요. <b>계단 등산로</b>로 오르내리거나, 돌담·절벽 앞에서 <b>Alt</b> 키로 뛰어넘어요.<br>
@@ -599,10 +603,11 @@ const JUNGMUN = 9, NAMWON = 10, SEONGSAN = 11, SEOGWIPO = 12;   // 6스테이지
 function isCoast(s) { return s === 1 || s === SEONGSAN; }   // 바다·해안도로 규칙이 있는 곳
 function isMid(s) { return s === 2 || s === SEO; }                          // 제주시·서귀포 중산간: 돌담, 추위, 오두막, 상점이 같음
 function mainStages() { return rpg() ? [0, 1, 2, 3, SEO, JUNGMUN, NAMWON, SEONGSAN, SEOGWIPO] : [0, 1, 2, 3]; }  // 비밀이 아닌 지역 모두 (비가 올 수 있는 곳)
-// 이전(-1)·다음(1) 지역. 서귀포 중산간의 다음은 남원읍이고, 중문 입구는 아래쪽 끝으로 따로 감
+const DOWN = { [SEO]: JUNGMUN, [SEONGSAN]: SEOGWIPO };   // 아래쪽 끝으로 가는 지역
+// 이전(-1)·다음(1) 지역. 아래쪽으로 가는 길은 DOWN에 따로 있음
 function nextStage(s, dir) {
   if (s === JUNGMUN) return dir < 0 ? SEO : SEOGWIPO;
-  if (s === SEOGWIPO) return dir < 0 ? JUNGMUN : undefined;
+  if (s === SEOGWIPO) return dir < 0 ? JUNGMUN : SEONGSAN;
   if (s === NAMWON) return dir < 0 ? SEO : SEONGSAN;
   if (s === SEONGSAN) return dir < 0 ? NAMWON : undefined;
   if (s === SEO) return dir < 0 ? 3 : NAMWON;
@@ -2376,7 +2381,9 @@ const EDGE_L = 2.5, EDGE_R = 97.5, EDGE_TOP = 33, EDGE_BOTTOM = 96.5;
 // 김녕 바닷가의 바다 부분은 양 끝에 투명 벽이 있어 옆 지역으로 못 나감 (모래사장에서만 이동)
 const SEA_L = EDGE_L + 0.5, SEA_R = EDGE_R - 0.5;
 const SEA_WALL_MSG = ['🌊 바다로는 옆 지역에 갈 수 없어요', '모래사장으로 나와서 걸어가세요.'];
+function atEdge(p) { return p.x <= EDGE_L || p.x >= EDGE_R || p.y <= EDGE_TOP || p.y >= EDGE_BOTTOM; }
 function edgeNav() {
+  if (S.target && !atEdge(S.target)) return;   // 안쪽을 눌러 걷는 중: 건물·나무를 돌다가 끝에 닿아도 옆 지역으로 가지 않음
   const { x, y } = S.char;
   if (S.stage === SEA2 || S.stage === DEEP) {
     if (y <= EDGE_TOP) navMove(-1);
@@ -2384,7 +2391,7 @@ function edgeNav() {
     return;
   }
   if (S.stage === JUNGMUN) { if (y <= EDGE_TOP) navMove(-1); else if (x >= EDGE_R) navMove(1); return; }   // 중문 입구: 위쪽 끝 = 서귀포 중산간, 오른쪽 끝 = 서귀포 시내
-  if (S.stage === SEO && y >= EDGE_BOTTOM) { goJungmun(); return; }
+  if (DOWN[S.stage] && y >= EDGE_BOTTOM) { goDown(); return; }
   if (x <= EDGE_L) navMove(-1);
   else if (x >= EDGE_R) navMove(1);
 }
@@ -2401,7 +2408,7 @@ function stepChar(dt) {
   if ((S.stage === 0 || S.stage === 2 || S.stage === NAMWON) && dist > step) {   // 건물·나무는 통과하지 못하고 둘레로 돌아감
     const cx = S.char.x * W / 100, cy = S.char.y * H / 100;
     const v = avoidObstacles(cx, cy, dx / dist * step, dy / dist * step, { x: cx + dx, y: cy + dy }, W, H);
-    S.char.x += v.vx * 100 / W;
+    S.char.x = clamp(S.char.x + v.vx * 100 / W, 2, 98);
     if (!wallAt(S.char.x, S.char.y + v.vy * 100 / H)) S.char.y += v.vy * 100 / H;   // 나무를 돌다가 돌담을 뚫지 않게
     positionChar();
     return;
@@ -2846,8 +2853,10 @@ function navMove(dir) {
   changeStage(ns, null);
 }
 
-function goJungmun() {   // 서귀포 중산간의 아래쪽 끝이나 ▼ 버튼
-  if (S.running && !S.paused && !S.inQuiz && S.stage === SEO) changeStage(JUNGMUN, null);
+function goDown() {   // 서귀포 중산간·성산 일출봉의 아래쪽 끝이나 ▼ 버튼
+  if (!S.running || S.paused || S.inQuiz || !DOWN[S.stage]) return;
+  if (inSeaArea(S.char.y)) { showBubble(...SEA_WALL_MSG); return; }   // 바다에 있을 때는 ◀ ▶ 버튼처럼 안 됨
+  changeStage(DOWN[S.stage], null);
 }
 function mapCost() { return rpg() ? 40 : 30; }   // 지도로 이동할 때 줄어드는 체력(%)
 function busCards() { return rpg() ? S.food.bus || 0 : 0; }
@@ -2864,6 +2873,7 @@ function changeStage(ns, dong) {
   const shopFrom = ns === SHOP && dong != null ? dong : S.shopFrom;   // 상점으로 갈 때 dong은 어느 지역의 상점인지
   const changed = ns !== S.stage || (ns === SHOP && shopFrom !== S.shopFrom);
   S.shopFrom = shopFrom;
+  const from = S.stage;
   S.stage = ns;
   if (changed) { S.stay = 0; S.diveT = 0; S.bees = null; }
   if (changed && rpg()) {   // 키우기: 지역에 들어갈 때마다 코인이 새 자리에, 중산간에는 몬스터도 다시 생김
@@ -2885,6 +2895,7 @@ function changeStage(ns, dong) {
     S.char = { x: 50, y: 50 };
   } else if (ARRIVE[ns]) {
     S.char = { ...ARRIVE[ns] };
+    if (ns === SEOGWIPO && from === SEONGSAN) S.char.x = 91;   // 성산 일출봉에서 오면 오른쪽에서 시작
   } else {
     S.char = { x: 50, y: 88 };
   }
@@ -3028,16 +3039,18 @@ function updateHud() {
     $('#prevBtn').disabled = S.stage === 0;
     $('#nextBtn').disabled = nextStage(S.stage, 1) === undefined;
     if (S.stage === SEO) setHTML($('#nextBtn'), '다음으로 ▶<small style="color:#2a9d8f">남원읍</small>');
+    if (S.stage === SEOGWIPO) setHTML($('#nextBtn'), '다음으로 ▶<small style="color:#2a9d8f">성산 일출봉</small>');
     if (S.stage === JUNGMUN) setHTML($('#prevBtn'), '▲ 이전으로');
   }
   $('#attackBtn').hidden = !isMonStage(S.stage);      // 공격 버튼은 중산간에서만
-  $('#downBtn').hidden = S.stage !== SEO;
+  $('#downBtn').hidden = !DOWN[S.stage];
+  if (DOWN[S.stage]) setHTML($('#downBtn'), `▼ ${stageName(DOWN[S.stage])}`);
   if (S.stage === NAMWON) showFruit();
   $('#attackBtn').disabled = !monsterInReach();         // 몬스터가 닿는 거리에 있을 때만 눌림
   if (els.sky) updateSky();
 }
 $('#attackBtn').onclick = attackMonster;
-$('#downBtn').onclick = goJungmun;
+$('#downBtn').onclick = goDown;
 $('#prevBtn').onclick = () => navMove(-1);
 $('#nextBtn').onclick = () => navMove(1);
 
@@ -3070,7 +3083,7 @@ function renderMap() {
   map.innerHTML = `
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
       <g fill="none" stroke="#555" stroke-width="3" vector-effect="non-scaling-stroke">
-        ${(rpg() ? ['67,6 85,6 85,10', '85,25 85,26.8 28,26.8 28,28.5', '28,40 28,43', '28,53.5 28,56.5', '28,71 28,74', '28,84.5 28,87.5', '43,64 45,64', '71,64 73,64', '55,34 67,34', '38,56.5 38,55 61,55 61,48 67,48']
+        ${(rpg() ? ['67,6 85,6 85,10', '85,25 85,26.8 28,26.8 28,28.5', '28,40 28,43', '28,53.5 28,56.5', '28,71 28,74', '28,84.5 28,87.5', '43,64 45,64', '71,64 73,64', '85.5,71 85.5,92.8 55,92.8', '55,34 67,34', '38,56.5 38,55 61,55 61,48 67,48']
                  : ['67,17 85,17 85,24', '85,39 85,57.5 66,57.5', '50.5,65 50.5,80']).map(p => `<polyline points="${p}" vector-effect="non-scaling-stroke"/>`).join('')}
       </g>
     </svg>
