@@ -1044,6 +1044,7 @@ function startGame(dongIdx) {
     alwaysGreen: false,            // J키: 해안도로 신호를 초록불로 고정 (게임마다 꺼진 채 시작)
     jump: null,                    // 진행 중인 점프
     erupt: false,                  // E키: 한라산 분출 모습 (그림만 바뀌고 점수·규칙에는 영향 없음)
+    talkDone: false,               // 해녀와의 대화 5번을 마쳤는지 (S.talk은 바다에 들어갈 때마다 0이 되므로 따로 기억)
     cheated: false,                // V키 두 번으로 건너뛰었는지 (점수 0점)
     bees: null,                    // 나무 둘레를 날고 있는 벌떼
     nightWarned: false,            // 밤(추위 2배) 알림을 했는지
@@ -1972,6 +1973,7 @@ function talkHaenyeo() {
   showBubble('👵 해녀 할망', HAENYEO_TALK[S.talk % HAENYEO_TALK.length] +
     (S.talk + 1 === TALKS_FOR_DEEP ? '<br><small>🌀 이제 오른쪽 끝으로 헤엄쳐 가면 더 깊은 심해 협곡으로 갈 수 있어요!</small>' : ''));
   S.talk++;
+  if (S.talk >= TALKS_FOR_DEEP) S.talkDone = true;   // 점수 보너스 (한 판에 한 번)
   updateHud();
 }
 
@@ -2334,7 +2336,7 @@ function calcScore(type, reason) {
   const quiz = type === 'win' && S.quiz.tries === QUIZ_TRIES ? 100 : 0;
   const hp = type !== 'win' ? 0 : S.hp >= 67 ? 800 : S.hp >= 34 ? 400 : 0;   // 체력 보너스는 승리했을 때만
   const jaywalk = reason === 'jaywalk' ? -1000 : 0;
-  const list = [['수집품', items * 100], ['옷', clothes * 200], ['몬스터', kills * 250], ['퀴즈', quiz], ['체력', hp], ['무단횡단', jaywalk]];
+  const list = [['수집품', items * 100], ['옷', clothes * 200], ['몬스터', kills * 250], ['해녀 대화', S.talkDone ? 300 : 0], ['퀴즈', quiz], ['체력', hp], ['무단횡단', jaywalk]];
   return { total: Math.max(0, list.reduce((a, p) => a + p[1], 0)), parts: list.filter(p => p[1]).map(p => `${p[0]} ${p[1].toLocaleString()}`) };
 }
 function renderScores() {
