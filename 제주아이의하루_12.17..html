@@ -240,7 +240,7 @@
   .dongs { display:flex; gap:4px; flex-wrap:wrap; justify-content:center; }
   .dongs button { padding:4px 8px; font-size:13px; border:2px solid #555; border-radius:4px; box-shadow:none; }
   .dongs button.current { background:#ffe8cc; border-color:var(--accent); opacity:1; }
-  .alt { position:absolute; left:6px; top:8px; bottom:8px; width:40px; display:flex; flex-direction:column; align-items:center;
+  .alt { position:absolute; left:6px; top:8px; bottom:8px; width:54px; display:flex; flex-direction:column; align-items:center;
          font-size:12px; color:var(--muted); font-weight:700; text-align:center; }
   .alt .line { flex:1; width:4px; background:linear-gradient(#bde0fe,#6c584c); margin:4px 0; border-radius:2px; }
   .map-note { font-weight:700; }
@@ -1731,6 +1731,12 @@ const held = new Set();   // 지금 누르고 있는 방향키
 const muted = new Set();  // 지역이 바뀔 때 누르고 있던 방향키: 손을 뗐다가 다시 눌러야 걸음
 function canPlay() { return S.running && !S.paused && !S.inQuiz && !$('#mapModal').classList.contains('show'); }
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {   // 열려 있는 창 닫기: 끝내기 확인은 '계속 관광하기', 지도는 '닫기'와 같음
+    const open = id => $('#' + id).classList.contains('show');
+    if (open('quitModal')) $('#keepBtn').click();
+    else if (open('mapModal')) $('#mapClose').click();
+    return;
+  }
   if (isAlt(e) && S.running) e.preventDefault();   // 브라우저 메뉴가 열려 방향키를 빼앗기지 않게 (모든 지역)
   if (!canPlay() || e.ctrlKey || e.metaKey) return;
   if (isAlt(e)) {
@@ -2302,7 +2308,7 @@ function renderMap() {
         <polyline points="50.5,65 50.5,80" vector-effect="non-scaling-stroke"/>
       </g>
     </svg>
-    <div class="alt"><span>해발<br>낮음 ▲</span><div class="line"></div><span>▼ 높음</span></div>`;
+    <div class="alt"><span>해발<wbr>고도<br>낮음 ▲</span><div class="line"></div><span>▼ 높음</span></div>`;
   const curDong = S.stage === 0 ? zoneOf(S.char.x) : -1;
   REGIONS.forEach(r => {
     const st = STAGES[r.stage], cur = S.stage === r.stage;
