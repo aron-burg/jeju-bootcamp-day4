@@ -71,6 +71,7 @@
   /* 장면 */
   .scene { position:relative; width:100%; height:clamp(320px,60vh,600px); border-radius:18px; overflow:hidden;
            cursor:pointer; user-select:none; -webkit-user-select:none; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+  .scene, button { touch-action:manipulation; }   /* 휴대전화에서 연달아 눌러도 화면이 확대되지 않게 */
   .sky { position:absolute; left:0; top:0; right:0; height:28%; overflow:hidden; }
   .sun { position:absolute; font-size:34px; transform:translate(-50%,-50%); }
   .ground { position:absolute; left:0; right:0; top:28%; bottom:0; }
@@ -171,11 +172,14 @@
   .cloud { position:absolute; transform:translate(-50%,-50%); line-height:1;
            animation:cloudDrift 90s linear infinite; }   /* 먹구름: 왼쪽에서 오른쪽으로 천천히 흘러감 */
   .cloud span { display:block; filter:grayscale(1) brightness(.42); opacity:.95; }
-  .cloud i { position:absolute; top:86%; width:.15em; height:.15em; margin-left:-.075em; background:#a9dcff; border-radius:0 50% 50% 50%;
-             opacity:0; animation:dropFall 1.1s linear infinite; }   /* 구름에 매달려 함께 움직이는 빗방울 3개 */
-  .cloud i:nth-of-type(1) { left:28%; }
-  .cloud i:nth-of-type(2) { left:52%; animation-delay:-.4s; }
-  .cloud i:nth-of-type(3) { left:76%; animation-delay:-.75s; }
+  .cloud i { position:absolute; top:86%; width:.13em; height:.13em; margin-left:-.065em; background:#a9dcff; border-radius:0 50% 50% 50%;
+             opacity:0; animation:dropFall 1.1s linear infinite; }   /* 구름에 매달려 함께 움직이는 빗방울 6개 */
+  .cloud i:nth-of-type(1) { left:20%; }
+  .cloud i:nth-of-type(2) { left:32%; animation-delay:-.6s; }
+  .cloud i:nth-of-type(3) { left:44%; animation-delay:-.25s; }
+  .cloud i:nth-of-type(4) { left:56%; animation-delay:-.85s; }
+  .cloud i:nth-of-type(5) { left:68%; animation-delay:-.45s; }
+  .cloud i:nth-of-type(6) { left:80%; animation-delay:-1s; }
   @keyframes dropFall { 0% { transform:translateY(0) rotate(45deg); opacity:0; } 15%, 75% { opacity:1; }
                         100% { transform:translateY(.55em) rotate(45deg); opacity:0; } }
   .sky.snow .cloud i { display:none; }   /* 눈이 올 때는 빗방울 없음 */
@@ -201,10 +205,14 @@
   .stage-name { font-weight:800; font-size:18px; text-align:center; }
   .nav button { white-space:nowrap; }
   .nav-mid { display:flex; flex-direction:column; align-items:center; gap:6px; }
-  #attackBtn { font-weight:800; padding:10px 22px; touch-action:manipulation; }   /* 중산간에서만 보임. 연달아 눌러도 확대되지 않게 */
+  #attackBtn { font-weight:800; padding:10px 22px; }   /* 중산간에서만 보임 */
   @media (max-width:640px) {
+    .nav { gap:6px; }
     .nav button { font-size:13px; padding:8px 10px; }
+    #attackBtn { padding:10px 14px; }
     .stage-name { font-size:14px; }
+    .bubble { font-size:13px; padding:8px 12px; max-width:94%; line-height:1.4; }   /* 작은 화면에서 장면을 덜 가리게 */
+    .bubble b { font-size:15px; }
   }
 
   /* 모달 */
@@ -573,7 +581,7 @@ const S = { running: false, paused: false };
 const scene = $('#scene');
 let els = {};
 let bubbleTimer = null;
-let lastBee = -1;   // 직전 게임에서 벌집이 있던 나무 번호
+let lastBees = [];   // 직전 게임에서 벌집이 있던 나무 번호들
 
 function showScreen(id) { document.querySelectorAll('.screen').forEach(e => e.classList.toggle('active', e.id === id)); }
 function count(s) { return S.stages[s].items.filter(i => i.found).length; }
@@ -657,7 +665,7 @@ function updateSignals() {
   });
 }
 
-/* ---------------- 3스테이지 나무 (지나갈 수 없음, 1그루엔 벌집) ---------------- */
+/* ---------------- 3스테이지 나무 (지나갈 수 없음, 2그루엔 벌집) ---------------- */
 // 나무 글자 크기는 CSS .item.tree 와 같게 (일반 수집물의 1.5배), 막는 반지름은 그 0.6배
 function treeR() { return 0.6 * clamp(window.innerWidth * 0.066, 42, 60); }
 // 1스테이지 건물 글자 크기는 CSS .item.bld 와 같게, 막는 반지름은 그 0.48배
@@ -1091,12 +1099,11 @@ function startGame(dongIdx) {
   S.char = { x: (dongIdx + 0.5) * DONG_W, y: 92 };
   showScreen('gameScreen');
 
-  // 3스테이지(중산간) 나무 5그루: 화면 크기를 알아야 해서 게임 화면을 연 뒤 배치. 무작위 1그루에 벌집(표시 안 함)
+  // 3스테이지(중산간) 나무 5그루: 화면 크기를 알아야 해서 게임 화면을 연 뒤 배치. 무작위 2그루에 벌집(표시 안 함)
   // 벌집 나무 번호는 매 게임 무작위로 고르되, 직전 게임과 같은 번호는 피함
-  let bee = Math.floor(Math.random() * 5);
-  if (bee === lastBee) bee = (bee + 1 + Math.floor(Math.random() * 4)) % 5;
-  lastBee = bee;
-  S.trees = placeTrees().map((p, i) => ({ x: p.x, y: p.y, bee: i === bee }));
+  const bees = shuffle([0, 1, 2, 3, 4].filter(i => !lastBees.includes(i))).slice(0, 2);
+  lastBees = bees;
+  S.trees = placeTrees().map((p, i) => ({ x: p.x, y: p.y, bee: bees.includes(i) }));
   S.buildings = placeBuildings();
   S.monsters = placeMonsters();   // 중산간 휴지조각 몬스터: 연습 1마리, 재미 2마리, 매운맛 4마리
   renderStage();
@@ -1243,12 +1250,14 @@ function artSkyline() {
   return `<svg class="art" viewBox="0 0 1000 720" preserveAspectRatio="none">${far}${near}</svg>`;
 }
 
-// 중산간 초지의 말 3마리: 누를 수도 부딪힐 수도 없는 배경 그림 (수집물 '제주마' 🐎와는 별개)
+// 중산간 초지의 말 5마리: 누를 수도 부딪힐 수도 없는 배경 그림 (수집물 '제주마' 🐎와는 별개)
 // x: 가운데, y: 발끝 (장면 기준 %). 수집물이 나오는 자리(y 40% 아래)와 거의 겹치지 않게 울타리 뒤에 세움
 const HORSES = [
-  { x: 22, y: 43.5, body: '#9a5b2e', dark: '#4a2813', flip: false },
+  { x: 9,  y: 44.5, body: '#7a3f22', dark: '#2e1a10', flip: false },
+  { x: 24, y: 43.5, body: '#9a5b2e', dark: '#4a2813', flip: false },
   { x: 39, y: 41.5, body: '#5a5f68', dark: '#23262b', flip: false },
-  { x: 56, y: 43,   body: '#d9b27c', dark: '#f7ecd6', flip: true },
+  { x: 54, y: 43,   body: '#d9b27c', dark: '#f7ecd6', flip: true },
+  { x: 68, y: 41.5, body: '#e9e4da', dark: '#a9a297', flip: true },
 ];
 function horseHTML(h) {
   return `<div class="horse" style="left:${h.x}%;top:${h.y}%;transform:translate(-50%,-100%)${h.flip ? ' scaleX(-1)' : ''}">
@@ -1487,7 +1496,7 @@ function renderStage() {
   sky.appendChild(sun);
   if (cloudy) {
     [[30, 54], [58, 44], [26, 60], [55, 48], [32, 56], [62, 42]].forEach(([y, size], i) => {
-      const c = document.createElement('div'); c.className = 'cloud'; c.innerHTML = '<span>☁️</span><i></i><i></i><i></i>';
+      const c = document.createElement('div'); c.className = 'cloud'; c.innerHTML = '<span>☁️</span>' + '<i></i>'.repeat(6);
       c.style.top = y + '%'; c.style.fontSize = size + 'px';
       c.style.animationDelay = -(i * 15 + 7 + performance.now() / 1000 % 90) + 's';   // 고르게 띄우고, 화면을 다시 그려도 흐름이 이어지게
       sky.appendChild(c);
@@ -1507,7 +1516,7 @@ function renderStage() {
     scene.appendChild(hn);
   }
 
-  if (s === 2) scene.insertAdjacentHTML('beforeend', HORSES.map(horseHTML).join(''));   // 중산간 말 3마리 (배경 그림)
+  if (s === 2) scene.insertAdjacentHTML('beforeend', HORSES.map(horseHTML).join(''));   // 중산간 말 5마리 (배경 그림)
 
   if (s === 2) {   // 중산간 오른쪽 마구간 집: 누르면 문 앞까지 걸어가서 비밀 오두막으로
     const hs = document.createElement('div'); hs.className = 'hotspot'; hs.title = '집';
