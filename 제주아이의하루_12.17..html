@@ -82,7 +82,17 @@
            cursor:pointer; user-select:none; -webkit-user-select:none; box-shadow:0 4px 14px rgba(0,0,0,.12); }
   .scene, button { touch-action:manipulation; }   /* 휴대전화에서 연달아 눌러도 화면이 확대되지 않게 */
   .sky { position:absolute; left:0; top:0; right:0; height:28%; overflow:hidden; }
-  .sun { position:absolute; font-size:34px; transform:translate(-50%,-50%); }
+  .orbit { position:absolute; left:0; top:0; right:0; height:28%; pointer-events:none; }
+  .sun { position:absolute; width:0; height:0; --low:0; }   /* --low: 0 = 하늘 높이 뜬 흰 해, 1 = 지평선 가까이의 붉은 해 */
+  .sun > * { position:absolute; left:0; top:0; transform:translate(-50%,-50%); border-radius:50%; }
+  .sun b { width:calc(25px + 9px * var(--low)); aspect-ratio:1; background:radial-gradient(circle, #fff 0 42%, #fff8dc 66%, #ffeaa0 100%); box-shadow:0 0 10px 4px rgba(255,248,214,.95), 0 0 30px 12px rgba(255,232,150,.6); }
+  .sun b::after { content:''; position:absolute; inset:0; border-radius:50%; opacity:var(--low); background:linear-gradient(#ffd76a, #ff9a3c 55%, #f4582c); box-shadow:0 0 12px 4px rgba(255,150,70,.9), 0 0 34px 14px rgba(255,110,50,.5); }
+  .sun i:nth-child(1) { width:210px; aspect-ratio:1; opacity:calc(1 - var(--low) * .8); background:radial-gradient(circle, rgba(255,252,232,.9) 0, rgba(255,246,205,.45) 16%, rgba(255,243,200,.16) 38%, rgba(255,243,200,0) 70%); }
+  .sun i:nth-child(2) { width:440px; height:230px; opacity:var(--low); background:radial-gradient(closest-side, rgba(255,190,110,.8) 0, rgba(255,140,80,.38) 34%, rgba(255,120,90,.13) 66%, rgba(255,120,90,0) 100%); }
+  .sun svg { display:none; width:34px; height:34px; }
+  .sun.moon b, .sun.moon i:nth-child(2) { display:none; }
+  .sun.moon svg { display:block; }
+  .sun.moon i:nth-child(1) { width:170px; opacity:1; background:radial-gradient(circle, rgba(226,234,255,.62) 0, rgba(206,220,255,.3) 20%, rgba(190,208,255,.1) 42%, rgba(190,208,255,0) 68%); }
   .stars { position:absolute; inset:0; opacity:0; background-size:170px 90px;   /* 키우기 모드의 밤하늘 */
     background-image:radial-gradient(1.5px 1.5px at 20px 18px,#fff,transparent),radial-gradient(1px 1px at 62px 50px,#fff,transparent),
       radial-gradient(1.5px 1.5px at 98px 26px,#ffeeb8,transparent),radial-gradient(1px 1px at 130px 70px,#fff,transparent),radial-gradient(1.2px 1.2px at 152px 12px,#fff,transparent); }
@@ -1513,24 +1523,32 @@ function artPasture() {
     ${fence}${silver}${flowers}${tufts}</svg>`;
 }
 
+// 한라산 등산로의 나무 계단: 결이 있는 널판과 그늘진 앞면, 통나무 기둥에 맨 밧줄 (1000x720 기준)
+function hikeStairs(s, y0, y1, sd) {
+  const cx = s * 10, half = STAIR_HW * 10, n = 9, t0 = y0 - 8, sh = (y1 + 9 - t0) / n, hw = i => half * (.84 + .16 * i / n), f = v => +v.toFixed(1), R = i => prand(i + sd + 25000);
+  let g = `<path d="M${cx - hw(0) - 4} ${t0} H${cx + hw(0) + 4} L${cx + half + 16} ${y1 + 13} H${cx - half - 4} Z" fill="#17150f" opacity=".45"/><path d="M${cx - hw(0) - 4} ${t0 - 1} H${cx + hw(0) + 4} L${cx + half + 5} ${y1 + 9} H${cx - half - 5} Z" fill="#2c2118"/>`;
+  for (let i = 0; i < n; i++) {
+    const y = t0 + i * sh, a = hw(i + .5), td = sh * .6;
+    g += `<rect x="${f(cx - a)}" y="${f(y)}" width="${f(a * 2)}" height="${f(td)}" fill="${['#a58a68', '#97795a', '#b0946f', '#8f755a'][Math.floor(R(i) * 4)]}"/><rect x="${f(cx - a)}" y="${f(y + td)}" width="${f(a * 2)}" height="${f(sh - td)}" fill="#443323"/><path d="M${f(cx - a)} ${f(y + .6)} H${f(cx + a)}" stroke="#dcc7a2" stroke-width="1.1" opacity=".8"/><path d="M${f(cx - a)} ${f(y + td * .52)} H${f(cx + a)}" stroke="#4e3b28" stroke-width=".8" opacity=".75"/>`;
+    for (let k = 0; k < 6; k++) { const x = cx - a + R(i * 9 + k + 20) * a * 1.7; g += `<path d="M${f(x)} ${f(y + td * (.2 + R(i * 9 + k + 90) * .65))} h${f(6 + R(i * 9 + k + 160) * 16)}" stroke="#5d462f" stroke-width=".6" opacity=".6"/>`; }
+    [-.82, .82].forEach(k => { g += `<circle cx="${f(cx + a * k)}" cy="${f(y + td * .3)}" r=".9" fill="#2a2a2b"/>`; });
+    if (R(i + 300) < .55) { const x = cx - a + R(i + 320) * a * 1.4, w = 9 + R(i + 340) * 15; g += `<path d="M${f(x)} ${f(y + td * .7)} q${f(w * .25)} ${f(-td * .75)} ${f(w * .6)} ${f(-td * .5)} q${f(w * .35)} ${f(td * .05)} ${f(w * .4)} ${f(td * .5)} Z" fill="#f3f7fa" opacity=".92"/>`; }   // 디딤판에 남은 눈
+  }
+  [-1, 1].forEach(d => {
+    const ps = [0, .5, 1].map(t => [cx + d * (hw(0) + 4 + (half - hw(0) + 3) * t), t0 + (y1 + 9 - t0) * t]);
+    [17, 10].forEach(h => { const p = ps.map(([x, y]) => [x, y - h]), r = `M${f(p[0][0])} ${f(p[0][1])} Q${f((p[0][0] + p[1][0]) / 2)} ${f((p[0][1] + p[1][1]) / 2 + 5)} ${f(p[1][0])} ${f(p[1][1])} Q${f((p[1][0] + p[2][0]) / 2)} ${f((p[1][1] + p[2][1]) / 2 + 5)} ${f(p[2][0])} ${f(p[2][1])}`; g += `<path d="${r}" stroke="#6f5c3f" stroke-width="3" fill="none"/><path d="${r}" stroke="#d8c493" stroke-width="1.7" stroke-dasharray="2.4 1.5" fill="none"/>`; });
+    ps.forEach(([x, y]) => { g += `<ellipse cx="${f(x + 3)}" cy="${f(y + 1)}" rx="6" ry="2" fill="#14120d" opacity=".45"/><rect x="${f(x - 3)}" y="${f(y - 23)}" width="6" height="24" fill="#6a5138"/><rect x="${f(x - 3)}" y="${f(y - 23)}" width="2.2" height="24" fill="#a98b66"/><rect x="${f(x + 1.4)}" y="${f(y - 23)}" width="1.6" height="24" fill="#3a2a1b"/><ellipse cx="${f(x)}" cy="${f(y - 23)}" rx="3.3" ry="2" fill="#f2f6f9"/>`; });
+  });
+  return g;
+}
+
 // 층을 가르는 벽과 계단 등산로 (중산간 = 현무암 돌담, 한라산 = 주상절리 절벽)
 function artWalls(stage) {
-  const rock = stage === 3;
   const out = WALLS[stage].map((w, k) => {
     const y0 = w.y0 * 7.2, y1 = w.y1 * 7.2, h = y1 - y0, sd = 2000 + stage * 500 + k * 200;
+    if (stage === 3) return w.stairs.map((s, i) => hikeStairs(s, y0, y1, k * 900 + i * 450)).join('');   // 주상절리 절벽은 drawHalla에서 그림
     let g = `<rect x="-10" y="${y1 - 2}" width="1020" height="15" fill="#000" opacity=".2"/>`;   // 벽 아래로 지는 그늘
-    if (rock) {   // 세로로 갈라진 돌기둥
-      g += `<rect x="-10" y="${y0}" width="1020" height="${h}" fill="#3d4650"/>`;
-      for (let i = 0, x = -6; x < 1000; i++) {
-        const cw = 15 + prand(sd + i) * 16, top = y0 + prand(sd + 60 + i) * 7, bot = y1 - 4 + prand(sd + 120 + i) * 8;
-        const c = ['#6d7883', '#5d6873', '#7a858f', '#54606b'][Math.floor(prand(sd + 30 + i) * 4)];
-        g += `<rect x="${x}" y="${top}" width="${cw - 1.5}" height="${bot - top}" fill="${c}"/>
-              <rect x="${x}" y="${top}" width="${cw * .28}" height="${bot - top}" fill="#fff" opacity=".13"/>
-              <rect x="${x}" y="${top + h * (.35 + prand(sd + 90 + i) * .4)}" width="${cw - 1.5}" height="2" fill="#2b333b" opacity=".6"/>`;
-        x += cw;
-      }
-      g += `<path d="M-10 ${y0 - 5} H1010 V${y0 + 4} ${Array.from({ length: 34 }, (_, i) => `L${1010 - i * 30} ${y0 + 3 + prand(sd + 150 + i) * 9}`).join(' ')} L-10 ${y0 + 4} Z" fill="${k ? '#84b277' : '#e9f1f5'}"/>`;
-    } else {      // 둥근 현무암을 쌓은 돌담
+    {      // 둥근 현무암을 쌓은 돌담
       g += `<rect x="-10" y="${y0 + 3}" width="1020" height="${h - 3}" fill="#2c2e31"/>`;
       const rows = 3, rh = h / rows;
       for (let r = 0; r < rows; r++) for (let i = 0, x = -14 + r * 9; x < 1005; i++) {   // 모서리가 제각각인 돌: 윗면은 밝고 아래는 그늘, 작은 구멍과 이끼
@@ -2284,24 +2302,168 @@ function artOrchard() {
     ${shed}${crate(3, 53.5, .8)}${crate(3.6, 50.4, .8)}${crate(10.6, 53.2, .8)}${ladder(59.5, 55)}${ladder(27, 74)}${basket(49.5, 55)}${basket(92.500, 74.5)}${basket(75.500, 93)}</svg>`;
 }
 
-function artHalla() {
-  // 능선을 따라 늘어선 나무: 눈 덮인 침엽수·초록 나무·노란 나무를 1/3씩. 3그루마다 순서를 섞어 고르게 흩어 놓음
-  const ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
-  let trees = '';
-  for (let i = 0; i < 34; i++) {
-    const x = i * 31 + prand(i) * 14, y = 330 + Math.sin(i * 0.7) * 14 + prand(i + 50) * 10, h = 38 + prand(i + 80) * 22;
-    const kind = ORDERS[Math.floor(prand(Math.floor(i / 3) + 900) * 6)][i % 3];
-    const fill = kind === 0 ? (i % 2 ? '#2f5a3a' : '#264d31') : kind === 1 ? (i % 2 ? '#3f9a4c' : '#4dab57') : (i % 2 ? '#e8b923' : '#f2cc45');
-    trees += `<polygon points="${x},${y - h} ${x - h * .32},${y} ${x + h * .32},${y}" fill="${fill}"/>`;
-    trees += kind === 0   // 눈은 침엽수에만, 나머지는 옅은 그늘로 입체감
-      ? `<polygon points="${x},${y - h} ${x - h * .12},${y - h * .62} ${x + h * .12},${y - h * .62}" fill="#eef6fb" opacity=".9"/>`
-      : `<polygon points="${x},${y - h} ${x},${y} ${x + h * .32},${y}" fill="#000" opacity=".1"/>`;
+/* ---------------- 4스테이지 한라산: 능선·바위·풀밭·절벽·등산로의 질감을 픽셀마다 계산해 그림 ---------------- */
+// 부드러운 무작위 높낮이(노이즈). 표는 처음 쓸 때 한 번만 만듦
+let noiseTable = null;
+function noiseAt(x, y) {
+  if (!noiseTable) noiseTable = Float32Array.from({ length: 65536 }, (_, i) => prand(i + 20000));
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const x0 = xi & 255, x1 = xi + 1 & 255, y0 = (yi & 255) << 8, y1 = (yi + 1 & 255) << 8, a = noiseTable[x0 + y0], c = noiseTable[x0 + y1];
+  return (a + (noiseTable[x1 + y0] - a) * u) * (1 - v) + (c + (noiseTable[x1 + y1] - c) * u) * v;
+}
+function fbm(x, y, n) { let s = 0, a = .5, t = 0; for (let i = 0; i < n; i++) { s += a * noiseAt(x, y); t += a; a *= .5; x = x * 2.03 + 17.3; y = y * 2.03 + 9.1; } return s / t; }
+// 돌 하나하나로 나뉜 바닥: [가운데까지 거리, 다음 돌까지 거리, 돌 번호]
+function stonesAt(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y); let a = 9, b = 9, id = 0;
+  for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) {
+    const k = (xi + i & 255) + ((yi + j & 255) << 8), dx = xi + i + .15 + noiseTable[k] * .7 - x, dy = yi + j + .15 + noiseTable[k + 771 & 65535] * .7 - y, d = Math.sqrt(dx * dx + dy * dy);
+    if (d < a) { b = a; a = d; id = k; } else if (d < b) b = d;
   }
-  // 땅 위 잔설
-  let snow = '';
-  for (let i = 0; i < 14; i++) {
-    const x = prand(i + 500) * 1000, y = 450 + prand(i + 600) * 250, w = 30 + prand(i + 700) * 60;
-    snow += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .18}" fill="#f4f8fb" opacity=".75"/>`;
+  return [a, b, id];
+}
+const TRAILS = [   // 등산로 (1000x720 기준): 계단(WALLS[3])끼리 이음
+  [[500, 735], [490, 660], [250, 665], [160, 586]], [[500, 735], [520, 655], [745, 665], [820, 586]],
+  [[160, 526], [165, 476], [305, 480], [320, 416]], [[820, 526], [815, 476], [695, 480], [680, 416]],
+  [[320, 362], [325, 346], [400, 350], [455, 336]], [[680, 362], [675, 346], [600, 350], [545, 336]],
+];
+let hallaPics = { key: '' };
+function drawHalla() {   // 산(peak)과 앞쪽 땅(land)을 따로 그림. 분출할 때는 산만 흔들리고 용암이 그 사이에 흐름
+  const [W, H] = sceneSize(), r = clamp(Math.sqrt(480000 / (W * H)), 1, Math.min(2, window.devicePixelRatio || 1)), w = Math.round(W * r), h = Math.round(H * r), key = w + 'x' + h;
+  if (hallaPics.key === key) return hallaPics;
+  const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const sc = 1000 / w, sy = 720 / h, m = (W > 640 ? 1 : 1.7) / r, mix = (a, b, t) => a + (b - a) * t, st = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  noiseAt(0, 0);
+  // --- 산: 백록담에서 사방으로 흘러내리는 골짜기와 능선, 골에 남은 눈, 아래로 갈수록 풀과 숲 ---
+  const peak = mk(), pc = peak.getContext('2d'), ph = Math.min(h, Math.ceil(h * .56)), pi = pc.createImageData(w, ph), G = new Float32Array(w * ph), N = new Float32Array(w * ph), top = new Float32Array(w);
+  for (let x = 0; x < w; x++) {
+    const X = x * sc, d = Math.abs(X - 502), t = Math.max(0, d - 40);
+    top[x] = (d < 40 ? 108 + 3 * noiseAt(X * .2, 3) : 108 + 232 * (1 - Math.exp(-t / 340)) / .742) + (fbm(X * .03, 40, 4) - .5) * Math.min(34, 5 + t * .16) + (noiseAt(X * .28, 8) - .5) * 4 * st(250, 20, t);
+  }
+  for (let y = 0; y < ph; y++) for (let x = 0; x < w; x++) {
+    const X = x * sc, Y = y * sy; if (Y < top[x] - 8) continue;
+    const a = (X - 502) / (Y - 38), wv = fbm(x * m * .018, y * m * .022, 3), q = y * w + x;
+    const g1 = 1 - Math.abs(2 * noiseAt(a * 4.2 + wv * 2.2 + 60, Y * .011 + wv) - 1), g2 = 1 - Math.abs(2 * noiseAt(a * 11 + wv * 3.4 + 90, Y * .028 + wv * 2) - 1), f = fbm(x * m * .075, y * m * .1, 4);
+    N[q] = f; G[q] = g1 * g1 * 1.15 + g2 * .42 + f * .62;
+  }
+  const e = Math.max(1, Math.round(1.6 * r));
+  for (let y = 0; y < ph; y++) for (let x = 0; x < w; x++) {
+    const Y = y * sy, q = y * w + x, o = q * 4, cover = clamp((Y - top[x]) / sy + .5, 0, 1); if (!cover) continue;
+    const g = G[q], f = N[q], s = (G[y * w + Math.min(w - 1, x + e)] - G[y * w + Math.max(0, x - e)]) / m * 1.5 + (G[Math.min(ph - 1, y + e) * w + x] - G[q]) / m * 1.1;
+    const alt = (Y - 110) / 240 + (f - .5) * .3, dry = st(.34, .6, alt), wood = st(.62, .86, alt + (g - 1.1) * .12);
+    let R = mix(mix(118, 126, dry), 62, wood), Gc = mix(mix(112, 118, dry), 84, wood), B = mix(mix(110, 82, dry), 58, wood), L = clamp(.82 + s * 2.2, .34, 1.42);
+    const k = .82 + noiseAt(x * m * .55, y * m * .6) * .36; R *= k; Gc *= k; B *= k;
+    if (wood > .2) L *= mix(1, .7 + noiseAt(x * m * .33 + 9, y * m * .42) * .62, wood);   // 멀리 보이는 나무 우듬지
+    const sn = st(-.03, .07, .44 - alt * 1.05 + (1.05 - g) * .42 + (f - .5) * .5 - Math.max(0, Math.abs(s) - .2) * .5);   // 눈: 높은 곳과 골짜기
+    const si = clamp(.86 + s * 1.5, .55, 1.06); R = mix(R * L, 246 * si, sn); Gc = mix(Gc * L, 249 * (si * .95 + .05), sn); B = mix(B * L, 255 * (si * .84 + .16), sn);
+    const hz = .1 + .16 * st(120, 350, Y);   // 멀어서 푸르스름해짐
+    pi.data[o] = mix(R, 172, hz); pi.data[o + 1] = mix(Gc, 194, hz); pi.data[o + 2] = mix(B, 214, hz); pi.data[o + 3] = cover * 255;
+  }
+  pc.putImageData(pi, 0, 0);
+  // --- 등산로 자리: 멀수록 좁게 ---
+  const tm = mk(), tc = tm.getContext('2d', { willReadFrequently: true });
+  TRAILS.forEach(c => { for (let i = 0; i <= 160; i++) { const t = i / 160, n = 1 - t, f = j => n * n * n * c[0][j] + 3 * n * n * t * c[1][j] + 3 * n * t * t * c[2][j] + t * t * t * c[3][j], Y = f(1), R = (9 + (Y - 330) / 390 * 37) * Math.max(w / 1000, 5.5 * r / 14); tc.beginPath(); tc.ellipse(f(0) / sc, Y / sy, R, R * .5, 0, 0, 7); tc.fill(); } });
+  const mask = tc.getImageData(0, 0, w, h).data;
+  // --- 앞쪽 땅 ---
+  const land = mk(), lc = land.getContext('2d'), y0 = Math.floor(h * .4), lh = h - y0, li = lc.createImageData(w, lh), T = new Float32Array(w * lh), F2 = new Float32Array(w * lh), edge = new Float32Array(w);
+  for (let x = 0; x < w; x++) { const X = x * sc; edge[x] = 322 + (fbm(X * .008, 70, 3) - .5) * 44 + (noiseAt(x * m * .16, 5) - .5) * 9 + (noiseAt(x * m * .5, 6) - .5) * 5; }
+  const px = new Float32Array(lh), pv = new Float32Array(lh);
+  for (let y = 0; y < lh; y++) { const z = .42 + ((y + y0) * sy - 320) / 400 * .9; px[y] = 1 / z; pv[y] = 520 * Math.log(z); }   // 멀수록 촘촘한 원근
+  for (let y = 0; y < lh; y++) for (let x = 0; x < w; x++) {
+    if ((y + y0) * sy < edge[x] - 4) continue;
+    const u = (x - w / 2) * m * px[y], v = pv[y] * (W > 640 ? 1 : 1.2), q = y * w + x;
+    F2[q] = fbm(u * .085, v * .13, 4); T[q] = fbm(u * .011 + 30, v * .022 + 8, 3) * 2.2 + F2[q] * .8;
+  }
+  // 주상절리 절벽: 폭이 제각각인 돌기둥
+  const cliffs = WALLS[3].map((b, k) => {
+    const id = new Int16Array(w), at = new Float32Array(w), tp = new Float32Array(w), bt = new Float32Array(w); let x = 0, i = 0;
+    while (x < w) { const cw = (11 + prand(i + k * 300 + 21000) * 17) * r * (W > 640 ? 1 : .62), a = (prand(i + k * 300 + 21300) - .5) * 9, c = (prand(i + k * 300 + 21600) - .4) * 10; for (let j = 0; j < cw && x < w; j++, x++) { id[x] = i + k * 300; at[x] = j / cw; tp[x] = b.y0 * 7.2 + a + (noiseAt(x * m * .12, k + 9) - .5) * 5; bt[x] = b.y1 * 7.2 + c; } i++; }
+    return { k, id, at, tp, bt };
+  });
+  for (let y = 0; y < lh; y++) for (let x = 0; x < w; x++) {
+    const yy = y + y0, X = x * sc, Y = yy * sy, q = y * w + x, o = q * 4, cover = clamp((Y - edge[x]) / sy + .5, 0, 1); if (!cover) continue;
+    const u = (x - w / 2) * m * px[y], v = pv[y], f = F2[q], s = ((T[y * w + Math.min(w - 1, x + e)] - T[y * w + Math.max(0, x - e)]) * 1.3 + (T[Math.min(lh - 1, y + e) * w + x] - T[q]) * 1.6) / m;
+    let R, Gc, B, done = false;
+    for (const c of cliffs) {
+      const cap = 5 + noiseAt(x * m * .1 + 40, c.k) * 9;
+      if (Y >= c.tp[x] + cap * .55 && Y < c.bt[x]) {   // 기둥의 둥근 면, 세로 결, 가로로 끊긴 금
+        const i = c.id[x], a = c.at[x], d = (Y - c.tp[x]) / (c.bt[x] - c.tp[x]), seg = Math.floor(d * (2.2 + prand(i + 22000) * 2) + prand(i + 22300)), sg = d * (2.2 + prand(i + 22000) * 2) + prand(i + 22300) - seg;
+        let L = (.62 + prand(i + 22600) * .34 + prand(i * 7 + seg + 22900) * .16) * (1.16 - a * .72) * (a < .07 || a > .95 ? .42 : 1) * (sg < .05 ? .5 : sg < .1 ? 1.2 : 1) * (1.06 - d * .4);
+        L *= .74 + fbm(x * m * .34, yy * m * .07, 3) * .34 + noiseAt(x * m * .8, yy * m * .8) * .22;
+        const moss = st(.56, .72, fbm(x * m * .05 + 70, yy * m * .06 + c.k * 9, 3)) * .5;
+        R = mix(138, 104, moss) * L; Gc = mix(136, 116, moss) * L; B = mix(138, 74, moss) * L; done = true;
+        if (d < .3) { const ic = st(.62, .7, noiseAt(x * m * .22, c.k * 5 + yy * m * .02) - d * .7 + .1); R = mix(R, 226, ic); Gc = mix(Gc, 238, ic); B = mix(B, 248, ic); }   // 벼랑 끝에 매달린 얼음
+        break;
+      }
+    }
+    if (!done) {
+      const g0 = st(.35, .68, fbm(u * .02 + 5, v * .035 + 60, 3)), bl = noiseAt(x * m * .85, yy * m * .34), tall = .84 + bl * .28 + (f - .5) * .4, wood = st(352, 334, Y + (f - .5) * 16);
+      R = mix(mix(112, 156, g0), 52, wood); Gc = mix(mix(130, 142, g0), 80, wood); B = mix(mix(70, 92, g0), 48, wood);
+      let L = clamp(.95 + s * 1.05, .62, 1.28) * tall; if (wood > .1) L *= mix(1, .62 + noiseAt(x * m * .3, yy * m * .4) * .75, wood);
+      R *= L; Gc *= L; B *= L;
+      const rk = st(.64, .7, fbm(u * .034 + 44, v * .075 + 21, 4));   // 풀 사이로 드러난 현무암
+      if (rk > 0) { const l = clamp(.75 + s * 3, .35, 1.5) * (.72 + noiseAt(x * m * .5, yy * m * .5) * .5); R = mix(R, 128 * l, rk); Gc = mix(Gc, 124 * l, rk); B = mix(B, 120 * l, rk); }
+      const sn = st(.625, .675, fbm(u * .013 + 92, v * .042 + 3, 4) + (.5 - f) * .05 - wood * .04);   // 응달에 남은 눈
+      if (sn > 0) { const l = clamp(.93 + s * 1.1, .7, 1.04); R = mix(R, 242 * l, sn); Gc = mix(Gc, 247 * l, sn); B = mix(B, 253 * (l * .85 + .15), sn); }
+      const jx = clamp(Math.round(x + (f - .5) * 18 * r), 0, w - 1), jy = clamp(Math.round(yy + (bl - .5) * 5 * r), 0, h - 1);
+      if (mask[(jy * w + jx) * 4 + 3] > 120) {   // 등산로: 닳은 현무암 판석과 그 틈의 자갈흙
+        const z = .085 * (W > 640 ? 1 : .8), [d1, d2, id] = stonesAt(u * z, v * z * .8), gap = d2 - d1, big = noiseTable[id], gr = .8 + noiseAt(x * m * .9, yy * m * .9) * .42;
+        if (gap > .13 && big > .16) { const l = (.8 + big * .36) * (.84 + fbm(x * m * .2, yy * m * .25, 3) * .34) * (gap < .22 ? .78 : 1) * (1.08 - d1 * .2); R = 158 * l; Gc = 150 * l; B = 138 * l; }
+        else { R = 124 * gr; Gc = 104 * gr; B = 78 * gr; }
+        const ps = sn * .55; R = mix(R, 236, ps); Gc = mix(Gc, 241, ps); B = mix(B, 247, ps);
+      }
+      for (const c of cliffs) {
+        if (Y >= c.bt[x] && Y < c.bt[x] + 24) {   // 절벽 아래: 그늘과 굴러떨어진 돌
+          const d = (Y - c.bt[x]) / 24, [a, b, id] = stonesAt(x * m * .13, yy * m * .2);
+          if (d < .5 && noiseTable[id] > .35 + d * .7) { const l = (b - a < .12 ? .45 : 1.12 - a * .6) * (.7 + noiseTable[id] * .5); R = 122 * l; Gc = 120 * l; B = 119 * l; }
+          const l = mix(.5, 1, st(0, 1, d)); R *= l; Gc *= l; B *= l;
+        } else if (Y >= c.tp[x] - 7 && Y < c.tp[x] + 9) { const k = st(-7, 2, Y - c.tp[x]) * (c.k ? .25 : .75); R = mix(R, 238, k); Gc = mix(Gc, 244, k); B = mix(B, 249, k); }   // 벼랑 위에 얹힌 눈
+      }
+    }
+    li.data[o] = R; li.data[o + 1] = Gc; li.data[o + 2] = B; li.data[o + 3] = cover * 255;
+  }
+  lc.putImageData(li, 0, y0);
+  return hallaPics = { key, peak, land };
+}
+function paintHalla() {
+  const p = drawHalla();
+  scene.querySelectorAll('canvas[data-pic]').forEach(c => { const s = p[c.dataset.pic]; c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); });
+}
+function artHalla() {
+  const [W, H] = sceneSize(), n1 = v => +v.toFixed(1), u = H / 480, sx = clamp(W / 956, .55, 1), R = i => prand(i + 23000);
+  // 구상나무: 층층이 처진 가지, 가지 위에 얹힌 눈
+  const conifer = (x, y, h, i, snow) => {
+    const q = h * .3 * Math.max(.8, sx); let dark = '', lit = '', sn = '';
+    for (let j = 0; j < 8; j++) {
+      const b = y - h * (.08 + .115 * j), w = q * (1 - j * .115) * (.86 + R(i * 9 + j) * .28), t = b - h * .2; let d = `M${n1(x)} ${n1(t)} `, l = d;
+      for (let k = 0; k <= 4; k++) d += `L${n1(x - w + w * k * .5)} ${n1(b + (k === 2 ? -h * .015 : R(i * 40 + j * 5 + k) * h * .035))} ${k < 4 ? `L${n1(x - w + w * (k + .5) * .5)} ${n1(b - h * .03)} ` : ''}`;
+      l += `L${n1(x - w)} ${n1(b + 1)} L${n1(x - w * .6)} ${n1(b - h * .025)} L${n1(x - w * .35)} ${n1(b)} Z `; dark += d + 'Z '; lit += l;
+      if (snow) sn += `M${n1(x)} ${n1(t + h * .03)} L${n1(x - w * .92)} ${n1(b - h * .012)} Q${n1(x - w * .6)} ${n1(b - h * .075)} ${n1(x - w * .42)} ${n1(b - h * .045)} Q${n1(x - w * .2)} ${n1(b - h * .1)} ${n1(x + w * .08)} ${n1(b - h * .06)} Q${n1(x + w * .4)} ${n1(b - h * .075)} ${n1(x + w * .8)} ${n1(b - h * .02)} Z `;
+    }
+    const c = snow ? ['#1f3a2c', '#3c5f48'] : [['#1f3b27', '#3f6a40'], ['#27452a', '#4d7443'], ['#2d4a2c', '#5a7d45']][i % 3];
+    return `<ellipse cx="${n1(x + h * .1)}" cy="${n1(y + 1)}" rx="${n1(q * 1.05)}" ry="${n1(h * .05)}" fill="#141f14" opacity=".4"/><path d="M${n1(x)} ${n1(y)} V${n1(y - h * .2)}" stroke="#4b3827" stroke-width="${n1(h * .06)}"/><path d="${dark}" fill="${c[0]}"/><path d="${lit}" fill="${c[1]}" opacity=".75"/>${snow ? `<path d="${sn}" fill="#f1f6fa" opacity=".93"/>` : ''}`;
+  };
+  // 넓은잎나무: 초록 잎과 노랗게 물든 잎
+  const broad = (x, y, h, i, c) => {
+    let s = `<ellipse cx="${n1(x + h * .1)}" cy="${n1(y + 1)}" rx="${n1(h * .34)}" ry="${n1(h * .05)}" fill="#141f14" opacity=".4"/><path d="M${n1(x)} ${n1(y)} L${n1(x - h * .01)} ${n1(y - h * .5)} M${n1(x)} ${n1(y - h * .3)} l${n1(h * .13)} ${n1(-h * .2)} M${n1(x)} ${n1(y - h * .26)} l${n1(-h * .12)} ${n1(-h * .18)}" stroke="#5a4633" stroke-width="${n1(h * .05)}" fill="none"/>`;
+    for (let k = 0; k < 46; k++) {
+      const t = Math.floor(k / 46 * c.length), a = R(i * 31 + k + 400) * 6.28, d = Math.sqrt(R(i * 31 + k + 700)), z = h * (.12 - t * .022) * (.8 + R(i * 31 + k + 800) * .4);
+      s += `<ellipse cx="${n1(x + Math.cos(a) * d * h * .3 - t * h * .012)}" cy="${n1(y - h * .62 + Math.sin(a) * d * h * .27 - t * h * .025)}" rx="${n1(z)}" ry="${n1(z * .7)}" fill="${c[t]}"/>`;
+    }
+    return s;
+  };
+  // 눈 덮인 침엽수·초록 나무·노란 나무를 1/3씩. 3그루마다 순서를 섞어 고르게 흩어 놓음
+  const ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+  let back = '', trees = '';
+  for (let i = 0; i < 70; i++) back += conifer(W * (i + R(i + 900)) / 70, H * (.452 + R(i + 1000) * .014), (13 + R(i + 1100) * 9) * u, i + 200, i % 4 === 0);
+  for (let i = 0; i < 34; i++) {
+    const x = (i * 31 + prand(i) * 14) / 1000 * W, y = (330 + Math.sin(i * 0.7) * 14 + prand(i + 50) * 10) / 720 * H, h = (31 + prand(i + 80) * 17) * u, kind = ORDERS[Math.floor(prand(Math.floor(i / 3) + 900) * 6)][i % 3];
+    trees += kind === 0 ? conifer(x, y, h * 1.12, i, true) : kind === 1 ? (i % 2 ? conifer(x, y, h * 1.05, i, false) : broad(x, y, h, i, ['#25482a', '#336034', '#4a7a3d', '#6c9a4c'])) : broad(x, y, h, i, ['#74531c', '#9c7424', '#c09734', '#dcbc62']);
+  }
+  let tufts = '', light = '';   // 마른 풀포기
+  for (let i = 0; i < 80; i++) {
+    const p = R(i + 1200), Y = i % 3 ? 606 + p * 108 : 436 + p * 76, x = R(i + 1300) * W, y = Y / 720 * H, h = (3 + (Y - 400) / 320 * 9) * u;
+    if (TRAILS.some(c => c.some(q => Math.abs(q[0] / 1000 * W - x) < 34 * sx && Math.abs(q[1] - Y) < 44)) || (Y > 650 && Math.abs(x / W - .5) < .14)) continue;
+    for (let k = 0; k < 7; k++) { const a = `M${n1(x + k * h * .14)} ${n1(y)} q${n1((k - 3) * h * .06)} ${n1(-h * .5)} ${n1((k - 3) * h * .22)} ${n1(-h * (.7 + R(i * 7 + k + 1400) * .5))} `; if (k % 2) light += a; else tufts += a; }
   }
   // 분출 모습 (E키를 눌러 장면에 erupt가 붙었을 때만 보임): 연기·불덩이·용암 기둥은 산 뒤, 흘러내리는 용암은 산 앞
   let smoke = '', bombs = '';
@@ -2313,46 +2475,15 @@ function artHalla() {
     bombs += `<circle class="bomb" cx="502" cy="104" r="${3 + prand(i + 4300) * 4}" fill="${['#ff5a1f', '#ffb02e', '#e8330f'][i % 3]}" style="--x:${(prand(i + 4400) - .5) * 320}px;--h:${-45 - prand(i + 4500) * 50}px;animation-delay:${-prand(i + 4600) * 1.3}s"/>`;
   }
   const flows = ['M486 110 C474 150 452 190 430 240 S396 300 384 345', 'M503 110 C508 160 496 210 508 260 S500 310 506 345', 'M520 110 C542 150 566 190 594 235 S640 295 656 345'];
-  return `
-  <svg class="art" viewBox="0 0 1000 720" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#7d8fa0"/><stop offset="1" stop-color="#55697a"/>
-      </linearGradient>
-      <linearGradient id="slope" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#5f8d5d"/><stop offset="1" stop-color="#3f6b45"/>
-      </linearGradient>
-    </defs>
-    <g class="lava">${smoke}
+  const svg = (inner, cls = '', box = '1000 720') => `<svg class="art ${cls}" viewBox="0 0 ${box}" preserveAspectRatio="none">${inner}</svg>`;
+  return svg(`<g class="lava">${smoke}
       <path class="lava-jet" d="M484 112 Q490 70 496 48 Q500 66 503 34 Q508 64 513 52 Q516 78 522 112 Z" fill="#ff6a1f"/>
-      <path class="lava-jet" d="M492 112 Q498 82 503 60 Q508 84 514 112 Z" fill="#ffd54a" style="animation-delay:-.2s"/>
-      ${bombs}</g>
-    <g class="peak">
-    <!-- 한라산 본체: 완만하게 넓게 퍼진 순상화산 -->
-    <path d="M-20 350 C160 320 300 230 400 160 C430 135 450 120 460 112 Q500 100 545 110 C560 118 580 135 610 160 C720 240 860 320 1020 350 L1020 730 L-20 730 Z" fill="url(#rock)"/>
-    <!-- 정상부 눈 -->
-    <path d="M400 160 C430 135 450 120 460 112 Q500 100 545 110 C560 118 580 135 610 160
-             C595 170 585 158 570 176 C555 162 545 184 528 170 C512 190 498 172 485 188
-             C470 170 455 190 440 172 C428 184 415 168 400 160 Z" fill="#f7fbff"/>
-    <!-- 눈 골짜기 줄기 -->
-    <path d="M440 178 L418 236 L432 232 L450 182 Z" fill="#eef4f9" opacity=".9"/>
-    <path d="M515 185 L532 252 L544 246 L528 182 Z" fill="#eef4f9" opacity=".9"/>
-    <path d="M575 172 L615 222 L623 214 L585 166 Z" fill="#eef4f9" opacity=".85"/>
-    <!-- 백록담 분화구 -->
-    <ellipse cx="502" cy="108" rx="32" ry="5" fill="#b9cad9"/>
-    <ellipse cx="502" cy="109" rx="21" ry="3" fill="#8fb0c9"/>
-    <g class="lava" fill="none" stroke-linecap="round">
-      ${flows.map(d => `<path d="${d}" stroke="#c92a0a" stroke-width="13"/><path d="${d}" stroke="#ff7a1f" stroke-width="8"/><path class="lava-flow" d="${d}" stroke="#ffd54a" stroke-width="3.5"/>`).join('')}
-      <ellipse cx="502" cy="109" rx="32" ry="5.5" fill="#ff5a1f"/><ellipse cx="502" cy="109" rx="20" ry="3" fill="#ffd54a"/>
-    </g>
-    </g>
-    <!-- 숲이 덮인 산허리 -->
-    <path d="M-20 335 Q140 300 300 325 Q450 350 560 318 Q700 290 840 322 Q940 342 1020 315 L1020 730 L-20 730 Z" fill="url(#slope)"/>
-    ${trees}
-    <!-- 앞쪽 고원 -->
-    <path d="M-20 430 Q250 395 500 420 Q760 445 1020 410 L1020 730 L-20 730 Z" fill="#6c9a63"/>
-    ${snow}
-  </svg>`;
+      <path class="lava-jet" d="M492 112 Q498 82 503 60 Q508 84 514 112 Z" fill="#ffd54a" style="animation-delay:-.2s"/>${bombs}</g>`) +
+    '<canvas class="art peak" data-pic="peak"></canvas>' +
+    svg(`<g class="lava" fill="none" stroke-linecap="round">${flows.map(d => `<path d="${d}" stroke="#c92a0a" stroke-width="13"/><path d="${d}" stroke="#ff7a1f" stroke-width="8"/><path class="lava-flow" d="${d}" stroke="#ffd54a" stroke-width="3.5"/>`).join('')}
+      <ellipse cx="502" cy="109" rx="32" ry="5.5" fill="#ff5a1f"/><ellipse cx="502" cy="109" rx="20" ry="3" fill="#ffd54a"/></g>`, 'peak') +
+    svg(back, '', `${W} ${H}`) + '<canvas class="art" data-pic="land"></canvas>' +
+    svg(`${trees}<path d="${tufts}" stroke="#6f6a3a" stroke-width="1.1" fill="none"/><path d="${light}" stroke="#c2b473" stroke-width="1" fill="none"/>`, '', `${W} ${H}`);
 }
 
 // 상점 안: 차양, 왼쪽 출입문, 상품 선반, 계산대
@@ -2529,9 +2660,8 @@ function renderStage() {
   scene.classList.toggle('erupt', S.erupt);
   const sky = document.createElement('div'); sky.className = 'sky';
   const cloudy = raining(s);   // 비바람 지역은 흐린 하늘
-  const sun = document.createElement('div'); sun.className = 'sun'; sun.textContent = '☀️';
+  const sun = document.createElement('div'); sun.className = 'sun'; sun.innerHTML = `<i></i><i></i><b></b>${rpg() ? MOON_SVG : ''}`;
   if (cloudy) sun.style.display = 'none';
-  sky.appendChild(sun);
   if (cloudy) {
     [[30, 54], [58, 44], [26, 60], [55, 48], [32, 56], [62, 42]].forEach(([y, size], i) => {
       const c = document.createElement('div'); c.className = 'cloud'; c.innerHTML = '<span>☁️</span>' + '<i></i>'.repeat(6);
@@ -2543,9 +2673,11 @@ function renderStage() {
   let stars = null;
   if (rpg() && !cloudy) { stars = document.createElement('div'); stars.className = 'stars'; sky.prepend(stars); }
   scene.appendChild(sky);
+  const orbit = document.createElement('div'); orbit.className = 'orbit'; orbit.appendChild(sun); scene.appendChild(orbit);   // 햇무리가 하늘 아래쪽에서 잘리지 않게 따로 둠
   if (s === 0) scene.insertAdjacentHTML('beforeend', artSkyline());   // 도시 풍경 (하늘 앞, 땅 뒤)
   if (st.art) scene.insertAdjacentHTML('beforeend', { pasture: artPasture, country: artCountry, orchard: artOrchard, seogwipo: artSeogwipo, halla: artHalla, cabin: artCabin, undersea: artUndersea, deep: artDeep, shop: artShop }[st.art]() + (s === JUNGMUN || s === NAMWON ? artCityLights() : ''));
 
+  if (s === 3) paintHalla();
   if (WALLS[s]) scene.insertAdjacentHTML('beforeend', artWalls(s) + (isMid(s) ? artCityLights() : ''));   // 돌담·절벽과 계단 등산로 (중산간은 밤의 창문 불빛도)
 
   if (s === SEA2) {   // 해녀 할망: 누르면 해녀 이야기를 차례로 들려줌
@@ -2746,20 +2878,39 @@ function mixColor(stops, p) {
   }
   return `rgb(${stops[stops.length - 1][1].join(',')})`;
 }
+// 해와 달: 해는 낮게 뜰수록 크고 붉게, 높이 뜰수록 희고 눈부시게. 달은 바다(어두운 무늬)와 구덩이가 있는 둥근 달
+const MOON_SVG = (() => {
+  const R = i => prand(i + 24000), n = v => v.toFixed(1); let sea = '', pits = '', dust = '';
+  [[34, 34, 15, 12, -20], [52, 27, 11, 8, 10], [64, 38, 10, 9, 30], [72, 50, 7, 9, 0], [25, 52, 9, 14, 12], [38, 56, 12, 8, 20], [58, 50, 8, 6, 0], [80, 32, 5, 4, 0]].forEach(([x, y, a, b, r], i) => { for (let k = 0; k < 4; k++) sea += `<ellipse cx="${n(x + (R(i * 4 + k) - .5) * a * .9)}" cy="${n(y + (R(i * 4 + k + 50) - .5) * b * .9)}" rx="${n(a * (.5 + R(i * 4 + k + 90) * .4))}" ry="${n(b * (.5 + R(i * 4 + k + 130) * .4))}" transform="rotate(${r} ${x} ${y})"/>`; });
+  for (let i = 0; i < 46; i++) { const a = R(i + 200) * 6.28, d = Math.sqrt(R(i + 260)) * 43, x = 50 + Math.cos(a) * d, y = 50 + Math.sin(a) * d * (i % 3 ? 1 : .9) + (i % 3 ? 0 : 5), r = .7 + R(i + 320) ** 3 * 4; pits += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="#b9b4a6" opacity=".55"/><path d="M${n(x - r)} ${n(y)} A${n(r)} ${n(r)} 0 0 1 ${n(x + r)} ${n(y)}" stroke="#8f8a7e" stroke-width="${n(r * .35)}" fill="none" opacity=".7"/><path d="M${n(x - r)} ${n(y)} A${n(r)} ${n(r)} 0 0 0 ${n(x + r)} ${n(y)}" stroke="#fffdf4" stroke-width="${n(r * .35)}" fill="none" opacity=".75"/>`; }
+  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28 + R(i + 400) * .3, l = 12 + R(i + 440) * 26; dust += `M46 80 L${n(46 + Math.cos(a) * l)} ${n(80 + Math.sin(a) * l)} `; }   // 티코 구덩이에서 뻗은 밝은 줄
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="moonBall" cx=".42" cy=".4" r=".62"><stop offset="0" stop-color="#fffdf3"/><stop offset=".7" stop-color="#ece7d8"/><stop offset="1" stop-color="#b7b2a6"/></radialGradient><clipPath id="moonEdge"><circle cx="50" cy="50" r="48"/></clipPath><filter id="moonSoft"><feGaussianBlur stdDeviation="1.5"/></filter></defs>
+    <circle cx="50" cy="50" r="48" fill="url(#moonBall)"/><g clip-path="url(#moonEdge)"><g fill="#8d8a86" opacity=".42" filter="url(#moonSoft)">${sea}</g><path d="${dust}" stroke="#fffef8" stroke-width="1" opacity=".5" filter="url(#moonSoft)"/>${pits}<circle cx="46" cy="80" r="3" fill="#fffdf4" stroke="#a09b8e" stroke-width=".8"/></g></svg>`;
+})();
+function paintSun(p, moon) {
+  const high = Math.sin(Math.PI * p), low = (1 - clamp((high - .12) / .5, 0, 1)) * (rpg() || p > .5 ? 1 : .35), el = els.sun;
+  el.style.left = (8 + 84 * p) + '%';
+  el.style.top = (75 - high * 50) + '%';
+  el.classList.toggle('moon', moon);
+  el.style.setProperty('--low', low.toFixed(2));
+  // 밤 어둠은 장면 맨 위에 덮이므로, 달이 높이 뜨면 그 둘레만 옅게 걷어 달빛이 번지게 함
+  const k = moon && el.style.display !== 'none' ? clamp((high - .5) * 5, 0, 1) : 0, x = (8 + 84 * p).toFixed(1), y = ((75 - high * 50) * .28).toFixed(1);
+  const mask = k ? `radial-gradient(circle at ${x}% ${y}%, rgba(0,0,0,${(1 - k * .95).toFixed(2)}) 18px, rgba(0,0,0,${(1 - k * .35).toFixed(2)}) 24px, #000 90px)` : '';
+  if (els.night.dataset.mask !== mask) { els.night.dataset.mask = mask; els.night.style.webkitMaskImage = mask; els.night.style.maskImage = mask; }
+}
 function updateSky() {
-  let p, col, icon, dark, starry = 0;
+  let p, col, moon = false, dark, starry = 0;
   if (rpg()) {
     const c = dayTime(), night = c >= NIGHT_FROM && c < NIGHT_TO;
     col = mixColor(RPG_SKY, c);
     // 해는 아침·낮·저녁에, 달은 밤에 하늘을 한 번 가로지름
     p = night ? (c - NIGHT_FROM) / (NIGHT_TO - NIGHT_FROM) : (c + DAY_CYCLE - NIGHT_TO) % DAY_CYCLE / (DAY_CYCLE - NIGHT_TO + NIGHT_FROM);
-    icon = night ? '🌙' : dayPart().name === '낮' ? '☀️' : '🌅';
+    moon = night;
     dark = night ? 0.5 : c >= NIGHT_TO ? 0.5 * (DAY_CYCLE - c) / (DAY_CYCLE - NIGHT_TO) : 0.5 * clamp((c - 315) / 45, 0, 1);
     starry = night ? 1 : c >= NIGHT_TO ? clamp(1 - (c - NIGHT_TO) / 25, 0, 1) : clamp((c - 340) / 20, 0, 1);
   } else {
     p = clamp(1 - S.remaining / S.total, 0, 1);
     col = mixColor(SKY, p);
-    icon = p < 0.75 ? '☀️' : '🌅';
     dark = p < 0.75 ? 0 : (p - 0.75) / 0.25 * 0.5;
   }
   if (raining(S.stage)) {   // 흐린 하늘: 시간대 색을 회색 구름빛으로 덮음
@@ -2768,9 +2919,7 @@ function updateSky() {
   }
   els.sky.style.background = col;
   scene.style.background = col;   // 산 뒤로 보이는 하늘
-  els.sun.style.left = (8 + 84 * p) + '%';
-  els.sun.style.top = (75 - Math.sin(Math.PI * p) * 50) + '%';
-  els.sun.textContent = icon;
+  paintSun(p, moon);
   els.night.style.opacity = dark.toFixed(3);
   if (els.stars) els.stars.style.opacity = starry;
   const lights = scene.querySelector('.city-lights');   // 1·2스테이지: 저녁이 깊어질수록 창문과 가로등이 켜짐
@@ -2855,6 +3004,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (isAlt(e) && S.running) e.preventDefault();   // 브라우저 메뉴가 열려 방향키를 빼앗기지 않게 (모든 지역)
+  if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { toggleClock(); return; }   // 숨은 키(ㅅ): 키우기에서만 시계 켜기 ↔ 끄기
   if (!canPlay() || e.ctrlKey || e.metaKey) return;
   if (isAlt(e)) {
     if (!e.repeat) jump();               // 점프는 중산간·한라산에서만 (jump 안에서 검사)
@@ -3299,7 +3449,20 @@ function drawClock() {
     <circle cx="120" cy="120" r="9" fill="#d62f2f" stroke="#fff" stroke-width="2.5"/></svg>`;
   $('#clockNow').textContent = `${dayPart().icon} ${dayCount()}일째 ${dayPart().name}`;
 }
-$('#clockClose').onclick = () => closeModal('clockModal');
+function closeClock() {
+  closeModal('clockModal');
+  if (!$('#bagModal').classList.contains('show')) S.paused = false;   // T키로 바로 연 시계: 닫으면 게임이 이어짐 (가방에서 열었으면 가방으로 돌아감)
+}
+$('#clockClose').onclick = closeClock;
+// T(ㅅ)키 치트: 시계를 사지 않아도 볼 수 있음. 가방에서 볼 때처럼 보는 동안 게임이 멈춤
+function toggleClock() {
+  const open = id => $('#' + id).classList.contains('show');
+  if (!rpg() || !S.running) return;
+  if (open('clockModal')) { closeClock(); return; }
+  if (!canPlay() && !(open('bagModal') && !open('eatModal') && !open('quitModal'))) return;
+  S.paused = true;
+  drawClock(); openModal('clockModal');
+}
 let eating = null;   // 먹을지 묻고 있는 음식
 function askEat(g) {
   eating = g;
