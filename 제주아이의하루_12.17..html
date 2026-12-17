@@ -16,6 +16,7 @@
   button:hover:not(:disabled) { filter:brightness(.96); }
   button:disabled { opacity:.4; cursor:not-allowed; }
   .btn-primary { background:var(--accent); color:#fff; }
+  .btn-hot { background:#d62f2f; color:#fff; }
   .btn-teal { background:var(--accent2); color:#fff; }
   .screen { display:none; }
   .screen.active { display:block; }
@@ -254,10 +255,12 @@
       <div class="choices">
         <button class="choice" data-diff="practice">🐣 연습<small>제한 시간 10분</small></button>
         <button class="choice btn-primary" data-diff="fun">🔥 재미<small style="color:#fff">제한 시간 5분</small></button>
+        <button class="choice btn-hot" data-diff="hot">🌶️ 매운맛<small style="color:#fff">제한 시간 5분<br>직업·동네는 무작위!</small></button>
       </div>
       <div class="howto">
         <b>게임 방법</b><br>
         • 난이도를 고른 다음 <b>직업</b>을 골라요. 직업마다 특별한 능력이 있어요.<br>
+        • 🌶️ <b>매운맛</b>은 재미와 규칙이 같지만, 누르는 순간 <b>무작위 직업</b>으로 <b>무작위 동네</b>에서 바로 출발해요!<br>
         • 땅을 누르면 걸어가고, 수집물을 누르면 가서 주워요.<br>
         • ⌨️ 키보드로도 할 수 있어요! <b>방향키</b>를 누르고 있으면 걷고, 수집물에 닿았을 때 <b>Z(ㅋ)</b>를 누르면 주워요.<br>
         • ⛰️ 중산간은 돌담으로 2층, 한라산은 절벽으로 3층이에요. <b>계단 등산로</b>로 오르내리거나, 돌담·절벽 앞에서 <b>Alt</b> 키로 뛰어넘어요.<br>
@@ -267,8 +270,8 @@
         • 퀴즈를 맞히면 탐험 완료! 기회는 2번, 모두 틀리면 패배예요.<br>
         • 하나도 못 찾은 지역을 떠나면 ❤️ -10%, 관광안내지도로 이동하면 ❤️ -30%<br>
         • 중산간·한라산은 추워요 ❄️ 어딘가엔 비바람 🌧️도 불고, 1분 40초마다 다른 곳으로 옮겨 가요. 동네 어딘가에 숨은 🧥 등산복을 찾아보세요.<br>
-        • 🌙 밤이 가까워지면(연습 3분 전·재미 1분 30초 전) 중산간·한라산 추위가 2배! 한라산엔 눈보라가 몰아쳐요.<br>
-        • 재미 난이도에선 김녕 바닷가의 파란 바다를 헤엄쳐야 해서 느려져요 🏊<br>
+        • 🌙 밤이 가까워지면(연습 3분 전·재미와 매운맛 1분 30초 전) 중산간·한라산 추위가 2배! 한라산엔 눈보라가 몰아쳐요.<br>
+        • 재미·매운맛 난이도에선 김녕 바닷가의 파란 바다를 헤엄쳐야 해서 느려져요 🏊<br>
         • 김녕 바닷가에서 옆 지역으로 가려면 모래사장으로 나와야 해요. 바다에서는 옆으로 나갈 수 없어요.<br>
         • 비가 오기 시작할 때 건천이나 바다 안에 있으면 위험해요! 비 오는 김녕 바다는 파도가 높아 못 들어가요.<br>
         • 김녕 해안도로는 🚦 초록불일 때 횡단보도로만 건너요. 무단횡단하면 바로 패배!<br>
@@ -495,7 +498,7 @@ function coldDmg() {
   return COLD[S.stage] * (S.job === 'umbrella' ? 2 : 1)        // 우산 제작자: 추위 2배
                        * (isNight() ? 2 : 1);                  // 밤이 가까우면 중산간·한라산 추위 2배 (직업 효과와 겹침)
 }
-// 밤이 가까워진 시간: 연습은 끝나기 3분 전, 재미는 1분 30초 전부터
+// 밤이 가까워진 시간: 연습은 끝나기 3분 전, 재미·매운맛은 1분 30초 전부터
 function nightAt() { return S.diff === 'practice' ? 180 : 90; }
 function isNight() { return S.remaining <= nightAt(); }
 // 밤의 한라산 비바람은 눈보라 (그림·글자만 바뀌고 피해는 비바람과 같음)
@@ -575,17 +578,17 @@ function planPath(p, t) {
   path.push({ x: t.x, y: t.y });
   return path;
 }
-/* ---------------- 2스테이지 바다 수영 (재미 난이도) ---------------- */
+/* ---------------- 2스테이지 바다 수영 (재미·매운맛 난이도) ---------------- */
 // 땅(top 28%, 높이 72%)의 위쪽 45.5%가 파란 바다 → 장면 기준 y < 약 60.8%
 const SEA_Y = 28 + 72 * 0.455;
-function inSea(x, y) { return S.stage === 1 && S.diff === 'fun' && y < SEA_Y; }   // 수영 감속 대상
+function inSea(x, y) { return S.stage === 1 && S.diff !== 'practice' && y < SEA_Y; }   // 수영 감속 대상
 function inSeaArea(y) { return S.stage === 1 && y < SEA_Y; }                     // 난이도와 상관없이 바다 부분
 function seaRough() { return S.stage === 1 && S.rain === 1; }                    // 비가 오면 파도가 거셈 → 바다 금지
 
 /* ---------------- 2스테이지 해안도로 · 횡단보도 · 보행자 신호 ---------------- */
 // 모래사장(y 약 61~97%) 가운데를 가로지르는 도로 2개. cws: 도로마다 횡단보도 3개의 가운데 x(%)
 const ALL_ROADS = [{ y0: 63.5, y1: 68.5, cws: [12, 38, 64] }, { y0: 79.5, y1: 84.5, cws: [22, 48, 73] }];   // 도로 사이 간격 11%
-// 연습 난이도는 아래쪽 도로 1개만, 재미 난이도는 2개 모두
+// 연습 난이도는 아래쪽 도로 1개만, 재미·매운맛 난이도는 2개 모두
 function roads() { return S.diff === 'practice' ? [ALL_ROADS[1]] : ALL_ROADS; }
 const CW_HW = 6;                 // 횡단보도 폭의 절반(x %) — 처음(4)의 1.5배
 const GREEN = 15, RED = 20;      // 초록불 15초 · 빨간불 20초 번갈아
@@ -980,7 +983,13 @@ function placeBuildings() {
 function fmt(sec) { sec = Math.ceil(sec); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }
 
 /* ---------------- 시작 ---------------- */
-document.querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { S.diff = b.dataset.diff; showScreen('jobScreen'); });
+document.querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { S.diff = b.dataset.diff;
+  if (S.diff !== 'hot') { showScreen('jobScreen'); return; }
+  // 매운맛: 직업(각 20%)과 동네(각 25%)를 무작위로 정하고 바로 출발. 나머지 규칙은 재미와 같음
+  const jobs = Object.keys(JOBS);
+  S.job = jobs[Math.floor(Math.random() * jobs.length)];
+  startGame(Math.floor(Math.random() * DONGS.length));
+});
 $('#backToDiff').onclick = () => showScreen('titleScreen');
 $('#backToTitle').onclick = () => showScreen('jobScreen');
 Object.entries(JOBS).forEach(([id, j]) => {
@@ -1051,10 +1060,11 @@ function startGame(dongIdx) {
   lastBee = bee;
   S.trees = placeTrees().map((p, i) => ({ x: p.x, y: p.y, bee: i === bee }));
   S.buildings = placeBuildings();
-  S.monsters = placeMonsters();   // 중산간 휴지조각 몬스터: 재미 2마리, 연습 1마리
+  S.monsters = placeMonsters();   // 중산간 휴지조각 몬스터: 재미·매운맛 2마리, 연습 1마리
   renderStage();
   updateHud();
-  announceWeather();
+  if (S.diff === 'hot') announceWeather(`${job().icon} ${job().name} · ${DONGS[dongIdx].name}에서 출발!`, [...job().desc]);   // 무작위로 정해진 직업과 동네 알림
+  else announceWeather();
 }
 
 /* ---------------- 배경 그림 (SVG) ---------------- */
@@ -1805,7 +1815,7 @@ function stepChar(dt) {
   const W = scene.clientWidth, H = scene.clientHeight;
   const dx = (wp.x - S.char.x) * W / 100, dy = (wp.y - S.char.y) * H / 100;
   // 맑은 날 마른 강바닥을 걸을 때는 속도 1/4 (다리 위는 그대로)
-  // 재미 난이도의 2스테이지 바다에서는 헤엄치느라 속도 1/4
+  // 재미·매운맛 난이도의 2스테이지 바다에서는 헤엄치느라 속도 1/4
   const dist = Math.hypot(dx, dy), step = SPEED * speedMul() * dt;
   if ((S.stage === 0 || S.stage === 2) && dist > step) {   // 건물·나무는 통과하지 못하고 둘레로 돌아감
     const cx = S.char.x * W / 100, cy = S.char.y * H / 100;
@@ -2064,8 +2074,7 @@ function changeStage(ns, dong) {
   checkWin();
 }
 
-function announceWeather() {
-  const parts = [];
+function announceWeather(title = '주의', parts = []) {   // parts: 날씨 안내 앞에 먼저 보여 줄 줄
   const c = coldDmg();
   if (c) parts.push(`❄️ 추워요! 30초마다 체력 -${c}%` + (S.job === 'umbrella' ? ' (우산 제작자는 추위 2배)' : ''));
   if (rainHurts()) parts.push(`${snowing() ? '🌨️ 눈보라가 몰아쳐요' : '🌧️ 비바람이 불어요'}! 30초마다 체력 -${RAIN}%`);
@@ -2074,9 +2083,9 @@ function announceWeather() {
   if (S.stage === 0 && S.rain === 0) parts.push(S.job === 'hydro' ? '🌊 건천에 물이 흘러요. 천천히 건널 수 있어요' : '🌊 건천에 물이 흘러요. 다리로만 건널 수 있어요');
   if (walls().length) parts.push(`${wallIcon()} ${wallName()}은 계단 등산로로 오르내리거나 앞에서 Alt 키로 뛰어넘어요`);
   if (S.stage === 1) parts.push('🚦 해안도로는 초록불일 때 횡단보도로만 건너요! (무단횡단 시 패배)');
-  if (S.stage === 1 && S.diff === 'fun' && S.job !== 'swimmer') parts.push('🏊 파란 바다에서는 헤엄쳐야 해서 속도가 1/4로 느려져요');
+  if (S.stage === 1 && S.diff !== 'practice' && S.job !== 'swimmer') parts.push('🏊 파란 바다에서는 헤엄쳐야 해서 속도가 1/4로 느려져요');
   if (S.stage === MON_STAGE && S.monsters.some(m => m.hp > 0)) parts.push('🧻 버려진 휴지조각이 돌아다녀요! 가까이 가서 X(ㅌ) 키나 공격 버튼으로 주워요');
-  if (parts.length) showBubble('주의', parts.join('<br>'));
+  if (parts.length) showBubble(title, parts.join('<br>'));
 }
 
 function weatherTick() {
@@ -2277,7 +2286,7 @@ function end(type, reason) {
   $('#endStats').innerHTML =
     (reason === 'quiz' ? `<b style="color:#e04848">📝 제주 퀴즈를 2번 모두 틀렸어요 (정답: ${S.quiz.answer})</b><br>` : '') +
     (duringQuiz ? `<b style="color:#e04848">📝 퀴즈를 푸는 동안 ${type === 'draw' ? '체력이 다 떨어졌어요' : '해가 졌어요'} (정답: ${S.quiz.answer})</b><br>` : '') +
-    `${S.diff === 'practice' ? '🐣 연습' : '🔥 재미'} · ${job().icon} ${job().name} · 출발: ${DONGS[S.startDong].name}<br>` +
+    `${{ practice: '🐣 연습', fun: '🔥 재미', hot: '🌶️ 매운맛' }[S.diff]} · ${job().icon} ${job().name} · 출발: ${DONGS[S.startDong].name}<br>` +
     `남은 체력 ${S.hp}% · 남은 시간 ${fmt(S.remaining)} · 등산복 ${S.coat ? '🧥 찾음' : '못 찾음'}` +
     (S.raincoat ? (S.job === 'beekeeper' ? ' · ☔ 비옷(처음부터)' : ' · ☔ 비옷 찾음') : '') + '<br>' +
     STAGES.slice(0, MAIN).map((st, i) => `${st.icon} ${count(i)}개`).join(' · ') + '<br><b>📖 나의 도감</b>';
