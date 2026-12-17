@@ -281,7 +281,7 @@
         • 김녕 해안도로는 🚦 초록불일 때 횡단보도로만 건너요. 무단횡단하면 바로 패배!<br>
         • 중산간의 나무 🌳는 지나갈 수 없어요. 어느 나무엔 벌집 🐝이 숨어 있대요!<br>
         • 🧻 중산간에 누가 버린 <b>휴지조각 몬스터</b>가 돌아다녀요! 가까이 다가가 <b>X(ㅌ)</b> 키나 화면 아래 <b>공격 버튼</b>을 여러 번 눌러 주워요. 곁에 오래 있으면 휴지를 던져 ❤️ -5%<br>
-        • 🏅 재미·매운맛은 게임이 끝나면 점수가 나와요! 수집품 100점, 🧥 등산복·☔ 비옷 200점, 🧻 몬스터 250점, 퀴즈를 한 번에 맞히면 100점. 끝났을 때 체력이 34% 이상이면 +400점, 67% 이상이면 +800점! (⏩ V키로 건너뛰면 0점)
+        • 🏅 재미·매운맛은 게임이 끝나면 점수가 나와요! 수집품 100점, 🧥 등산복·☔ 비옷 200점, 🧻 몬스터 250점, 퀴즈를 한 번에 맞히면 100점. 승리했을 때 체력이 34% 이상이면 +400점, 67% 이상이면 +800점! 🚸 무단횡단하면 -1,000점 (⏩ V키로 건너뛰면 0점)
       </div>
     </div>
   </section>
@@ -2282,16 +2282,18 @@ function closeModal(id) { $('#' + id).classList.remove('show'); }
 // 최근 2회만 이 변수에 둠. 어디에도 저장하지 않아서 새로고침하거나 페이지를 닫으면 사라짐
 const scores = [];   // 최신 기록이 앞
 const DIFF_NAME = { practice: '🐣 연습', fun: '🔥 재미', hot: '🌶️ 매운맛' };
-function calcScore(type) {
+const PRAISE = 2000;   // 이 점수 이상이면 승패와 상관없이 결과 창에 칭찬
+function calcScore(type, reason) {
   if (S.cheated) return { total: 0, parts: ['⏩ V키로 건너뛰어서 0점'] };
   const items = S.stages.flatMap(s => s.items).filter(i => i.found).length;
   // 양봉업자가 처음부터 입고 있는 비옷은 찾은 것이 아니라서 빼고 셈
   const clothes = (S.coatItem.found ? 1 : 0) + (S.raincoatItem.found && S.job !== 'beekeeper' ? 1 : 0);
   const kills = S.monsters.filter(m => m.hp <= 0).length;
   const quiz = type === 'win' && S.quiz.tries === QUIZ_TRIES ? 100 : 0;
-  const hp = S.hp >= 67 ? 800 : S.hp >= 34 ? 400 : 0;
-  const list = [['수집품', items * 100], ['옷', clothes * 200], ['몬스터', kills * 250], ['퀴즈', quiz], ['체력', hp]];
-  return { total: list.reduce((a, p) => a + p[1], 0), parts: list.filter(p => p[1]).map(p => `${p[0]} ${p[1].toLocaleString()}`) };
+  const hp = type !== 'win' ? 0 : S.hp >= 67 ? 800 : S.hp >= 34 ? 400 : 0;   // 체력 보너스는 승리했을 때만
+  const jaywalk = reason === 'jaywalk' ? -1000 : 0;
+  const list = [['수집품', items * 100], ['옷', clothes * 200], ['몬스터', kills * 250], ['퀴즈', quiz], ['체력', hp], ['무단횡단', jaywalk]];
+  return { total: Math.max(0, list.reduce((a, p) => a + p[1], 0)), parts: list.filter(p => p[1]).map(p => `${p[0]} ${p[1].toLocaleString()}`) };
 }
 function renderScores() {
   $('#scores').innerHTML = '🏅 최근 점수<br>' + (scores.length
@@ -2313,7 +2315,7 @@ function end(type, reason) {
   };
   let score = null;
   if (S.diff !== 'practice') {
-    score = calcScore(type);
+    score = calcScore(type, reason);
     scores.unshift({ diff: S.diff, total: score.total });
     scores.length = Math.min(scores.length, 2);
     renderScores();
@@ -2326,7 +2328,7 @@ function end(type, reason) {
   $('#endIcon').textContent = cfg.icon;
   $('#endMsg').textContent = cfg.msg;
   $('#endStats').innerHTML =
-    (score ? `<b style="font-size:18px;color:var(--accent)">🏅 ${score.total.toLocaleString()}점</b><br>${score.parts.length ? `<small>${score.parts.join(' + ')}</small><br>` : ''}` : '') +
+    (score ? `<b style="font-size:18px;color:var(--accent)">🏅 ${score.total.toLocaleString()}점</b><br>${score.total >= PRAISE ? '<b style="font-size:16px;color:var(--accent2)">👏 잘하시네요!</b><br>' : ''}${score.parts.length ? `<small>${score.parts.join(' · ')}</small><br>` : ''}` : '') +
     (reason === 'quiz' ? `<b style="color:#e04848">📝 제주 퀴즈를 2번 모두 틀렸어요 (정답: ${S.quiz.answer})</b><br>` : '') +
     (duringQuiz ? `<b style="color:#e04848">📝 퀴즈를 푸는 동안 ${type === 'draw' ? '체력이 다 떨어졌어요' : '해가 졌어요'} (정답: ${S.quiz.answer})</b><br>` : '') +
     `${DIFF_NAME[S.diff]} · ${job().icon} ${job().name} · 출발: ${DONGS[S.startDong].name}<br>` +
